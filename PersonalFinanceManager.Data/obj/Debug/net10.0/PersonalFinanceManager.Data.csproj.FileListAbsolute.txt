@@ -1,0 +1,15 @@
+/home/nyx/RiderProjects/PersonalFinanceManager/PersonalFinanceManager.Data/bin/Debug/net10.0/PersonalFinanceManager.Data.deps.json
+/home/nyx/RiderProjects/PersonalFinanceManager/PersonalFinanceManager.Data/bin/Debug/net10.0/PersonalFinanceManager.Data.runtimeconfig.json
+/home/nyx/RiderProjects/PersonalFinanceManager/PersonalFinanceManager.Data/bin/Debug/net10.0/PersonalFinanceManager.Data.dll
+/home/nyx/RiderProjects/PersonalFinanceManager/PersonalFinanceManager.Data/bin/Debug/net10.0/PersonalFinanceManager.Data.pdb
+/home/nyx/RiderProjects/PersonalFinanceManager/PersonalFinanceManager.Data/obj/Debug/net10.0/PersonalFinanceManager.Data.csproj.AssemblyReference.cache
+/home/nyx/RiderProjects/PersonalFinanceManager/PersonalFinanceManager.Data/obj/Debug/net10.0/PersonalFinanceManager.Data.GeneratedMSBuildEditorConfig.editorconfig
+/home/nyx/RiderProjects/PersonalFinanceManager/PersonalFinanceManager.Data/obj/Debug/net10.0/PersonalFinanceManager.Data.AssemblyInfoInputs.cache
+/home/nyx/RiderProjects/PersonalFinanceManager/PersonalFinanceManager.Data/obj/Debug/net10.0/PersonalFinanceManager.Data.AssemblyInfo.cs
+/home/nyx/RiderProjects/PersonalFinanceManager/PersonalFinanceManager.Data/obj/Debug/net10.0/PersonalFinanceManager.Data.csproj.CoreCompileInputs.cache
+/home/nyx/RiderProjects/PersonalFinanceManager/PersonalFinanceManager.Data/obj/Debug/net10.0/PersonalFinanceManager.Data.sourcelink.json
+/home/nyx/RiderProjects/PersonalFinanceManager/PersonalFinanceManager.Data/obj/Debug/net10.0/PersonalFinanceManager.Data.dll
+/home/nyx/RiderProjects/PersonalFinanceManager/PersonalFinanceManager.Data/obj/Debug/net10.0/refint/PersonalFinanceManager.Data.dll
+/home/nyx/RiderProjects/PersonalFinanceManager/PersonalFinanceManager.Data/obj/Debug/net10.0/PersonalFinanceManager.Data.pdb
+/home/nyx/RiderProjects/PersonalFinanceManager/PersonalFinanceManager.Data/obj/Debug/net10.0/PersonalFinanceManager.Data.genruntimeconfig.cache
+/home/nyx/RiderProjects/PersonalFinanceManager/PersonalFinanceManager.Data/obj/Debug/net10.0/ref/PersonalFinanceManager.Data.dll
