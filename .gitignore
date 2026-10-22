@@ -1,0 +1,101 @@
+# Build output
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider / JetBrains
+.idea/
+*.sln.iml
+
+# VS Code
+.vscode/
+
+# Test results
+TestResults/
+*.trx
+
+# Logs
+logs/
+*.log
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local / secret configuration
+appsettings.Development.json
+appsettings.Local.json
+
+# Environment files
+.env
+.env.*
+
+# Database files if using local SQLite
+*.db
+*.db-shm
+*.db-wal
+
+# ==========================================
+# AI CODING ASSISTANTS
+# ==========================================
+
+# Claude Code
+.claude/
+.claude.json
+CLAUDE.md
+CLAUDE.local.md
+
+# OpenAI Codex
+.codex/
+AGENTS.md
+AGENTS.local.md
+
+# Cursor
+.cursor/
+.cursorignore
+.cursorindexingignore
+.cursorrules
+
+# GitHub Copilot
+.github/copilot-instructions.md
+.github/instructions/
+
+# Windsurf
+.windsurf/
+.windsurfrules
+
+# Continue.dev
+.continue/
+
+# Aider
+.aider*
+!.aider.conf.yml
+
+# Cline
+.cline/
+.clinerules/
+
+# Roo Code
+.roo/
+.roorules
+
+# OpenCode
+.opencode/
+
+# AI Temporary Files
+.ai-cache/
+.ai-temp/
+.ai-output/
+*.ai.tmp
+*.ai.log
