@@ -13,7 +13,7 @@ Most people know roughly how much they earn, but not where it actually goes. Ban
 
 - *How much did I spend on food last month?*
 - *Am I spending more this year than last year?*
-- *Which of my accounts is actually holding my money?*
+- *Which of my wallets is actually holding my money?*
 
 Personal Finance Manager answers these by letting you:
 
@@ -30,8 +30,8 @@ Personal Finance Manager answers these by letting you:
 |---|---|---|
 | **Registration & Login** | Create a personal account; all your data is private to you. | Planned |
 | **Profile** | Store your name and optional details such as workplace and preferred bank. | Planned |
-| **Accounts (wallets)** | Keep separate balances for cash, bank accounts, savings, and cards. | Planned |
-| **Transactions** | Add, edit, and delete income and expenses with date, amount, account, category, and description. Filter by period, account, category, and type. | Planned |
+| **Wallets** | Keep separate balances for each place your money sits: cash, bank accounts, savings, and cards. | Planned |
+| **Transactions** | Add, edit, and delete income and expenses with date, amount, wallet, category, and description. Filter by period, wallet, category, and type. | Planned |
 | **Categories** | Built-in income and expense categories, plus your own custom ones. | Planned |
 | **Reports** | Pick a period and see total income, total expenses, net result, a breakdown per category (with percentages), and a month-by-month summary. | Planned |
 | **Charts** | Expenses by category, income vs. expenses per month, and balance over time. | Planned |
@@ -49,7 +49,7 @@ These are deliberately **not** part of the current scope, but the design leaves 
 
 - Budgets per category with warnings when exceeded
 - Scheduled / recurring payments and an "upcoming payments" list
-- Transfers between your own accounts
+- Transfers between your own wallets
 - Multiple currencies
 - Automatic import from a bank
 - Tax estimates for bills such as utilities and rent
@@ -74,6 +74,7 @@ These are deliberately **not** part of the current scope, but the design leaves 
 | Authentication | ASP.NET Core Identity |
 | UI | Razor views with Bootstrap 5 |
 | Charts | Chart.js |
+| Tests | xUnit, with the app run in memory via `WebApplicationFactory` |
 | Currency | Euro (EUR) |
 
 ---
@@ -100,6 +101,14 @@ dotnet run --project PersonalFinanceManager.Web
 
 Then open the URL printed in the terminal (by default `http://localhost:5065` or `https://localhost:7153`).
 
+### Run the tests
+
+```bash
+dotnet test
+```
+
+The tests start the application in memory with a temporary database, so they never touch your `finance.db`. *(The test project is created in phase 1.)*
+
 The database is a single file, `finance.db`, created next to the web project. It is not committed to Git — every developer has their own local copy. Deleting it and running step 2 again gives you a fresh, empty database.
 
 ---
@@ -109,20 +118,21 @@ The database is a single file, `finance.db`, created next to the web project. It
 ```
 PersonalFinanceManager/
 ├── PersonalFinanceManager.sln          Solution file (opens both projects)
-├── dotnet-tools.json                   Local .NET tools (dotnet-ef)
+├── dotnet-tools.json                   Local .NET tools (dotnet-ef, dotnet-aspnet-codegenerator)
 ├── README.md                           This file
 ├── docs/
 │   └── TECHNICAL_DECISIONS.md          Every technical decision and why it was made
 ├── PersonalFinanceManager.Data/        Data layer (class library)
 │   ├── AppDbContext.cs                 Entry point to the database
-│   ├── Account.cs, Category.cs, ...    Entity classes (one per table)
+│   ├── Wallet.cs, Category.cs, ...     Entity classes (one per table)
 │   └── Migrations/                     Database schema history
-└── PersonalFinanceManager.Web/         Web application (ASP.NET Core MVC)
-    ├── Program.cs                      Application startup and configuration
-    ├── Controllers/                    Handle requests, one per section of the site
-    ├── Views/                          Razor pages (HTML) for each controller
-    ├── Models/                         View models used by the pages
-    └── wwwroot/                        Static files: CSS, JavaScript, libraries
+├── PersonalFinanceManager.Web/         Web application (ASP.NET Core MVC)
+│   ├── Program.cs                      Application startup and configuration
+│   ├── Controllers/                    Handle requests, one per section of the site
+│   ├── Views/                          Razor pages (HTML) for each controller
+│   ├── Models/                         View models used by the pages
+│   └── wwwroot/                        Static files: CSS, JavaScript, libraries
+└── PersonalFinanceManager.Tests/       Automated tests (planned, phase 1)
 ```
 
 ---
@@ -134,7 +144,7 @@ PersonalFinanceManager/
 | Home / Dashboard | `/` | Everyone (dashboard only when logged in) |
 | Register, Login, Logout | `/Identity/Account/...` | Everyone |
 | Profile | `/Profile` | Logged-in users |
-| Accounts | `/Accounts` | Logged-in users |
+| Wallets | `/Wallets` | Logged-in users |
 | Categories | `/Categories` | Logged-in users |
 | Transactions | `/Transactions` | Logged-in users |
 | Reports & Charts | `/Reports` | Logged-in users |
@@ -145,11 +155,16 @@ PersonalFinanceManager/
 
 | # | Phase | Status |
 |---|---|---|
-| 1 | Data model, Identity setup, database migration | Planned |
-| 2 | Registration, login, profile | Planned |
-| 3 | Accounts | Planned |
+| 1 | Data model, Identity setup, database migration, test project | In progress: entity classes and `AppDbContext` written |
+| 2 | Registration (with a default "Cash" wallet), login, profile | Planned |
+| 3 | Wallets | Planned |
 | 4 | Categories | Planned |
 | 5 | Transactions | Planned |
-| 6 | Reports | Planned |
-| 7 | Charts and dashboard | Planned |
-| 8 | Demo data, Bulgarian translation, final polish | Planned |
+| 6 | First report and first chart: period totals, a per-category table, and the expenses doughnut | Planned |
+| 7 | Full reports: all periods and filters, percentages, monthly summary | Planned |
+| 8 | All charts and the dashboard | Planned |
+| 9 | Demo data, Bulgarian translation, final polish | Planned |
+
+Every phase adds automated tests for what it builds, most importantly checks that no user can see or change another user's data.
+
+Phase 6 comes straight after transactions on purpose. Reports and charts are core requirements, so a simple working version of both exists early, and phases 7–8 improve on it.

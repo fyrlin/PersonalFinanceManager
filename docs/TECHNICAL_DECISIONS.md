@@ -26,9 +26,10 @@ Decisions are numbered (`D-01`, `D-02`, ...) so they can be referenced from code
 8. [Reports and charts](#8-reports-and-charts)
 9. [Money, dates, and languages](#9-money-dates-and-languages)
 10. [Scope](#10-scope)
-11. [Open decisions](#11-open-decisions)
-12. [Glossary](#12-glossary)
-13. [Change log](#change-log)
+11. [Testing](#11-testing)
+12. [Open decisions](#12-open-decisions)
+13. [Glossary](#13-glossary)
+14. [Change log](#change-log)
 
 ---
 
@@ -110,7 +111,7 @@ Keeping these apart means each piece stays small and easy to understand.
 ### D-05 · Entity Framework Core as the data access layer (ORM)
 **Status:** Done
 
-**In plain words.** Instead of writing SQL by hand, we write C# classes (like `Account`) and let Entity Framework Core translate between those objects and database tables. Writing `context.Account.Where(a => a.Balance > 0)` in C# becomes a SQL `SELECT ... WHERE` automatically.
+**In plain words.** Instead of writing SQL by hand, we write C# classes (like `Wallet`) and let Entity Framework Core translate between those objects and database tables. Writing `context.Wallets.Where(w => w.Name == "Cash")` in C# becomes a SQL `SELECT ... WHERE` automatically.
 
 **Technical detail.**
 - EF Core is an Object-Relational Mapper.
@@ -197,14 +198,14 @@ Keeping these apart means each piece stays small and easy to understand.
 How this shows up in our entities:
 - `public string? Description { get; set; }` means the description is optional. EF Core maps it to a `NULL`-able column.
 - `public string Name { get; set; } = null!;` means the name is required, so EF creates a `NOT NULL` column. The `= null!` part tells the compiler "trust me, this will be set". EF fills it when loading from the database, and the form fills it when creating. Without it the compiler would warn that a non-nullable property isn't initialised.
-  - *Alternative used in newer code:* the `required` keyword (`public required string Name { get; set; }`) makes the compiler force every `new Account { ... }` to set `Name`. We may use `required` for new entities. Both styles produce the same database column.
+  - *Alternative used in newer code:* the `required` keyword (`public required string Name { get; set; }`) makes the compiler force every `new Wallet { ... }` to set `Name`. We may use `required` for new entities. Both styles produce the same database column.
 
 **Trade-offs.** A few more question marks and the occasional `null!`, in exchange for catching a whole class of bugs before running the program.
 
 ---
 
-### D-10 · Entity classes: `Account` and `Category` (current form)
-**Status:** Done; will be extended in phase 1 (see section 5)
+### D-10 · Entity classes: `Account` and `Category` (original form)
+**Status:** Replaced 2026-10-22. `Account.cs` was deleted and the classes were rewritten as `Wallet`, `Category` and `Transaction` (D-30, D-32, D-34). The text below describes the original code and is kept for reference; the general rules (conventions, type mapping) still apply.
 
 **In plain words.** Each entity class describes one kind of thing we store. Each property becomes a column, and each object becomes a row.
 
@@ -219,10 +220,12 @@ How this shows up in our entities:
 
 Current `Account`: `Id`, `Name`, `Description?`, `Balance`. Current `Category`: `Id`, `Name`, `Description?`.
 
+**Planned change:** `Account` is renamed to `Wallet` in phase 1 (D-73). This section describes the code as it exists today, so it keeps the old name.
+
 ---
 
 ### D-11 · `AppDbContext`
-**Status:** Done; will be extended in phase 1
+**Status:** Done; rewritten 2026-10-22. The code block below is the original version. The current one inherits from `IdentityDbContext<ApplicationUser>` (D-21), exposes `Wallets`, `Categories` and `Transactions`, and configures relationships, delete rules, indexes and seed data in `OnModelCreating` (D-32, D-33, D-34, D-37).
 
 **In plain words.** `AppDbContext` is the single doorway between the application and the database. Code that wants data asks the context; the context talks to SQLite.
 
@@ -241,7 +244,7 @@ public class AppDbContext : DbContext
 
 Planned changes (phase 1):
 - Inherit from `IdentityDbContext<ApplicationUser>` instead (see D-21).
-- Rename the sets to plural (`Accounts`, `Categories`, `Transactions`). That's the common .NET convention, and it reads naturally in queries (`context.Transactions.Where(...)`).
+- Rename `Account` to `Wallet` (D-73), and rename the sets to plural (`Wallets`, `Categories`, `Transactions`). That's the common .NET convention, and it reads naturally in queries (`context.Transactions.Where(...)`).
 - Add an `OnModelCreating` override for configuration that conventions can't express: indexes, delete behaviour and seed data.
 
 ---
@@ -319,6 +322,12 @@ Both set `ASPNETCORE_ENVIRONMENT=Development`. This file is only used for local 
 - `--project` is where the migrations and `DbContext` live (Data).
 - `--startup-project` is the app that knows *how to configure* the context: Web, because it holds the connection string and the `AddDbContext` call. `dotnet ef` builds and starts the Web host to obtain the configured `AppDbContext`.
 
+- The manifest also lists `dotnet-aspnet-codegenerator` version `10.0.2` (added 2026-10-22, see D-71). It's the tool that **scaffolds** (copies into our project as editable files) the Identity pages:
+  ```bash
+  dotnet aspnet-codegenerator identity --project PersonalFinanceManager.Web --files "Account.Register"
+  ```
+  Scaffolding also needs the `Microsoft.VisualStudio.Web.CodeGeneration.Design` package in the Web project. That package is added in phase 2, when the Register page is scaffolded, with `PrivateAssets="all"` (D-08) because it's only needed at development time.
+
 **Alternatives.**
 - A global install (`dotnet tool install -g dotnet-ef`): works, but versions can differ between machines.
 - Rider's built-in EF Core UI: convenient, but it uses the same tool underneath.
@@ -389,7 +398,7 @@ Both set `ASPNETCORE_ENVIRONMENT=Development`. This file is only used for local 
 ---
 
 ### D-21 · `AppDbContext` inherits from `IdentityDbContext<ApplicationUser>`
-**Status:** Planned
+**Status:** Done in code 2026-10-22; not in the database yet: the new migration is created at the end of phase 1 (D-45)
 
 **In plain words.** Users and finance data live in the same database, so a transaction can point directly at the user who owns it.
 
@@ -403,7 +412,7 @@ Both set `ASPNETCORE_ENVIRONMENT=Development`. This file is only used for local 
 ---
 
 ### D-22 · `ApplicationUser` with extra profile fields
-**Status:** Planned
+**Status:** Done in code 2026-10-22; not in the database yet: the new migration is created at the end of phase 1 (D-45). The property is spelled `WorkPlace` in the code.
 
 **In plain words.** The standard user record has an email and a password. We add a full name and optional details about the person's finances (workplace, preferred bank), as described in the project brief.
 
@@ -418,7 +427,7 @@ public class ApplicationUser : IdentityUser
 }
 ```
 - `IdentityUser` provides `Id` (a GUID string), `UserName`, `Email`, `PasswordHash`, `SecurityStamp`, lockout fields, etc.
-- FullName will be collected either on a scaffolded Register page or on the Profile page right after registration (see D-71).
+- FullName is collected on a scaffolded Register page (decided in D-71), so it can stay required.
 
 **Privacy / data minimisation.** The application is used in the EU, so GDPR's principle of collecting only necessary data applies. We deliberately **do not** store IBANs, card numbers, bank login credentials, or national ID numbers. Workplace and preferred bank are optional and can be left empty.
 
@@ -429,7 +438,7 @@ public class ApplicationUser : IdentityUser
 ### Entity overview (planned)
 
 ```
-ApplicationUser 1 ──< Account 1 ──< Transaction >── 1 Category
+ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
        │                                                │
        └──────────────────< Category (custom) >─────────┘
                     (UserId = null → built-in)
@@ -437,8 +446,8 @@ ApplicationUser 1 ──< Account 1 ──< Transaction >── 1 Category
 
 ---
 
-### D-30 · `Account` (wallet) table
-**Status:** Planned (the table exists; fields change). See also open decision D-70.
+### D-30 · `Wallet` table
+**Status:** Done in code 2026-10-22; not in the database yet: the new migration is created at the end of phase 1 (D-45). It replaces the original `Account` table (D-73). Keeping the table at all was decided in D-70.
 
 | Field | Type | Rules |
 |---|---|---|
@@ -446,12 +455,14 @@ ApplicationUser 1 ──< Account 1 ──< Transaction >── 1 Category
 | `UserId` | string, FK → AspNetUsers | required; the owner |
 | `Name` | string | required, max 100 |
 | `Description` | string? | max 500 |
-| `Type` | enum `AccountType` | Cash / Bank / Savings / Card |
-| `InitialBalance` | decimal | the amount on the account when it was added to the app |
+| `Type` | enum `WalletType` | Cash / Bank / Savings / Card |
+| `InitialBalance` | decimal | the amount in the wallet when it was added to the app |
 
-**In plain words.** An account is any place money sits: a wallet, a bank account, a savings account, a card. Each belongs to one user.
+**In plain words.** A wallet is any place money sits: cash, a bank account, a savings account, a card. Each belongs to one user.
 
-**Technical detail.** `AccountType` is a C# `enum`. EF stores it as an integer by default, which is compact and fast. It could be stored as text with `.HasConversion<string>()` for readability in database tools; we keep integers unless there's a need.
+**Technical detail.** `WalletType` is a C# `enum`. EF stores it as an integer by default, which is compact and fast. It could be stored as text with `.HasConversion<string>()` for readability in database tools; we keep integers unless there's a need.
+
+**Default wallet.** Every new user gets one wallet, "Cash" (type Cash, initial balance 0), so they can record a transaction straight away. It is created in the scaffolded Register page's `OnPostAsync` (D-71), right after `UserManager.CreateAsync` succeeds. The user can rename or delete it like any other wallet.
 
 ---
 
@@ -462,14 +473,14 @@ ApplicationUser 1 ──< Account 1 ──< Transaction >── 1 Category
 
 **Technical detail.** `CurrentBalance = InitialBalance + Σ(income transactions) − Σ(expense transactions)`, computed in a query or a service method when displayed.
 
-**Alternatives.** Store `Balance` and update it in every create/edit/delete. That's faster to read, but each of those three operations has to adjust it correctly, including when a transaction moves between accounts or changes category type. A single bug there corrupts balances permanently.
+**Alternatives.** Store `Balance` and update it in every create/edit/delete. That's faster to read, but each of those three operations has to adjust it correctly, including when a transaction moves between wallets or changes category type. A single bug there corrupts balances permanently.
 
 **Trade-offs.** One extra sum per page view. At personal-finance data volumes (thousands of rows) this is negligible. If it ever mattered, a cached balance could be added and verified against the calculated one.
 
 ---
 
 ### D-32 · `Category` table: built-in and custom categories in one table
-**Status:** Planned
+**Status:** Done in code 2026-10-22; not in the database yet: the new migration is created at the end of phase 1 (D-45). The rules enforced in controllers (built-ins read-only, friendly duplicate check) come in phase 4.
 
 | Field | Type | Rules |
 |---|---|---|
@@ -495,14 +506,17 @@ ApplicationUser 1 ──< Account 1 ──< Transaction >── 1 Category
 ---
 
 ### D-33 · Built-in categories are created by seed data (`HasData`)
-**Status:** Planned
+**Status:** Done in code 2026-10-22; not in the database yet: the new migration is created at the end of phase 1 (D-45)
 
 **In plain words.** The default categories are part of the database definition itself, so every new database, on any computer, has them automatically.
 
 **Technical detail.**
 - In `OnModelCreating`: `modelBuilder.Entity<Category>().HasData(new Category { Id = 1, Name = "Salary", Type = Income }, ...)`.
 - EF writes these rows into a migration as `InsertData` calls.
-- `HasData` requires **fixed primary key values**, because EF compares them between migrations to detect changes. So built-in IDs are reserved (1–100).
+- `HasData` requires **fixed primary key values**, because EF compares them between migrations to detect changes. The 12 built-in categories use IDs 1–12.
+  - ~~So built-in IDs are reserved (1–100).~~ *Corrected 2026-10-22:* nothing reserves a range. SQLite's `AUTOINCREMENT` continues from the highest ID ever used, so the first custom category gets ID 13.
+  - A category is built-in because its `UserId` is `null` (D-32), **never** because of its ID. No code may check "ID ≤ 100" or similar.
+  - Adding a built-in category later is still safe: EF's `InsertData` uses an explicit ID, so a new built-in gets the next free ID at the time its migration is created.
 - Seed list:
   - **Income:** Salary, Freelance, Gifts, Other income.
   - **Expense:** Food, Rent, Utilities, Transport, Health, Entertainment, Shopping, Other.
@@ -512,12 +526,12 @@ ApplicationUser 1 ──< Account 1 ──< Transaction >── 1 Category
 ---
 
 ### D-34 · `Transaction` table
-**Status:** Planned
+**Status:** Done in code 2026-10-22; not in the database yet: the new migration is created at the end of phase 1 (D-45)
 
 | Field | Type | Rules |
 |---|---|---|
 | `Id` | int | primary key |
-| `AccountId` | int, FK → Account | required |
+| `WalletId` | int, FK → Wallet | required |
 | `CategoryId` | int, FK → Category | required |
 | `Amount` | decimal | required, > 0, max 2 decimal places |
 | `Date` | `DateOnly` | required; the day the money moved |
@@ -527,7 +541,7 @@ ApplicationUser 1 ──< Account 1 ──< Transaction >── 1 Category
 **Technical notes.**
 - The class is called `Transaction`. `System.Transactions.Transaction` also exists in .NET, but that namespace isn't among the implicit usings, so there's no clash. If one ever appears, the fully qualified name `PersonalFinanceManager.Data.Transaction` resolves it.
 - The table will be named `Transactions` (from the `DbSet`). `TRANSACTION` is a SQL keyword, but EF always quotes identifiers, so this is safe either way.
-- **Indexes** on `AccountId`, `CategoryId` (created automatically for foreign keys) and on `Date`, since almost every report filters by date range.
+- **Indexes** on `WalletId`, `CategoryId` (created automatically for foreign keys) and on `Date`, since almost every report filters by date range.
 
 ---
 
@@ -555,21 +569,31 @@ ApplicationUser 1 ──< Account 1 ──< Transaction >── 1 Category
 ---
 
 ### D-37 · Deleting is blocked while data depends on it (`DeleteBehavior.Restrict`)
-**Status:** Planned
+**Status:** Partly done 2026-10-22. The `Restrict` and `Cascade` rules are configured in `AppDbContext`. The controller checks and `UserDataService.DeleteAllAsync` come later (phases 2–5).
 
-**In plain words.** If you try to delete a category or account that still has transactions, the app refuses and explains why, instead of quietly deleting all those transactions along with it.
+**In plain words.** If you try to delete a category or wallet that still has transactions, the app refuses and explains why, instead of quietly deleting all those transactions along with it.
 
 **Technical detail.**
 - EF Core's default for a *required* foreign key is **cascade delete**: deleting the parent deletes all children.
-- We override this in `OnModelCreating`: `.OnDelete(DeleteBehavior.Restrict)` on `Transaction → Category` and `Transaction → Account`.
+- We override this in `OnModelCreating`: `.OnDelete(DeleteBehavior.Restrict)` on `Transaction → Category` and `Transaction → Wallet`.
 - The controller checks `AnyAsync(t => t.CategoryId == id)` first and shows a friendly message. The database constraint is the safety net.
 - SQLite only enforces foreign keys when `PRAGMA foreign_keys = ON`. The EF Core SQLite provider turns this on automatically for every connection it opens.
-- **Exception:** deleting a *user* (from Identity's "Delete personal data" page) should remove all their data. The `User → Account` and `User → Category` relations cascade, and the user's transactions are removed first.
+- ~~**Exception:** deleting a *user* (from Identity's "Delete personal data" page) should remove all their data. The `User → Account` and `User → Category` relations cascade, and the user's transactions are removed first.~~ *Replaced 2026-10-22 by the paragraph below.* Relying on cascades alone doesn't work here: a cascade from the user to their wallets would hit the `Restrict` rule on `Transaction → Wallet`, and the deletion would fail with a foreign-key error.
+- **Deleting a user (the "Delete personal data" page).** All of the user's data is deleted **explicitly, in a fixed order, inside one database transaction**:
+  1. the user's transactions,
+  2. their wallets,
+  3. their custom categories,
+  4. the user itself (`UserManager.DeleteAsync`).
+
+  If any step fails, nothing is deleted. This code lives in a `UserDataService.DeleteAllAsync(userId)` method, called from the scaffolded `DeletePersonalData` page.
+  - *Why not make `Transaction → Wallet` cascade instead?* It would also work, but then the database no longer protects against deleting a wallet that has transactions; only the controller check would. The explicit order keeps both protections, and the code shows exactly what is deleted.
+  - The `User → Wallet` and `User → Category` relations stay `Cascade` as a last safety net. They never actually fire, because the rows are already gone.
+  - Covered by an automated test (D-100).
 
 ---
 
 ### D-38 · Text length limits
-**Status:** Planned
+**Status:** Done in code 2026-10-22, using `[MaxLength(n)]` attributes on the entity properties. The style decision: attributes for simple per-property rules (lengths); `OnModelCreating` for relationships, delete rules, indexes and seed data. View models (D-51) get their own `[StringLength]` attributes for form validation.
 
 **In plain words.** Each text field has a maximum length (for example 100 characters for a name), so the pages stay readable and nobody can paste in megabytes of text.
 
@@ -649,14 +673,14 @@ if (app.Environment.IsDevelopment())
 ---
 
 ### D-47 · Demo data seeder (Development only)
-**Status:** Planned (phase 8)
+**Status:** Planned (phase 9; was phase 8 before the 2026-10-22 roadmap change)
 
 **In plain words.** For testing and presenting, the app can fill itself with a demo user and a few months of realistic transactions, so the reports and charts have something to show.
 
 **Technical detail.**
 - A `DemoDataSeeder` class runs after `Migrate()` in Development.
 - It does nothing if the demo user already exists.
-- It creates the user through `UserManager<ApplicationUser>.CreateAsync` (so the password is hashed properly), then adds accounts and transactions.
+- It creates the user through `UserManager<ApplicationUser>.CreateAsync` (so the password is hashed properly), then adds wallets and transactions.
 - The demo credentials are documented in the README.
 
 ---
@@ -670,7 +694,7 @@ if (app.Environment.IsDevelopment())
 
 **Technical detail.**
 - Because SQLite stores `decimal` as text (D-40), the EF Core SQLite provider can't translate some decimal operations into SQL (ordering, comparisons, and aggregates in some cases), and throws at runtime when asked to.
-- To stay predictable, queries **filter in SQL** (by user, date, account: all integer, date, or text comparisons SQLite handles) and then **aggregate with LINQ to Objects** after `ToListAsync()`.
+- To stay predictable, queries **filter in SQL** (by user, date, wallet: all integer, date, or text comparisons SQLite handles) and then **aggregate with LINQ to Objects** after `ToListAsync()`.
 - A user's transactions over a period number in the hundreds or thousands, so the cost is negligible.
 
 **Alternatives.**
@@ -686,7 +710,7 @@ if (app.Environment.IsDevelopment())
 
 **Technical detail.**
 - This prevents **over-posting** (mass assignment). Model binding fills *every* matching property, so binding an entity directly would let a crafted request set `UserId`, `Id`, or `CreatedAt`.
-- View models such as `TransactionFormViewModel` contain only `AccountId`, `CategoryId`, `Amount`, `Date`, `Description`, plus the dropdown lists.
+- View models such as `TransactionFormViewModel` contain only `WalletId`, `CategoryId`, `Amount`, `Date`, `Description`, plus the dropdown lists.
 - The controller copies the values onto the entity and sets owner fields itself from the logged-in user.
 - `[Bind]` attribute whitelisting was considered, but it's easy to forget when a field is added, and it mixes validation concerns into the entity.
 
@@ -704,6 +728,11 @@ if (app.Environment.IsDevelopment())
 - Controllers check `ModelState.IsValid`. If it's invalid, they redisplay the same view with messages (`asp-validation-for`, `asp-validation-summary`).
 - Client-side, `_ValidationScriptsPartial.cshtml` (jQuery Validation + Unobtrusive, already in the template) reads the same rules from `data-val-*` attributes generated by the tag helpers. One definition, two enforcement points.
 - Business rules that attributes can't express are added with `ModelState.AddModelError(...)`. Examples: "this category belongs to someone else", "a category with this name already exists".
+- **Known pitfall: decimal commas in the browser check.** The server reads amounts in the current culture (D-91), so in Bulgarian it correctly accepts `45,90`. But jQuery Validation's built-in `number` and `range` rules only understand a dot. The browser would then block a valid Bulgarian amount before it ever reaches the server.
+  - **Fix:** a small script, `wwwroot/js/validation-culture.js`, replaces `$.validator.methods.number` and `$.validator.methods.range`. The replacements read the decimal separator from a `data-decimal-separator` attribute that the layout sets on `<html>` from the current culture.
+  - The script is loaded in `_ValidationScriptsPartial.cshtml`, after the validation libraries.
+  - It's built in phase 9, together with the Bulgarian translation, and tested by hand in both languages.
+  - *Alternative considered:* turn the comma into a dot before submitting and always parse with the invariant culture. That's simpler, but users would see their input change, and server-side parsing would ignore the chosen language.
 
 ---
 
@@ -746,14 +775,14 @@ if (app.Environment.IsDevelopment())
 |---|---|---|
 | `HomeController` | `Index`, `Privacy`, `Error` | `Index` shows a landing page to visitors and the dashboard to logged-in users |
 | `ProfileController` | `Index`, `Edit` | Edits `ApplicationUser` fields via `UserManager` |
-| `AccountsController` | `Index`, `Create`, `Edit`, `Delete` | Index shows calculated balances (D-31) |
+| `WalletsController` | `Index`, `Create`, `Edit`, `Delete` | Index shows calculated balances (D-31) |
 | `CategoriesController` | `Index`, `Create`, `Edit`, `Delete` | Built-ins are read-only |
 | `TransactionsController` | `Index` (with filters), `Create`, `Edit`, `Delete` | Filters are query-string parameters, so filtered views can be bookmarked |
-| `ReportsController` | `Index` | Period/account filters; totals, tables, charts |
+| `ReportsController` | `Index` | Period/wallet filters; totals, tables, charts |
 
 Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) come from the Identity UI package (D-20).
 
-**Naming note.** `AccountsController` (wallets) and Identity's `/Identity/Account/...` (user login) both use the word "account". They don't conflict technically, because Identity's pages live in a separate *area*. In the UI, wallets are labelled "Accounts" and login-related links say "Login" or "Profile", to keep them clearly apart.
+**Naming note.** ~~`AccountsController` (wallets) and Identity's `/Identity/Account/...` (user login) both use the word "account". They don't conflict technically, because Identity's pages live in a separate *area*. In the UI, wallets are labelled "Accounts" and login-related links say "Login" or "Profile", to keep them clearly apart.~~ *Replaced 2026-10-22:* the clash is removed by renaming the money containers to **wallets** (D-73). "Account" now only ever means the user's login, i.e. Identity's `/Identity/Account/...` pages.
 
 ---
 
@@ -767,12 +796,12 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 **Technical detail.**
 - The current user's ID is read with `UserManager.GetUserId(User)`, which reads the `NameIdentifier` claim from the authentication cookie.
 - Every query includes the ownership condition:
-  - `Accounts.Where(a => a.UserId == userId)`
-  - `Transactions.Where(t => t.Account.UserId == userId)`
+  - `Wallets.Where(w => w.UserId == userId)`
+  - `Transactions.Where(t => t.Wallet.UserId == userId)`
   - Categories: `UserId == userId || UserId == null` for reading, `UserId == userId` for changing.
 - Edit/Delete load the record **with** the ownership condition. A record that's missing *or* belongs to someone else both return `NotFound()` (404).
   - We return 404 rather than 403 (Forbidden) so that an attacker can't even learn that record 57 exists.
-- On create/edit, the submitted `AccountId` and `CategoryId` are also checked for ownership. Without that, someone could file a transaction into another user's account by editing the form.
+- On create/edit, the submitted `WalletId` and `CategoryId` are also checked for ownership. Without that, someone could file a transaction into another user's wallet by editing the form.
 - This class of bug is called **IDOR** (Insecure Direct Object Reference). It's one of the most common web vulnerabilities, which is why this rule is applied everywhere and tested deliberately.
 - **SQL injection**: not possible through EF Core LINQ queries, because values are always sent as parameters, never pasted into the SQL text.
 
@@ -794,13 +823,23 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ---
 
 ### D-62 · Login required everywhere except public pages
-**Status:** Planned
+**Status:** Planned (approach changed 2026-10-22, see D-72)
+
+**In plain words.** Every page requires login unless it's explicitly marked public. A new page that someone forgets to protect is therefore protected anyway.
 
 **Technical detail.**
-- `[Authorize]` on every controller except `HomeController`. Its `Index` serves visitors too, and the Identity pages handle their own access.
+- ~~`[Authorize]` on every controller except `HomeController`.~~ *Replaced 2026-10-22:* a global **fallback authorization policy** in `Program.cs`:
+  ```csharp
+  builder.Services.AddAuthorization(o =>
+      o.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+  ```
+  Any endpoint without its own `[Authorize]` or `[AllowAnonymous]` attribute then requires a logged-in user.
+- `[AllowAnonymous]` goes on `HomeController`, because `Index`, `Privacy` and `Error` serve visitors too.
+- The Identity pages (Login, Register, ...) already carry `[AllowAnonymous]` themselves.
+- Static files are not affected, because `MapStaticAssets()` serves them without authorization.
 - Unauthenticated users are redirected to `/Identity/Account/Login?ReturnUrl=...` and sent back after logging in.
 
-**Alternative.** A global *fallback policy* that requires authentication by default, with `[AllowAnonymous]` on public actions: safer by default. We may adopt it alongside D-72.
+**Alternative.** `[Authorize]` on each controller: more visible, but forgetting it on one new controller exposes that page. The test in D-100 ("every non-public page redirects anonymous users to login") checks the fallback policy works.
 
 ---
 
@@ -821,13 +860,13 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ### D-80 · Reports page design
 **Status:** Planned
 
-**In plain words.** You choose a period (and optionally one account). The page shows:
+**In plain words.** You choose a period (and optionally one wallet). The page shows:
 - total income, total expenses, and the difference,
 - how much went to each category, and what percentage of the total that is,
 - a month-by-month summary.
 
 **Technical detail.**
-- **Inputs** (query string): `period` (`thisMonth`, `lastMonth`, `thisYear`, `custom`), `from`, `to`, `accountId?`. The predefined periods are converted to `from`/`to` dates on the server.
+- **Inputs** (query string): `period` (`thisMonth`, `lastMonth`, `thisYear`, `custom`), `from`, `to`, `walletId?`. The predefined periods are converted to `from`/`to` dates on the server.
 - **Processing:** one filtered query (D-50), then LINQ `GroupBy` on category and on `(Year, Month)`.
 - **Percentages:** `categoryTotal / typeTotal × 100`, rounded to 1 decimal. Division by zero is guarded: no expenses means 0%, not an error.
 - **Output:** a `ReportViewModel` containing totals, a list of category rows, a list of month rows, and the chart data (D-81).
@@ -867,7 +906,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 - Amounts are formatted with `ToString("N2")` followed by "€", **not** with the `"C"` (currency) format.
 - `"C"` uses the *current culture's* currency symbol. Under `en-US` it would display "$", which would be wrong.
 
-**Future.** Multi-currency would add a `Currency` code to `Account`, plus an exchange-rate source.
+**Future.** Multi-currency would add a `Currency` code to `Wallet`, plus an exchange-rate source.
 
 ---
 
@@ -886,7 +925,8 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 - **Choosing the language.** A language switcher in the navbar sets the `.AspNetCore.Culture` cookie (`CookieRequestCultureProvider`). Without a cookie, the browser's `Accept-Language` header is used.
 - **Numbers and dates follow the culture.** `bg-BG` shows `1 234,56` and `22.10.2026`; `en` shows `1,234.56`. The model binder also parses input using the current culture: in Bulgarian, the decimal separator is a comma.
 - **Built-in category names** are translated by looking up their stored English name as a resource key. Users' own categories are shown exactly as typed.
-- **Identity UI pages** are not localized out of the box. They'll need to be scaffolded to translate them (part of phase 8).
+- **Identity UI pages** are not localized out of the box. They'll need to be scaffolded to translate them (part of phase 9).
+- **Decimal commas in forms.** The browser-side validation needs a culture-aware fix for Bulgarian amounts like `45,90` (see the pitfall in D-52). That fix is also part of phase 9.
 
 **Trade-offs.** Wrapping every string in `Localizer[...]` from the start costs a little effort now, but saves going through every view later.
 
@@ -901,18 +941,61 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 |---|---|---|
 | Budgets per category with over-budget warnings | Not in the core requirements | New `Budget` table (UserId, CategoryId, Limit, From, To); spending calculated like reports |
 | Scheduled / recurring payments, "upcoming payments" | Not in the core requirements | New `ScheduledPayment` table; "Mark as paid" creates a transaction |
-| Transfers between own accounts | Would distort income/expense statistics unless modelled specially | A `Transfer` record, or two linked transactions excluded from reports |
-| Multiple currencies | Needs exchange rates everywhere | `Currency` on `Account` + a rate service |
+| Transfers between own wallets | Would distort income/expense statistics unless modelled specially | A `Transfer` record, or two linked transactions excluded from reports |
+| Multiple currencies | Needs exchange rates everywhere | `Currency` on `Wallet` + a rate service |
 | Bank synchronisation | Needs bank APIs and a PSD2-licensed aggregator | An import service creating transactions |
 | Tax estimates for utilities and rent | Rules vary and change; needs a reliable source | A report on top of existing categories |
 | Email notifications | Needs an email-sending service | `IEmailSender` implementation |
 
 ---
 
-## 11. Open decisions
+## 11. Testing
+
+### D-100 · Automated tests in a separate `PersonalFinanceManager.Tests` project
+**Status:** Planned (from phase 1, alongside every phase)
+
+**In plain words.** Some mistakes can't be seen by clicking around as one user. The most dangerous one is a page that shows another user's data. Automated tests are small programs that use the application the way a person would and check the result. They can be re-run in seconds after every change, so a bug that was fixed once stays fixed.
+
+**Technical detail.**
+- **Project.** `PersonalFinanceManager.Tests`, an xUnit test project referencing both `Data` and `Web`. It's added to the solution and run with `dotnet test`.
+- **Packages** (pinned like D-07):
+  - `xunit` and `xunit.runner.visualstudio`
+  - `Microsoft.NET.Test.Sdk`
+  - `Microsoft.AspNetCore.Mvc.Testing`, which provides `WebApplicationFactory`
+- **How the app is started in tests.**
+  - `WebApplicationFactory<Program>` starts the real web app in memory, with the real middleware, controllers, Identity and anti-forgery. Tests send it HTTP requests through an `HttpClient`.
+  - `Program` must be visible to the test project. This needs one line at the end of `Program.cs`: `public partial class Program { }`.
+  - The database is replaced by a **SQLite in-memory database** that is kept open for the duration of each test. That's the same database engine as production, so the decimal and foreign-key behaviour (D-40, D-37) is identical. It's just never written to disk, and every test starts clean.
+- **What is tested (minimum set).**
+
+| Area | Test |
+|---|---|
+| Ownership (D-60) | For each controller: user A creates a record; user B gets **404** on its Details/Edit/Delete, and A's record isn't in B's lists. Also: B can't submit a transaction into A's wallet or category. |
+| Login required (D-62) | Every non-public URL redirects an anonymous visitor to the login page. |
+| Balance (D-31) | Initial balance + income − expenses gives the expected figure, including after an edit and a delete. |
+| Category rules (D-35, D-37) | A built-in category can't be edited or deleted. A used category can't be deleted or have its type changed. |
+| User deletion (D-37) | Deleting a user removes all their data and leaves other users' data untouched. |
+| Reports (D-80) | Totals, per-category percentages (including the "no expenses → 0%" case), and monthly grouping over a known data set. |
+
+- **Plain unit tests**, without the web host, are used for pure calculations (balance, report building). For these, the calculation lives in a class that doesn't depend on controllers.
+
+**Alternatives.**
+- *Manual testing only:* no setup, but ownership bugs are easy to miss and come back unnoticed.
+- *EF Core's InMemory provider* instead of SQLite in-memory: faster to set up, but it doesn't enforce foreign keys and doesn't behave like SQLite with decimals, so tests could pass while the real app fails.
+- *NUnit / MSTest:* equivalent; xUnit is the default in the .NET templates and in ASP.NET Core's own documentation.
+
+**Trade-offs.** Writing tests takes time in every phase. The ownership tests are the ones that justify it, since they guard the app's most important rule.
+
+---
+
+## 12. Open decisions
+
+All three open decisions were resolved on 2026-10-22. They are kept here, with their reasoning, as a record of why each choice was made.
 
 ### D-70 · Keep separate accounts (wallets), or attach transactions directly to the user?
-**Status:** Open (recommended: **keep accounts**)
+**Status:** Decided 2026-10-22: **keep accounts** (Option A). A default "Cash" wallet is created at registration (D-30).
+
+*Note:* this decision was written before the rename to **wallets** (D-73), so it still says "accounts". Read every "account" below as "wallet".
 
 **The question.** The core requirements don't mention multiple accounts. Do we keep the `Account` table?
 
@@ -934,21 +1017,56 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ---
 
 ### D-71 · Where FullName is entered
-**Status:** Open (recommended: scaffold the Register page)
+**Status:** Decided 2026-10-22: **scaffold the Register page**
 
-- **Scaffold the Register page.** FullName is collected at sign-up, so the user is complete immediately. This needs the Identity scaffolder (`dotnet aspnet-codegenerator identity`), and the Register page will need scaffolding anyway for Bulgarian translation (D-91).
+- **Scaffold the Register page** (chosen). FullName is collected at sign-up, so the user is complete immediately. This needs the Identity scaffolder (`dotnet aspnet-codegenerator identity`, now in the tool manifest, D-15), and the Register page will need scaffolding anyway for Bulgarian translation (D-91). The scaffolded page is also where the default "Cash" wallet is created (D-30).
 - **Collect it on the Profile page after registration.** No scaffolding, but FullName must then be nullable or have a placeholder value until it's filled in.
 
 ---
 
 ### D-72 · Hardening: global query filters and a fallback authorization policy
-**Status:** Open (recommended: adopt after the core features work)
+**Status:** Partly decided 2026-10-22:
+- **Fallback authorization policy: adopted from the start** (D-62).
+- **Global query filters: still open**, to be decided after the core features work.
 
-Switching to automatic per-user filtering (D-60) and "login required by default" (D-62) makes forgetting a check impossible. The cost is that the rules become less visible when reading the code. This decision can be made once the controllers exist and their patterns are clear.
+Switching to automatic per-user filtering (D-60) and "login required by default" (D-62) makes forgetting a check impossible. The cost is that the rules become less visible when reading the code.
+- **Fallback policy:** it's a few lines in `Program.cs` and affects nothing else, so there's no reason to wait.
+- **Query filters:** they change how every query behaves, including in the user deletion code (D-37) and in admin-style queries. That decision is easier to make once the controllers exist and their patterns are clear. Meanwhile, the ownership tests (D-100) catch a forgotten `Where`.
 
 ---
 
-## 12. Glossary
+### D-73 · "Accounts" (money containers) are renamed to "Wallets"
+**Status:** Decided 2026-10-22. Applied to the documentation now; applied to the code in phase 1, as part of the migration reset (D-45).
+
+**In plain words.** The places where a user keeps money (cash, bank account, savings, card) are called **wallets**, not "accounts". The word "account" is already used for the user's login: Identity's Register, Login and "Manage account" pages. With both meanings, it was unclear whether "account" meant *who you are* or *where your money is*. Now each word has one meaning:
+- **user** (or "login account"): the person, stored in `AspNetUsers`
+- **wallet**: a place where that person's money sits, stored in `Wallets`
+
+**Technical detail.** What changes:
+
+| Before | After |
+|---|---|
+| entity `Account` | `Wallet` |
+| enum `AccountType` | `WalletType` (values unchanged: Cash / Bank / Savings / Card) |
+| `DbSet<Account> Account` / table `Account` | `DbSet<Wallet> Wallets` / table `Wallets` |
+| `Transaction.AccountId`, navigation `Transaction.Account` | `Transaction.WalletId`, `Transaction.Wallet` |
+| `AccountsController`, `/Accounts`, `Views/Accounts/` | `WalletsController`, `/Wallets`, `Views/Wallets/` |
+| report filter `accountId` | `walletId` |
+| UI label "Accounts" | "Wallets" |
+
+- The existing code (`Account.cs`, the `Account` table in the `InitialCreate` migration) is renamed in phase 1. No separate rename migration is needed: the old migration is deleted anyway and a fresh `InitialCreate` is generated (D-45).
+- Identity's own names are **not** changed: `/Identity/Account/...` URLs, `RequireConfirmedAccount`, "account lockout". These are part of the Identity library and refer to the user's login, which matches the new meaning of "account".
+- **Bulgarian UI label** (phase 9): "Портфейли" (wallets). "Сметки" (accounts, in the banking sense) is the alternative if it reads better to Bulgarian users. Only the `.resx` translation changes; the code name stays `Wallet`.
+
+**Alternatives.**
+- *Keep "Accounts"* and separate the meanings through UI labels only (the previous approach, D-56). That works technically, but the two meanings would still sit side by side in the code (`AccountsController` next to `/Identity/Account/...`) and in conversations about the app.
+- *"Sources", "Pockets", "Funds"*: less common in finance apps. "Wallet" is the term used by apps like Wallet by BudgetBakers and Spendee.
+
+**Trade-offs.** To some people, "wallet" sounds like cash only. The `Type` field (Cash / Bank / Savings / Card) and the README description make clear that a bank account or a card is also a wallet.
+
+---
+
+## 13. Glossary
 
 | Term | Meaning |
 |---|---|
@@ -972,6 +1090,10 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 | **Hashing (passwords)** | A one-way transformation; the password can be checked but not recovered. |
 | **LTS** | Long-Term Support: a version that gets fixes for an extended period. |
 | **GDPR** | The EU's data protection regulation. |
+| **Wallet** | A place where the user's money sits: cash, a bank account, savings, or a card (D-73). Not to be confused with the user's login account. |
+| **Automated test** | Code that runs part of the application and checks the result, so bugs are caught by running `dotnet test` instead of by hand. |
+| **Scaffolding** | Copying a page that a library provides (e.g. Identity's Register page) into our project as editable source files. |
+| **Fallback policy** | The authorization rule applied to every page that doesn't declare its own. |
 
 ---
 
@@ -980,3 +1102,12 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 | Date | Change |
 |---|---|
 | 2026-10-22 | Document created. Recorded existing foundation (D-01 – D-14), repository clean-up (D-15 – D-17), and the planned design for the core requirements (D-20 – D-95). Open: D-70, D-71, D-72. |
+| 2026-10-22 | Plan review. Added **D-100** (automated tests; new section 11, later sections renumbered). |
+| 2026-10-22 | **D-33** corrected: built-in IDs 1–12 are not a reserved range; built-in = `UserId` null. |
+| 2026-10-22 | **D-37**: user deletion is now explicit and ordered in one database transaction (cascades alone would hit the Restrict rule). |
+| 2026-10-22 | **D-52**: documented the jQuery Validation decimal-comma pitfall and its fix (`validation-culture.js`, phase 9). |
+| 2026-10-22 | **D-62**: switched to a global fallback authorization policy with `[AllowAnonymous]` on public pages. |
+| 2026-10-22 | **D-70** decided (keep accounts) and default "Cash" account added to **D-30**. **D-71** decided (scaffold Register; `dotnet-aspnet-codegenerator` 10.0.2 added to the tool manifest, **D-15**). **D-72** partly decided (fallback policy now; query filters still open). |
+| 2026-10-22 | **D-73**: "accounts" (money containers) renamed to **wallets** throughout the documentation: `Account` → `Wallet`, `AccountType` → `WalletType`, `AccountId` → `WalletId`, `AccountsController` → `WalletsController`. Updated D-05, D-09, D-10, D-11, D-30, D-31, D-34, D-37, D-47, D-50, D-51, D-56 (naming note replaced), D-60, D-80, D-90, D-95, D-100, D-70 (note added), D-71, and the glossary. The code is renamed in phase 1. |
+| 2026-10-22 | Phase 1 started. Written: `ApplicationUser` (D-22), `Wallet`, `WalletType`, `Category`, `TransactionType`, `Transaction` (D-30, D-32, D-34), and the new `AppDbContext` inheriting `IdentityDbContext` (D-21) with relationships, delete rules, indexes and seed data (D-33, D-37). D-38 recorded the style choice: attributes for simple per-property rules, `OnModelCreating` for the rest. D-10 marked replaced, D-11 updated. The old migration hasn't been replaced yet (D-45). |
+| 2026-10-22 | Roadmap: a minimal report + one chart (phase 6) now comes right after transactions, so both must-haves exist early; later phases renumbered (README). |
