@@ -326,7 +326,23 @@ Both set `ASPNETCORE_ENVIRONMENT=Development`. This file is only used for local 
   ```bash
   dotnet aspnet-codegenerator identity --project PersonalFinanceManager.Web --files "Account.Register"
   ```
-  Scaffolding also needs the `Microsoft.VisualStudio.Web.CodeGeneration.Design` package in the Web project. That package is added in phase 2, when the Register page is scaffolded, with `PrivateAssets="all"` (D-08) because it's only needed at development time.
+  Scaffolding also needs two packages in the Web project. Both were added on 2026-10-23, when the Register page was scaffolded:
+
+  | Package | Version | Why |
+  |---|---|---|
+  | `Microsoft.VisualStudio.Web.CodeGeneration.Design` | 10.0.2 | Contains the page templates the tool copies |
+  | `Microsoft.EntityFrameworkCore.Tools` | 10.0.12 | The tool refuses to run without it in the Web project (it's already in Data) |
+
+  - **Development only.** Both are marked `PrivateAssets="all"` (D-08). The scaffolded pages don't depend on them, and they are not part of the running application.
+  - **`IncludeAssets` gotcha.** `CodeGeneration.Design` must **not** have the `<IncludeAssets>…</IncludeAssets>` line that the EF packages use. That line leaves out `compile`, and the tool then reports the package as missing ("Add Microsoft.VisualStudio.Web.CodeGeneration.Design package to the project").
+  - **Known warning.** `CodeGeneration.Design` pulls in `NuGet.Packaging` and `NuGet.Protocol` 6.12.1, which trigger build warning `NU1901` (a known *low*-severity vulnerability, GHSA-g4vj-cjjj-v7hg). It only affects the development tool, not the app.
+  - **Removed at the end.** After the last Identity pages are scaffolded (phase 9, D-74), both package references are deleted from `PersonalFinanceManager.Web.csproj`, which also removes the warning. If scaffolding is needed again later, they are re-added with `dotnet add package`.
+  - **What the tool gets wrong.** Even with `--dbContext PersonalFinanceManager.Data.AppDbContext`, it didn't recognise our existing context. It generated three things, all removed again immediately:
+    - a second `AppDbContext` for SQL Server in `Areas/Identity/Data/`,
+    - an `AppDbContextConnection` SQL Server connection string in `appsettings.json`,
+    - an extra `using` line in `Program.cs`.
+
+    It also wrote the page for `IdentityUser` instead of `ApplicationUser`, and the copied page lacks `[AllowAnonymous]` (D-62). **Check `git status` after every scaffolding run** and undo these changes.
 
 **Alternatives.**
 - A global install (`dotnet tool install -g dotnet-ef`): works, but versions can differ between machines.
@@ -368,7 +384,7 @@ Both set `ASPNETCORE_ENVIRONMENT=Development`. This file is only used for local 
 ## 4. Authentication and users
 
 ### D-20 · ASP.NET Core Identity for registration and login
-**Status:** Partly done 2026-10-23. Identity is configured in `Program.cs`, and the Login and Register pages load. **Registering doesn't work yet:** `FullName` is required (D-22), and the default Register page has no field for it, so saving fails with `NOT NULL constraint failed: AspNetUsers.FullName`. This is resolved by scaffolding the Register page in phase 2 (D-71).
+**Status:** Done 2026-10-23 (registration works since D-71). Originally partly done: Identity is configured in `Program.cs`, and the Login and Register pages load. **Registering doesn't work yet:** `FullName` is required (D-22), and the default Register page has no field for it, so saving fails with `NOT NULL constraint failed: AspNetUsers.FullName`. This is resolved by scaffolding the Register page in phase 2 (D-71). *Resolved 2026-10-23:* registering works.
 
 **In plain words.** Building a login system yourself is risky: passwords must be stored safely, accounts must be locked after repeated wrong guesses, sessions must be secure. Microsoft provides **ASP.NET Core Identity**, a tested, maintained system that does all of this. We use it rather than writing our own.
 
@@ -462,7 +478,7 @@ ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
 
 **Technical detail.** `WalletType` is a C# `enum`. EF stores it as an integer by default, which is compact and fast. It could be stored as text with `.HasConversion<string>()` for readability in database tools; we keep integers unless there's a need.
 
-**Default wallet.** Every new user gets one wallet, "Cash" (type Cash, initial balance 0), so they can record a transaction straight away. It is created in the scaffolded Register page's `OnPostAsync` (D-71), right after `UserManager.CreateAsync` succeeds. The user can rename or delete it like any other wallet.
+**Default wallet.** *(Done 2026-10-23.)* Every new user gets one wallet, "Cash" (type Cash, initial balance 0), so they can record a transaction straight away. It is created in the scaffolded Register page's `OnPostAsync` (D-71), right after `UserManager.CreateAsync` succeeds. The user can rename or delete it like any other wallet.
 
 ---
 
@@ -827,6 +843,8 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 
 **Note.** The fallback policy also applies to URLs that match no page. For example, `/Privacy` (the real address is `/Home/Privacy`) redirects a logged-out visitor to Login instead of showing 404. Once logged in, the same URL gives 404. This is harmless, and it means the app doesn't reveal which addresses exist.
 
+**Gotcha: scaffolded Identity pages.** Microsoft's built-in Identity pages are marked `[AllowAnonymous]`, but the **scaffolded copies are not**. Under the fallback policy, a scaffolded Register or Login page therefore redirects to Login, so nobody could register. Every scaffolded page that must be public needs `[AllowAnonymous]` added to its `PageModel` class. Register got it on 2026-10-23; Login, ForgotPassword and similar pages need it when they're scaffolded in phase 9 (D-74).
+
 **In plain words.** Every page requires login unless it's explicitly marked public. A new page that someone forgets to protect is therefore protected anyway.
 
 **Technical detail.**
@@ -1021,6 +1039,12 @@ All three open decisions were resolved on 2026-10-22. They are kept here, with t
 ### D-71 · Where FullName is entered
 **Status:** Decided 2026-10-22: **scaffold the Register page**
 
+*Done 2026-10-23.* The Register page is scaffolded into `Areas/Identity/Pages/Account/` and uses `ApplicationUser`. Our changes to Microsoft's copy:
+- `InputModel.FullName` with `[Required]`, `[StringLength(100)]` and `[Display(Name = "Full name")]`, plus a matching input box in `Register.cshtml`.
+- In `OnPostAsync`: `user.FullName` and `user.CreatedAt` (UTC) are set before `CreateAsync`, and the default "Cash" wallet is created once the user exists (D-30).
+- `AppDbContext` injected into the page's constructor, to save the wallet.
+- `[AllowAnonymous]` on `RegisterModel` (see the gotcha in D-62).
+
 - **Scaffold the Register page** (chosen). FullName is collected at sign-up, so the user is complete immediately. This needs the Identity scaffolder (`dotnet aspnet-codegenerator identity`, now in the tool manifest, D-15), and the Register page will need scaffolding anyway for Bulgarian translation (D-91). The scaffolded page is also where the default "Cash" wallet is created (D-30).
 - **Collect it on the Profile page after registration.** No scaffolding, but FullName must then be nullable or have a placeholder value until it's filled in.
 
@@ -1136,4 +1160,6 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 | 2026-10-22 | Phase 1 started. Written: `ApplicationUser` (D-22), `Wallet`, `WalletType`, `Category`, `TransactionType`, `Transaction` (D-30, D-32, D-34), and the new `AppDbContext` inheriting `IdentityDbContext` (D-21) with relationships, delete rules, indexes and seed data (D-33, D-37). D-38 recorded the style choice: attributes for simple per-property rules, `OnModelCreating` for the rest. D-10 marked replaced, D-11 updated. The old migration hasn't been replaced yet (D-45). |
 | 2026-10-23 | Phase 1 continued. `Program.cs` now configures Identity, Razor Pages, the anti-forgery filter, the fallback policy and startup migrations (**D-12, D-46, D-61, D-62** done). `[AllowAnonymous]` added to `HomeController`. Migration reset done (**D-45**). `_LoginPartial.cshtml` was added earlier than planned because Identity's pages require it (**D-20**). Known gap: registering fails until the Register page is scaffolded with FullName (phase 2, D-71). |
 | 2026-10-23 | **D-74**: Identity pages use the default design for now; a custom design replaces them later through scaffolding (planned with phase 9). |
+| 2026-10-23 | Register page scaffolded (**D-71**, in progress). Added the development-only packages `Microsoft.VisualStudio.Web.CodeGeneration.Design` 10.0.2 and `Microsoft.EntityFrameworkCore.Tools` 10.0.12 to the Web project; they are removed at the end of phase 9 (**D-15**). Undid the scaffolder's unwanted changes (duplicate SQL Server `AppDbContext`, connection string, `using` line). |
+| 2026-10-23 | Registration works (**D-20**, **D-71** done): FullName field, `CreatedAt`, and the default "Cash" wallet (**D-30**) on registration. Added `[AllowAnonymous]` to the scaffolded `RegisterModel`; the gotcha is documented in **D-62**. |
 | 2026-10-22 | Roadmap: a minimal report + one chart (phase 6) now comes right after transactions, so both must-haves exist early; later phases renumbered (README). |

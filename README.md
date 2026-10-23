@@ -28,7 +28,7 @@ Personal Finance Manager answers these by letting you:
 
 | Feature | What it does | Status |
 |---|---|---|
-| **Registration & Login** | Create a personal account; all your data is private to you. | Planned |
+| **Registration & Login** | Create a personal account; all your data is private to you. | Done |
 | **Profile** | Store your name and optional details such as workplace and preferred bank. | Planned |
 | **Wallets** | Keep separate balances for each place your money sits: cash, bank accounts, savings, and cards. | Planned |
 | **Transactions** | Add, edit, and delete income and expenses with date, amount, wallet, category, and description. Filter by period, wallet, category, and type. | Planned |
@@ -156,14 +156,14 @@ PersonalFinanceManager/
 | # | Phase | Status |
 |---|---|---|
 | 1 | Data model, Identity setup, database migration, test project | In progress: done except the test project |
-| 2 | Registration (with a default "Cash" wallet), login, profile | Planned |
+| 2 | Registration (with a default "Cash" wallet), login, profile | In progress: registration and login work; profile page still to do |
 | 3 | Wallets | Planned |
 | 4 | Categories | Planned |
 | 5 | Transactions | Planned |
 | 6 | First report and first chart: period totals, a per-category table, and the expenses doughnut | Planned |
 | 7 | Full reports: all periods and filters, percentages, monthly summary | Planned |
 | 8 | All charts and the dashboard | Planned |
-| 9 | Demo data, Bulgarian translation, custom design for the login pages, final polish | Planned |
+| 9 | Demo data, Bulgarian translation, custom design for the login pages, removal of the development-only scaffolding packages, final polish | Planned |
 
 Every phase adds automated tests for what it builds, most importantly checks that no user can see or change another user's data.
 
