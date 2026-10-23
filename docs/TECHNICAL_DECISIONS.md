@@ -27,7 +27,7 @@ Decisions are numbered (`D-01`, `D-02`, ...) so they can be referenced from code
 9. [Money, dates, and languages](#9-money-dates-and-languages)
 10. [Scope](#10-scope)
 11. [Testing](#11-testing)
-12. [Open decisions](#12-open-decisions)
+12. [Later decisions (D-70 onwards)](#12-later-decisions-d-70-onwards)
 13. [Glossary](#13-glossary)
 14. [Change log](#change-log)
 
@@ -225,7 +225,15 @@ Current `Account`: `Id`, `Name`, `Description?`, `Balance`. Current `Category`: 
 ---
 
 ### D-11 · `AppDbContext`
-**Status:** Done; rewritten 2026-10-22. The code block below is the original version. The current one inherits from `IdentityDbContext<ApplicationUser>` (D-21), exposes `Wallets`, `Categories` and `Transactions`, and configures relationships, delete rules, indexes and seed data in `OnModelCreating` (D-32, D-33, D-34, D-37).
+**Status:** Done; rewritten 2026-10-22. The code block below is the original version. The current one:
+- inherits from `IdentityDbContext<ApplicationUser>` (D-21);
+- exposes `Wallets`, `Categories` and `Transactions`;
+- configures relationships, delete rules, indexes and seed data in `OnModelCreating` (D-32, D-33, D-34, D-37);
+- uses a C# 12 **primary constructor** (changed 2026-10-23):
+  ```csharp
+  public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<ApplicationUser>(options)
+  ```
+  It does exactly what the separate constructor below does (receives the options and passes them to the base class); it's just shorter.
 
 **In plain words.** `AppDbContext` is the single doorway between the application and the database. Code that wants data asks the context; the context talks to SQLite.
 
@@ -414,7 +422,7 @@ Both set `ASPNETCORE_ENVIRONMENT=Development`. This file is only used for local 
 ---
 
 ### D-21 · `AppDbContext` inherits from `IdentityDbContext<ApplicationUser>`
-**Status:** Done in code 2026-10-22; not in the database yet: the new migration is created at the end of phase 1 (D-45)
+**Status:** Done 2026-10-22; in the database since the migration `20261023113140_InitialCreate` (D-45)
 
 **In plain words.** Users and finance data live in the same database, so a transaction can point directly at the user who owns it.
 
@@ -428,7 +436,7 @@ Both set `ASPNETCORE_ENVIRONMENT=Development`. This file is only used for local 
 ---
 
 ### D-22 · `ApplicationUser` with extra profile fields
-**Status:** Done in code 2026-10-22; not in the database yet: the new migration is created at the end of phase 1 (D-45). The property is spelled `WorkPlace` in the code.
+**Status:** Done 2026-10-22; in the database since the migration `20261023113140_InitialCreate` (D-45). The property is spelled `WorkPlace` in the code.
 
 **In plain words.** The standard user record has an email and a password. We add a full name and optional details about the person's finances (workplace, preferred bank), as described in the project brief.
 
@@ -451,7 +459,7 @@ public class ApplicationUser : IdentityUser
 
 ## 5. Database design
 
-### Entity overview (planned)
+### Entity overview
 
 ```
 ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
@@ -463,7 +471,7 @@ ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
 ---
 
 ### D-30 · `Wallet` table
-**Status:** Done in code 2026-10-22; not in the database yet: the new migration is created at the end of phase 1 (D-45). It replaces the original `Account` table (D-73). Keeping the table at all was decided in D-70.
+**Status:** Done 2026-10-22; in the database since the migration `20261023113140_InitialCreate` (D-45). It replaces the original `Account` table (D-73). Keeping the table at all was decided in D-70.
 
 | Field | Type | Rules |
 |---|---|---|
@@ -496,7 +504,7 @@ ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
 ---
 
 ### D-32 · `Category` table: built-in and custom categories in one table
-**Status:** Done in code 2026-10-22; not in the database yet: the new migration is created at the end of phase 1 (D-45). The rules enforced in controllers (built-ins read-only, friendly duplicate check) come in phase 4.
+**Status:** Done 2026-10-22; in the database since the migration `20261023113140_InitialCreate` (D-45). The rules enforced in controllers (built-ins read-only, friendly duplicate check) come in phase 4.
 
 | Field | Type | Rules |
 |---|---|---|
@@ -522,7 +530,7 @@ ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
 ---
 
 ### D-33 · Built-in categories are created by seed data (`HasData`)
-**Status:** Done in code 2026-10-22; not in the database yet: the new migration is created at the end of phase 1 (D-45)
+**Status:** Done 2026-10-22; in the database since the migration `20261023113140_InitialCreate` (D-45)
 
 **In plain words.** The default categories are part of the database definition itself, so every new database, on any computer, has them automatically.
 
@@ -542,7 +550,7 @@ ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
 ---
 
 ### D-34 · `Transaction` table
-**Status:** Done in code 2026-10-22; not in the database yet: the new migration is created at the end of phase 1 (D-45)
+**Status:** Done 2026-10-22; in the database since the migration `20261023113140_InitialCreate` (D-45)
 
 | Field | Type | Rules |
 |---|---|---|
@@ -621,7 +629,7 @@ ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
 ---
 
 ### D-39 · Timestamps in UTC
-**Status:** Planned
+**Status:** Partly done 2026-10-23. `ApplicationUser.CreatedAt` is set to `DateTime.UtcNow` on the Register page. `Transaction.CreatedAt` follows in phase 5.
 
 **In plain words.** "When was this record created" is stored in universal time (UTC), so it's correct regardless of time zone or daylight-saving changes. It's converted to local time only when displayed.
 
@@ -1008,9 +1016,9 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 
 ---
 
-## 12. Open decisions
+## 12. Later decisions (D-70 onwards)
 
-All three open decisions were resolved on 2026-10-22. They are kept here, with their reasoning, as a record of why each choice was made.
+This section started as the list of **open** decisions (D-70 – D-72); all three were resolved on 2026-10-22 and are kept here with their reasoning. Decisions made later during development (D-73 onwards) are added here too, in the order they were made.
 
 ### D-70 · Keep separate accounts (wallets), or attach transactions directly to the user?
 **Status:** Decided 2026-10-22: **keep accounts** (Option A). A default "Cash" wallet is created at registration (D-30).
@@ -1062,7 +1070,7 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 ---
 
 ### D-73 · "Accounts" (money containers) are renamed to "Wallets"
-**Status:** Decided 2026-10-22. Applied to the documentation now; applied to the code in phase 1, as part of the migration reset (D-45).
+**Status:** Done. Decided 2026-10-22 and applied to the documentation the same day; applied to the code on 2026-10-22/23 (`Wallet.cs`, `WalletType.cs`, `Transaction.WalletId`), and in the database since the migration reset (D-45). `WalletsController` and `/Wallets` follow in phase 3.
 
 **In plain words.** The places where a user keeps money (cash, bank account, savings, card) are called **wallets**, not "accounts". The word "account" is already used for the user's login: Identity's Register, Login and "Manage account" pages. With both meanings, it was unclear whether "account" meant *who you are* or *where your money is*. Now each word has one meaning:
 - **user** (or "login account"): the person, stored in `AspNetUsers`
@@ -1093,7 +1101,7 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 ---
 
 ### D-74 · Identity pages: Microsoft's default design now, custom design later
-**Status:** Decided 2026-10-23. *Update the same day:* Register and Login are scaffolded and have the design's structure (barebone, D-77). The remaining Identity pages (Manage account, Logout confirmation, Lockout…) still use Microsoft's default design.
+**Status:** Decided 2026-10-23. *Update the same day:* Register and Login are scaffolded and already have the custom design: structure in D-77, CSS in D-78. That part of the plan happened early, in phase 2 instead of phase 9. The remaining Identity pages (Manage account, Logout confirmation, Lockout…) still use Microsoft's default design.
 
 **In plain words.** For now, the login-related pages (Register, Login, Manage account, ...) are the plain pages that come with Identity. Later they will be replaced, page by page, with our own design. The login *logic* (password checks, lockout, cookies) stays Microsoft's; only the look changes.
 
@@ -1280,4 +1288,5 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 | 2026-10-23 | Registration works (**D-20**, **D-71** done): FullName field, `CreatedAt`, and the default "Cash" wallet (**D-30**) on registration. Added `[AllowAnonymous]` to the scaffolded `RegisterModel`; the gotcha is documented in **D-62**. |
 | 2026-10-23 | Design pass 1 (**D-77**): barebone Home, Log in, Sign up and navbar built from `Personal Finance Manager.html`. Login page scaffolded early (**D-74**), with "Remember me", lockout turned on, and Forgot/Resend/external-login links removed (**D-76**). Password rules: at least 8 characters plus Identity's character rules (**D-75**). Found and documented that Microsoft's Login template disables lockout (**D-20**). |
 | 2026-10-23 | Design pass 2 (**D-78**): the design's CSS added (`site.css`), Inter self-hosted (Latin + Cyrillic, with OFL licence), the six feature icons as SVG files, and navbar behaviour in `site.js`. Bootstrap removed from the layout. **D-62 corrected:** static files were behind the login rule; fixed with `MapStaticAssets().AllowAnonymous()`. |
+| 2026-10-23 | Docs review: statuses brought in line with the code. D-21/22/30/32/33/34 are in the database since the migration reset; D-73 is applied to code; D-39 is partly done; D-11 notes the primary constructor; D-74 notes that Login/Register got the custom design early. Section 12 renamed "Later decisions (D-70 onwards)". |
 | 2026-10-22 | Roadmap: a minimal report + one chart (phase 6) now comes right after transactions, so both must-haves exist early; later phases renumbered (README). |
