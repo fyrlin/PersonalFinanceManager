@@ -250,7 +250,7 @@ Planned changes (phase 1):
 ---
 
 ### D-12 · `Program.cs`: application startup
-**Status:** Done; will be extended in phase 1–2
+**Status:** Done; extended 2026-10-23 with Identity, Razor Pages, the anti-forgery filter, the fallback policy and startup migrations (D-20, D-46, D-61, D-62). The table below describes the original lines; the additions are explained in those decisions.
 
 **In plain words.** `Program.cs` runs once when the website starts. It builds the application in two stages:
 1. It registers the *services* the app needs (MVC, the database, and later login).
@@ -368,7 +368,7 @@ Both set `ASPNETCORE_ENVIRONMENT=Development`. This file is only used for local 
 ## 4. Authentication and users
 
 ### D-20 · ASP.NET Core Identity for registration and login
-**Status:** Planned (packages already added)
+**Status:** Partly done 2026-10-23. Identity is configured in `Program.cs`, and the Login and Register pages load. **Registering doesn't work yet:** `FullName` is required (D-22), and the default Register page has no field for it, so saving fails with `NOT NULL constraint failed: AspNetUsers.FullName`. This is resolved by scaffolding the Register page in phase 2 (D-71).
 
 **In plain words.** Building a login system yourself is risky: passwords must be stored safely, accounts must be locked after repeated wrong guesses, sessions must be secure. Microsoft provides **ASP.NET Core Identity**, a tested, maintained system that does all of this. We use it rather than writing our own.
 
@@ -387,7 +387,7 @@ Both set `ASPNETCORE_ENVIRONMENT=Development`. This file is only used for local 
   - `app.UseAuthentication()` before `UseAuthorization()`
   - `app.MapRazorPages()`, because the Identity UI pages are Razor Pages
 - **Email confirmation.** `options.SignIn.RequireConfirmedAccount` will be `false`, since the project has no email-sending service. With it `true`, nobody could finish registering.
-- **Navbar.** A `_LoginPartial.cshtml` shows "Register / Login" or "Hello, *name* / Logout".
+- **Navbar.** `Views/Shared/_LoginPartial.cshtml` shows "Register / Login" or "Hello, *email* / Logout", and is included in `_Layout.cshtml`. *Done 2026-10-23, earlier than planned:* Identity's built-in pages require this partial to exist, and Login/Register crash with an `InvalidOperationException` without it. It shows the email for now; switching to FullName comes in phase 2.
 
 **Alternatives.**
 - *Custom user table + hand-written hashing*: educational, but easy to get dangerously wrong.
@@ -641,7 +641,7 @@ ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
 ---
 
 ### D-45 · Migration reset before phase 1
-**Status:** Planned
+**Status:** Done 2026-10-23. The new migration is `20261023113140_InitialCreate`.
 
 **In plain words.** The current single migration was made before the real design existed. Since there's no real data anywhere yet, the cleanest option is to delete it and create one new "initial" migration that matches the final design, rather than stacking fix-up migrations on top.
 
@@ -653,7 +653,7 @@ ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
 ---
 
 ### D-46 · Apply migrations automatically at startup in Development
-**Status:** Planned
+**Status:** Done 2026-10-23
 
 **In plain words.** When the app starts on a developer's machine, it brings the database up to date by itself. Nobody has to remember to run the update command after pulling changes.
 
@@ -810,7 +810,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ---
 
 ### D-61 · Anti-forgery protection on all forms
-**Status:** Planned
+**Status:** Done 2026-10-23 (global filter registered in `Program.cs`)
 
 **In plain words.** Another website can't trick your logged-in browser into submitting a form to our app, for example deleting your transactions from a hidden form on a malicious page.
 
@@ -823,7 +823,9 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ---
 
 ### D-62 · Login required everywhere except public pages
-**Status:** Planned (approach changed 2026-10-22, see D-72)
+**Status:** Done 2026-10-23 (approach changed 2026-10-22, see D-72). `HomeController` carries `[AllowAnonymous]`.
+
+**Note.** The fallback policy also applies to URLs that match no page. For example, `/Privacy` (the real address is `/Home/Privacy`) redirects a logged-out visitor to Login instead of showing 404. Once logged in, the same URL gives 404. This is harmless, and it means the app doesn't reveal which addresses exist.
 
 **In plain words.** Every page requires login unless it's explicitly marked public. A new page that someone forgets to protect is therefore protected anyway.
 
@@ -1066,6 +1068,28 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 
 ---
 
+### D-74 · Identity pages: Microsoft's default design now, custom design later
+**Status:** Decided 2026-10-23
+
+**In plain words.** For now, the login-related pages (Register, Login, Manage account, ...) are the plain pages that come with Identity. Later they will be replaced, page by page, with our own design. The login *logic* (password checks, lockout, cookies) stays Microsoft's; only the look changes.
+
+**Technical detail.**
+- **Now:** the pages come from the `Microsoft.AspNetCore.Identity.UI` package (D-20). They use Identity's own layout plus our `_LoginPartial.cshtml` for the navbar links.
+- **Exception, Register:** the Register page is scaffolded in phase 2 anyway, because it must ask for `FullName` (D-22, D-71). Registering doesn't work until then (see D-20). It keeps the default look until the redesign.
+- **Later (redesign):** each page is **scaffolded**: copied into `Areas/Identity/Pages/Account/` as editable `.cshtml` + `.cshtml.cs` files with `dotnet aspnet-codegenerator identity --files "Account.Login;Account.Register;..."` (D-15). Then only the `.cshtml` markup and styles are changed.
+  - A scaffolded page automatically takes priority over the package's built-in version.
+  - Pages that are never scaffolded keep the default look.
+  - Adding an `Areas/Identity/Pages/_ViewStart.cshtml` that points at our `_Layout.cshtml` gives all Identity pages (scaffolded or not) our navbar and styles in one step. That's a good first move of the redesign.
+- **Timing:** together with the Bulgarian translation in phase 9, since the Identity pages must be scaffolded to be translated anyway (D-91). Each page is then edited once, for both design and translation.
+
+**Alternatives.**
+- *Writing our own login controllers* with `SignInManager` and `UserManager`: full control, but we'd re-implement lockout handling, return URLs, two-factor and error messages. That's more code and more room for security mistakes, for no visible benefit, because scaffolding already gives full control over the HTML.
+- *Scaffolding every page now:* about 30 files to maintain before the design exists.
+
+**Trade-offs.** Until the redesign, the Identity pages look different from the rest of the app.
+
+---
+
 ## 13. Glossary
 
 | Term | Meaning |
@@ -1110,4 +1134,6 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 | 2026-10-22 | **D-70** decided (keep accounts) and default "Cash" account added to **D-30**. **D-71** decided (scaffold Register; `dotnet-aspnet-codegenerator` 10.0.2 added to the tool manifest, **D-15**). **D-72** partly decided (fallback policy now; query filters still open). |
 | 2026-10-22 | **D-73**: "accounts" (money containers) renamed to **wallets** throughout the documentation: `Account` → `Wallet`, `AccountType` → `WalletType`, `AccountId` → `WalletId`, `AccountsController` → `WalletsController`. Updated D-05, D-09, D-10, D-11, D-30, D-31, D-34, D-37, D-47, D-50, D-51, D-56 (naming note replaced), D-60, D-80, D-90, D-95, D-100, D-70 (note added), D-71, and the glossary. The code is renamed in phase 1. |
 | 2026-10-22 | Phase 1 started. Written: `ApplicationUser` (D-22), `Wallet`, `WalletType`, `Category`, `TransactionType`, `Transaction` (D-30, D-32, D-34), and the new `AppDbContext` inheriting `IdentityDbContext` (D-21) with relationships, delete rules, indexes and seed data (D-33, D-37). D-38 recorded the style choice: attributes for simple per-property rules, `OnModelCreating` for the rest. D-10 marked replaced, D-11 updated. The old migration hasn't been replaced yet (D-45). |
+| 2026-10-23 | Phase 1 continued. `Program.cs` now configures Identity, Razor Pages, the anti-forgery filter, the fallback policy and startup migrations (**D-12, D-46, D-61, D-62** done). `[AllowAnonymous]` added to `HomeController`. Migration reset done (**D-45**). `_LoginPartial.cshtml` was added earlier than planned because Identity's pages require it (**D-20**). Known gap: registering fails until the Register page is scaffolded with FullName (phase 2, D-71). |
+| 2026-10-23 | **D-74**: Identity pages use the default design for now; a custom design replaces them later through scaffolding (planned with phase 9). |
 | 2026-10-22 | Roadmap: a minimal report + one chart (phase 6) now comes right after transactions, so both must-haves exist early; later phases renumbered (README). |

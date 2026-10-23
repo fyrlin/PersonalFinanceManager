@@ -155,7 +155,7 @@ PersonalFinanceManager/
 
 | # | Phase | Status |
 |---|---|---|
-| 1 | Data model, Identity setup, database migration, test project | In progress: entity classes and `AppDbContext` written |
+| 1 | Data model, Identity setup, database migration, test project | In progress: done except the test project |
 | 2 | Registration (with a default "Cash" wallet), login, profile | Planned |
 | 3 | Wallets | Planned |
 | 4 | Categories | Planned |
@@ -163,7 +163,7 @@ PersonalFinanceManager/
 | 6 | First report and first chart: period totals, a per-category table, and the expenses doughnut | Planned |
 | 7 | Full reports: all periods and filters, percentages, monthly summary | Planned |
 | 8 | All charts and the dashboard | Planned |
-| 9 | Demo data, Bulgarian translation, final polish | Planned |
+| 9 | Demo data, Bulgarian translation, custom design for the login pages, final polish | Planned |
 
 Every phase adds automated tests for what it builds, most importantly checks that no user can see or change another user's data.
 
