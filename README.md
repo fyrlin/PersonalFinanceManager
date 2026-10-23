@@ -59,6 +59,8 @@ These are deliberately **not** part of the current scope, but the design leaves 
 ## Privacy & security
 
 - Passwords are never stored in readable form — they are hashed by ASP.NET Core Identity.
+- Passwords need at least 8 characters, with an uppercase letter, a lowercase letter, a digit and a symbol.
+- After 5 wrong passwords in a row, the account is locked for 5 minutes.
 - Every page only shows data that belongs to the logged-in user.
 - The application does **not** store card numbers, IBANs, or banking passwords.
 - Only the personal details needed for the application are collected (data minimisation, in line with GDPR).
@@ -72,7 +74,7 @@ These are deliberately **not** part of the current scope, but the design leaves 
 | Language & framework | C# / ASP.NET Core MVC on .NET 10 (LTS) |
 | Database | SQLite, accessed through Entity Framework Core 10 |
 | Authentication | ASP.NET Core Identity |
-| UI | Razor views with Bootstrap 5 |
+| UI | Razor views with the project's own CSS (from the design), Inter font (self-hosted) |
 | Charts | Chart.js |
 | Tests | xUnit, with the app run in memory via `WebApplicationFactory` |
 | Currency | Euro (EUR) |
@@ -142,7 +144,7 @@ PersonalFinanceManager/
 | Page | Address | Who can see it |
 |---|---|---|
 | Home / Dashboard | `/` | Everyone (dashboard only when logged in) |
-| Register, Login, Logout | `/Identity/Account/...` | Everyone |
+| Sign up, Log in, Log out | `/Identity/Account/Register`, `/Login`, `/Logout` | Everyone |
 | Profile | `/Profile` | Logged-in users |
 | Wallets | `/Wallets` | Logged-in users |
 | Categories | `/Categories` | Logged-in users |

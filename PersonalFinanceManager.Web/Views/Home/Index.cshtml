@@ -1,8 +1,44 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
+
+    var tiles = new[]
+    {
+        (Icon: "receipt", Title: "Track transactions", Text: "Log income and expenses in seconds, with a date, a wallet and a short note."),
+        (Icon: "tag", Title: "Your own categories", Text: "Start with the built-in ones, then add your own with an icon you like."),
+        (Icon: "cards", Title: "Multiple wallets", Text: "Keep Cash, Bank, Savings and Card side by side, each with its own balance."),
+        (Icon: "report", Title: "Reports", Text: "See any month or year at a glance: income, expenses and what is left."),
+        (Icon: "pie", Title: "Charts", Text: "Doughnut, bar and line charts that always come with the numbers behind them."),
+        (Icon: "shield", Title: "Private & secure", Text: "Your records stay yours, behind your own login.")
+    };
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero">
+    <p class="eyebrow">Personal finance, kept simple</p>
+    <h1>Know where your money goes</h1>
+    <p class="hero-lead">Record what comes in and goes out, sort it your own way, and see the whole picture in simple reports.</p>
+    <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Sign up</a>
+        <a class="btn btn-ghost btn-lg" asp-area="Identity" asp-page="/Account/Login">Log in</a>
+    </div>
+</section>
+
+<section class="features" aria-labelledby="features">
+    <div class="features-panel">
+        <div class="features-head">
+            <p class="eyebrow">What you get</p>
+            <h2 id="features">Everything you need, nothing you don't</h2>
+        </div>
+        <div class="feature-grid">
+            @foreach (var tile in tiles)
+            {
+                <div class="card lift feature">
+                    <img src="~/images/icons/@(tile.Icon).svg" width="56" height="56" alt="" />
+                    <div>
+                        <h3>@tile.Title</h3>
+                        <p>@tile.Text</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

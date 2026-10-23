@@ -1,50 +1,91 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Identity
+@using PersonalFinanceManager.Data
+@inject SignInManager<ApplicationUser> SignInManager
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>@ViewData["Title"] - PersonalFinanceManager.Web</title>
+    <title>@ViewData["Title"] - Personal Finance Manager</title>
     <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+    <link rel="preload" href="~/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin/>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
     <link rel="stylesheet" href="~/PersonalFinanceManager.Web.styles.css" asp-append-version="true"/>
 </head>
 <body>
-<header>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-        <div class="container-fluid">
-            <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">PersonalFinanceManager.Web</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                <ul class="navbar-nav flex-grow-1">
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                    </li>
-                </ul>
-                <partial name="_LoginPartial" />
-            </div>
-        </div>
-    </nav>
-</header>
-<div class="container">
-    <main role="main" class="pb-3">
-        @RenderBody()
-    </main>
-</div>
+<header class="site-header">
+    <div class="site-header-inner">
+        <a class="brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="Personal Finance Manager, home">
+            <svg width="38" height="38" viewBox="0 0 36 36" aria-hidden="true">
+                <rect width="36" height="36" rx="10" fill="#0B6E4F"></rect>
+                <rect x="8" y="19" width="5" height="9" rx="1.5" fill="#fff"></rect>
+                <rect x="15.5" y="14" width="5" height="14" rx="1.5" fill="#fff"></rect>
+                <rect x="23" y="8" width="5" height="20" rx="1.5" fill="#7AC943"></rect>
+            </svg>
+            <span class="brand-text">
+                <span class="brand-top">Personal</span>
+                <span class="brand-bottom">Finance Manager</span>
+            </span>
+        </a>
 
-<footer class="border-top footer text-muted">
-    <div class="container">
-        &copy; 2026 - PersonalFinanceManager.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        @if (SignInManager.IsSignedIn(User))
+        {
+            var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+            <nav class="pfm-links" aria-label="Main">
+                <a class="pfm-link" href="/" aria-current="@(controller == "Home" ? "page" : null)">Dashboard</a>
+                <a class="pfm-link" href="/Transactions" aria-current="@(controller == "Transactions" ? "page" : null)">Transactions</a>
+                <a class="pfm-link" href="/Reports" aria-current="@(controller == "Reports" ? "page" : null)">Reports</a>
+
+                <details class="manage-menu">
+                    <summary class="pfm-link">
+                        Manage
+                        <svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 L6 8 L9.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                    </summary>
+                    <div class="mega">
+                        <div class="mega-inner">
+                            <div class="mega-col">
+                                <p class="eyebrow">Manage</p>
+                                <a class="pfm-item" href="/Wallets"><span>Wallets</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2.5 L9.5 7 L5 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+                                <a class="pfm-item" href="/Categories"><span>Categories</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2.5 L9.5 7 L5 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+                                <a class="pfm-item" href="/Profile"><span>Profile</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2.5 L9.5 7 L5 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+                            </div>
+                            <div class="mega-col">
+                                <p class="eyebrow">Quick actions</p>
+                                <a class="pfm-act" href="/Transactions/Create"><span class="act-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2 V12 M2 7 H12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></span>Add transaction</a>
+                                <a class="pfm-act" href="/Wallets/Create"><span class="act-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2 V12 M2 7 H12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></span>New wallet</a>
+                                <a class="pfm-act" href="/Categories/Create"><span class="act-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2 V12 M2 7 H12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></span>New category</a>
+                            </div>
+                            <div class="mega-tips">
+                                <p class="eyebrow">Quick tips</p>
+                                <a class="pfm-tip" href="/Categories">Create a category for bills that repeat every month</a>
+                                <a class="pfm-tip" href="/Wallets">Keep cash and savings in separate wallets</a>
+                                <a class="pfm-tip" href="/Reports">Check your Reports at the end of each month</a>
+                            </div>
+                            <button type="button" class="mega-close" aria-label="Close menu" data-close-menu>
+                                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                </details>
+            </nav>
+        }
+
+        <partial name="_LoginPartial" />
+
+        <button type="button" class="pfm-burger" aria-label="Open menu" aria-expanded="false" data-burger>
+            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6 H19 M3 11 H19 M3 16 H19" stroke="#10231C" stroke-width="2" stroke-linecap="round"></path></svg>
+        </button>
     </div>
+</header>
+
+<main role="main">
+    @RenderBody()
+</main>
+
+<footer class="site-footer">
+    Personal Finance Manager · EN | BG
 </footer>
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
-<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>

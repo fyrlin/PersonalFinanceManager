@@ -13,7 +13,12 @@ builder.Services.AddRazorPages();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
 
-builder.Services.AddDefaultIdentity<ApplicationUser>(o => o.SignIn.RequireConfirmedAccount = false)
+builder.Services.AddDefaultIdentity<ApplicationUser>(o =>
+    {
+        o.SignIn.RequireConfirmedAccount = false;
+        // At least 8 characters; Identity's uppercase/lowercase/digit/symbol rules stay on (D-75)
+        o.Password.RequiredLength = 8;
+    })
     .AddEntityFrameworkStores<AppDbContext>();
 
 builder.Services.AddAuthorization(o =>
@@ -41,7 +46,9 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapStaticAssets();
+// Static files (CSS, JS, fonts, images) are endpoints too, so the fallback policy would
+// put them behind login; they must load on public pages (D-62)
+app.MapStaticAssets().AllowAnonymous();
 
 app.MapControllerRoute(
         name: "default",

@@ -1,26 +1,41 @@
 @using Microsoft.AspNetCore.Identity
 @using PersonalFinanceManager.Data
 @inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
 
-<ul class="navbar-nav">
-@if (SignInManager.IsSignedIn(User))
-{
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Hello @User.Identity?.Name!</a>
-    </li>
-    <li class="nav-item">
-        <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-            <button type="submit" class="nav-link btn btn-link text-dark">Logout</button>
-        </form>
-    </li>
-}
-else
-{
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Register</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Login</a>
-    </li>
-}
-</ul>
+<div class="pfm-auth">
+    @* Language switch: not wired up yet, comes with the Bulgarian translation (D-91) *@
+    <div class="pfm-lang" role="group" aria-label="Language">
+        <button type="button" class="on" aria-pressed="true">EN</button>
+        <span aria-hidden="true">|</span>
+        <button type="button" aria-pressed="false">BG</button>
+    </div>
+
+    @if (SignInManager.IsSignedIn(User))
+    {
+        var user = await UserManager.GetUserAsync(User);
+        var fullName = string.IsNullOrWhiteSpace(user?.FullName) ? User.Identity?.Name ?? "" : user.FullName;
+        var nameParts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var firstName = nameParts.FirstOrDefault() ?? "";
+        var initials = string.Concat(nameParts.Take(2).Select(p => char.ToUpper(p[0])));
+
+        <details class="user-menu">
+            <summary class="user-btn">
+                <span class="avatar" aria-hidden="true">@initials</span>
+                <span class="user-name">@firstName</span>
+                <svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 L6 8 L9.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </summary>
+            <div class="user-panel">
+                <a class="pfm-act" href="/Profile">Profile</a>
+                <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+                    <button type="submit" class="pfm-act danger">Log out</button>
+                </form>
+            </div>
+        </details>
+    }
+    else
+    {
+        <a class="btn btn-ghost" asp-area="Identity" asp-page="/Account/Login">Log in</a>
+        <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Register">Sign up</a>
+    }
+</div>

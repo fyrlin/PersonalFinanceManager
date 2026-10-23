@@ -394,16 +394,16 @@ Both set `ASPNETCORE_ENVIRONMENT=Development`. This file is only used for local 
   - `Microsoft.AspNetCore.Identity.UI` (Web project) provides ready-made Register, Login, Logout, and Manage-account pages as a Razor Class Library. They're served under `/Identity/Account/...`.
 - **What Identity gives us**
   - **Password hashing** with PBKDF2 (HMAC-SHA512, 100,000 iterations by default in current versions) and a random salt per user. Passwords are never stored or logged in readable form.
-  - **Account lockout** after repeated failed logins.
+  - **Account lockout** after repeated failed logins: by default 5 failed attempts lock the account for 5 minutes. *Gotcha (found 2026-10-23):* Microsoft's Login page calls `PasswordSignInAsync(..., lockoutOnFailure: false)`, so lockout never triggers out of the box. Our scaffolded Login page sets it to `true` (D-76).
   - **Authentication cookies** that are encrypted and protected against tampering by the Data Protection API.
   - A **security stamp**, which invalidates existing sessions when the password changes.
-  - Password strength rules, configurable in `Program.cs`.
+  - Password strength rules, configurable in `Program.cs` (our rules: D-75).
 - **Setup in `Program.cs`**
   - `AddDefaultIdentity<ApplicationUser>(...)` + `.AddEntityFrameworkStores<AppDbContext>()`
   - `app.UseAuthentication()` before `UseAuthorization()`
   - `app.MapRazorPages()`, because the Identity UI pages are Razor Pages
 - **Email confirmation.** `options.SignIn.RequireConfirmedAccount` will be `false`, since the project has no email-sending service. With it `true`, nobody could finish registering.
-- **Navbar.** `Views/Shared/_LoginPartial.cshtml` shows "Register / Login" or "Hello, *email* / Logout", and is included in `_Layout.cshtml`. *Done 2026-10-23, earlier than planned:* Identity's built-in pages require this partial to exist, and Login/Register crash with an `InvalidOperationException` without it. It shows the email for now; switching to FullName comes in phase 2.
+- **Navbar.** `Views/Shared/_LoginPartial.cshtml` holds the right-hand part of the navbar and is included in `_Layout.cshtml`. *Done 2026-10-23, earlier than planned:* Identity's built-in pages require this partial to exist, and Login/Register crash with an `InvalidOperationException` without it. Since the design pass (D-77), it shows the EN | BG switch and either "Log in / Sign up" or a user menu with the user's initials and first name (from FullName).
 
 **Alternatives.**
 - *Custom user table + hand-written hashing*: educational, but easy to get dangerously wrong.
@@ -759,7 +759,7 @@ if (app.Environment.IsDevelopment())
 
 **Technical detail.**
 - A successful `POST` returns `RedirectToAction(nameof(Index))`.
-- The success message ("Transaction saved") is passed through `TempData`, which survives exactly one redirect, and is shown by the layout as a Bootstrap alert.
+- The success message ("Transaction saved") is passed through `TempData`, which survives exactly one redirect, and is shown by the layout as an alert box (styled with the design's CSS, D-78).
 
 ---
 
@@ -856,7 +856,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
   Any endpoint without its own `[Authorize]` or `[AllowAnonymous]` attribute then requires a logged-in user.
 - `[AllowAnonymous]` goes on `HomeController`, because `Index`, `Privacy` and `Error` serve visitors too.
 - The Identity pages (Login, Register, ...) already carry `[AllowAnonymous]` themselves.
-- Static files are not affected, because `MapStaticAssets()` serves them without authorization.
+- ~~Static files are not affected, because `MapStaticAssets()` serves them without authorization.~~ *Corrected 2026-10-23: this was wrong.* Since .NET 9, `MapStaticAssets()` serves CSS, JS, fonts and images through **endpoints**, and the fallback policy applies to every endpoint. So logged-out visitors were redirected to Login for every file, and public pages loaded with no styling and no scripts. It went unnoticed while the pages had no styling. **Fix:** `app.MapStaticAssets().AllowAnonymous();` in `Program.cs`. Verified: `/css/site.css` returns 200 while logged out, and `/Transactions` still redirects to Login.
 - Unauthenticated users are redirected to `/Identity/Account/Login?ReturnUrl=...` and sent back after logging in.
 
 **Alternative.** `[Authorize]` on each controller: more visible, but forgetting it on one new controller exposes that page. The test in D-100 ("every non-public page redirects anonymous users to login") checks the fallback policy works.
@@ -1093,7 +1093,7 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 ---
 
 ### D-74 · Identity pages: Microsoft's default design now, custom design later
-**Status:** Decided 2026-10-23
+**Status:** Decided 2026-10-23. *Update the same day:* Register and Login are scaffolded and have the design's structure (barebone, D-77). The remaining Identity pages (Manage account, Logout confirmation, Lockout…) still use Microsoft's default design.
 
 **In plain words.** For now, the login-related pages (Register, Login, Manage account, ...) are the plain pages that come with Identity. Later they will be replaced, page by page, with our own design. The login *logic* (password checks, lockout, cookies) stays Microsoft's; only the look changes.
 
@@ -1111,6 +1111,122 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 - *Scaffolding every page now:* about 30 files to maintain before the design exists.
 
 **Trade-offs.** Until the redesign, the Identity pages look different from the rest of the app.
+
+---
+
+### D-75 · Password rules: at least 8 characters, plus Identity's character rules
+**Status:** Done 2026-10-23
+
+**In plain words.** A password must be at least 8 characters long and contain an uppercase letter, a lowercase letter, a digit and a symbol. The Sign up page says so under the password field.
+
+**Technical detail.**
+- `Program.cs`: `o.Password.RequiredLength = 8` inside `AddDefaultIdentity(...)`. Identity's other defaults stay on: `RequireUppercase`, `RequireLowercase`, `RequireDigit` and `RequireNonAlphanumeric` are all `true`.
+- The Register page's `InputModel.Password` has `[StringLength(100, MinimumLength = 8)]`, so the browser and the form check the length before Identity does. Both must stay in sync.
+- Help text in `Register.cshtml`: "At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a symbol."
+- Example: `harvest-moon-42` is rejected ("Passwords must have at least one uppercase"); `Harvest-moon-42` is accepted.
+
+**Alternatives.**
+- *Minimum 8 characters and nothing else:* what the design's help text said ("At least 8 characters"). This is what current NIST guidance (SP 800-63B) recommends, since length matters more than symbol rules.
+- *Identity's defaults:* 6 characters plus the four character rules.
+
+**Trade-offs.** The character rules make passwords slightly harder to remember. The design's help text was extended to describe them.
+
+---
+
+### D-76 · Login page: email, password and "Remember me"
+**Status:** Done 2026-10-23
+
+**In plain words.** The Log in page asks only for email and password, plus a "Remember me" checkbox that keeps you logged in after the browser is closed. Wrong passwords count towards a temporary lockout.
+
+**Technical detail.**
+- The page is scaffolded (`Areas/Identity/Pages/Account/Login.cshtml` + `.cshtml.cs`) and uses `ApplicationUser`. It carries `[AllowAnonymous]` (D-62).
+- **Removed** from Microsoft's version: "Forgot your password?", "Resend email confirmation", and "Use another service to log in". The first two need an email-sending service the project doesn't have (D-95), and no external login providers are configured. The pages themselves still exist inside the Identity package, just not linked.
+- **Remember me** (`Input.RememberMe`) is passed to `PasswordSignInAsync` as `isPersistent`. When it's ticked, the login cookie survives closing the browser (14 days by default); otherwise it is a session cookie.
+- **Lockout:** `lockoutOnFailure: true` (Microsoft's template has `false`, see D-20).
+- **Error message** for a wrong email or password: "That email and password don't match. Please try again." (design wording). It deliberately doesn't say *which* of the two is wrong, so the page can't be used to find out which emails are registered.
+
+**Alternatives.** Exactly what the design shows, without "Remember me". Not chosen: the checkbox is a common convenience and costs nothing.
+
+---
+
+### D-77 · Design pass 1: barebone Home, Log in, Sign up and navbar
+**Status:** Done 2026-10-23. *Superseded the same day by D-78:* the pages now carry the design's CSS, and their class names were changed to the design's own. The structure described here still applies.
+
+**In plain words.** The design file (`Personal Finance Manager.html`, 16 boards) was used to build the *structure* of the home page, the Log in and Sign up pages, and the navbar: the same sections, texts, fields, buttons and links. They deliberately have **no styling yet**. Colours, fonts, icons and layout come later, when the design's CSS is applied.
+
+**Technical detail.**
+- **Source.** The design file is a self-unpacking bundle: each board is a compressed HTML page inside the file. Boards used: *Landing*, *Log in and Register*, and the *Navbar* component.
+- **Barebone rules.**
+  - Plain HTML with descriptive class names (`hero`, `features`, `card`, `auth-card`, `field`, `site-header`, `main-links`, `manage-menu`, `user-menu`, `cta cta-primary`…) so CSS can be attached later without touching the HTML.
+  - No Bootstrap classes on these pages. The design's own class `btn btn-primary` was renamed `cta cta-primary` because Bootstrap (still loaded for the rest of the site) would otherwise style it.
+- **Home (`Views/Home/Index.cshtml`).**
+  - A hero section and six feature cards. The card data is a small list at the top of the view.
+  - Icons are placeholders (`<span class="icon" data-icon="receipt">`), to be filled when styling.
+  - Wording follows D-73: the design's "Multiple accounts" / "an account" became "Multiple wallets" / "a wallet".
+- **Log in / Sign up.**
+  - The design shows both forms on one page; the app keeps two pages (`/Identity/Account/Login` and `/Identity/Account/Register`), each with its half and a link to the other.
+  - Login was scaffolded now instead of in phase 9 (D-74).
+  - Sign up texts: "Start for free in a minute", "Create account".
+  - The design's validation messages are used.
+- **Navbar (`_Layout.cshtml` + `_LoginPartial.cshtml`).**
+  - Logo / home link.
+  - **When logged in:** Dashboard, Transactions and Reports links, and a "Manage" menu (Wallets, Categories, Profile; quick actions Add transaction, New wallet, New category; three quick tips).
+  - EN | BG switch.
+  - **When logged out:** Log in and Sign up. **When logged in:** a user menu with initials, first name, Profile and Log out.
+  - **Menus** use HTML's `<details>`/`<summary>`, which open and close without JavaScript.
+  - **Current page** is marked with `aria-current="page"`.
+  - **Dashboard** links to `/` (the home page becomes the dashboard for logged-in users, D-56).
+- **Footer:** "Personal Finance Manager · EN | BG", from the Landing board. It replaces the template footer.
+
+**Known gaps** (intentional for now):
+- Links to pages that don't exist yet (Transactions, Reports, Wallets, Categories, Profile, the quick actions) give 404 until those phases are built.
+- The **EN | BG** switch is only markup. It is wired up with the Bulgarian translation (phase 9, D-91).
+- The main links are shown **only to logged-in users**; the design's Navbar board shows them always. Logged-out visitors would only be sent to the login page.
+- **Privacy page:** it is no longer linked from the layout, because the design's footer has no link. It still exists at `/Home/Privacy`.
+- **Category icons:** the design says custom categories have "an icon you like", but `Category` has no icon field. To be decided in phase 4 (Categories).
+- **Logged-in home page:** the home page still shows the landing content to logged-in users until the Dashboard exists (phase 8).
+- **The other 13 boards** (Dashboard, Transactions, Add/Delete transaction, Categories, Accounts, Profile, Reports, the Manage mega-menu, Design system, mobile view) are used when their pages are built.
+
+---
+
+### D-78 · Design pass 2: the design's CSS, self-hosted font and icons; Bootstrap removed
+**Status:** Done 2026-10-23
+
+**In plain words.** The home page, Log in, Sign up and the navbar now look like the design: the same colours, font, spacing, cards, buttons, icons and menus. Bootstrap, the ready-made style kit from the project template, has been removed from the layout, because the design replaces it and the two clashed.
+
+**Technical detail.**
+- **Stylesheet:** `wwwroot/css/site.css`, which replaces the template's file.
+  - **The design's shared rules,** copied unchanged: `.card`, `.lift`, `.eyebrow`, `.btn`, `.btn-primary`, `.btn-ghost`, `.label`, `.input`, `.help`, `.msg-err`, `.pfm-*` for the navbar.
+  - **The design's inline styles** (`style="..."` on single elements) turned into named classes: `.hero`, `.features-panel`, `.feature`, `.auth-page`, `.auth-card`, `.site-header-inner`, `.mega`, `.user-panel`… Same values, but the HTML stays clean.
+  - **Class names follow the design.** The temporary `cta` names from D-77 went back to `btn`, since Bootstrap no longer competes for them.
+  - **ASP.NET's validation markup** is styled to match the design:
+    - `.input-validation-error` looks like the design's `.is-err` (red border, pink background);
+    - `.field-validation-error` gets the `.msg-err` look with the red "!" icon;
+    - the validation summary becomes the red alert box (`.alert-error`), hidden while there are no errors.
+- **Font:** Inter (the design's font), **self-hosted** in `wwwroot/fonts/`:
+  - `inter-latin.woff2` (48 KB) and `inter-cyrillic.woff2` (19 KB, needed for the Bulgarian UI). Both are variable fonts covering weights 400–800, taken from the design file.
+  - The licence (SIL Open Font License) is in `wwwroot/fonts/Inter-OFL.txt`; the OFL requires shipping it with the font.
+  - Self-hosting instead of Google Fonts follows the same reasoning as D-81: the app works offline, and visitors' browsers don't contact Google.
+- **Icons:** the six feature icons are separate SVG files in `wwwroot/images/icons/`, shown with `<img>`. The logo and the small UI icons (chevrons, plus, close, burger) are inline SVG in the markup.
+- **Navbar behaviour:**
+  - Menus are `<details>`, so they work without JavaScript.
+  - `wwwroot/js/site.js` adds: the burger button for screens under 980 px (shows the links and login area stacked), the ✕ button in the Manage menu, and closing menus on Escape or an outside click.
+- **Bootstrap removed from `_Layout.cshtml`** (CSS and JS). jQuery stays, because form validation needs it.
+  - The Bootstrap files remain in `wwwroot/lib/bootstrap/`, so restoring it is one `<link>` line.
+  - The template's `_Layout.cshtml.css` (scoped styles for Bootstrap's navbar) was emptied.
+- **Pages without their own design yet** (Privacy, Error, Identity's built-in Manage pages) get a centred column: `main:not(:has(> .hero, > .auth-page))`.
+  - A few fallbacks keep Identity's Bootstrap-style markup usable: `.form-control`, `.text-danger`, `.mb-3`. Identity's `btn btn-primary` buttons automatically get the design's button style.
+  - These pages are plain but functional until they are redesigned.
+- **Static files must be public:** `MapStaticAssets().AllowAnonymous()`. This bug surfaced while adding the CSS (see the correction in D-62).
+- **Checked visually** with headless Firefox screenshots, at 1280 px and 390 px, against the design's own Landing and Log in/Register boards: home, Log in, Sign up, error states, the open Manage and user menus, and the mobile home page.
+
+**Alternatives.**
+- *Keep Bootstrap and override it:* every design rule would fight Bootstrap's defaults (`.card` and `.btn` exist in both), with more CSS and more surprises.
+- *Load Inter from Google Fonts:* simpler, but it needs internet and sends visitor data to Google.
+
+**Trade-offs.**
+- Identity's built-in pages (Manage account etc.) lose Bootstrap's look until they're redesigned (D-74).
+- `:has()` requires a current browser (all major browsers since 2023).
 
 ---
 
@@ -1162,4 +1278,6 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 | 2026-10-23 | **D-74**: Identity pages use the default design for now; a custom design replaces them later through scaffolding (planned with phase 9). |
 | 2026-10-23 | Register page scaffolded (**D-71**, in progress). Added the development-only packages `Microsoft.VisualStudio.Web.CodeGeneration.Design` 10.0.2 and `Microsoft.EntityFrameworkCore.Tools` 10.0.12 to the Web project; they are removed at the end of phase 9 (**D-15**). Undid the scaffolder's unwanted changes (duplicate SQL Server `AppDbContext`, connection string, `using` line). |
 | 2026-10-23 | Registration works (**D-20**, **D-71** done): FullName field, `CreatedAt`, and the default "Cash" wallet (**D-30**) on registration. Added `[AllowAnonymous]` to the scaffolded `RegisterModel`; the gotcha is documented in **D-62**. |
+| 2026-10-23 | Design pass 1 (**D-77**): barebone Home, Log in, Sign up and navbar built from `Personal Finance Manager.html`. Login page scaffolded early (**D-74**), with "Remember me", lockout turned on, and Forgot/Resend/external-login links removed (**D-76**). Password rules: at least 8 characters plus Identity's character rules (**D-75**). Found and documented that Microsoft's Login template disables lockout (**D-20**). |
+| 2026-10-23 | Design pass 2 (**D-78**): the design's CSS added (`site.css`), Inter self-hosted (Latin + Cyrillic, with OFL licence), the six feature icons as SVG files, and navbar behaviour in `site.js`. Bootstrap removed from the layout. **D-62 corrected:** static files were behind the login rule; fixed with `MapStaticAssets().AllowAnonymous()`. |
 | 2026-10-22 | Roadmap: a minimal report + one chart (phase 6) now comes right after transactions, so both must-haves exist early; later phases renumbered (README). |

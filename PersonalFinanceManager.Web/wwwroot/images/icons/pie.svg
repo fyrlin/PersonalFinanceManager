@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 48 48" aria-hidden="true">
+<circle cx="24" cy="24" r="17" fill="none" stroke="#CFEBDD" stroke-width="10"></circle>
+<circle cx="24" cy="24" r="17" fill="none" stroke="#0B6E4F" stroke-width="10" stroke-dasharray="46 107" transform="rotate(-90 24 24)"></circle>
+<circle cx="24" cy="24" r="17" fill="none" stroke="#7AC943" stroke-width="10" stroke-dasharray="26 107" stroke-dashoffset="-48" transform="rotate(-90 24 24)"></circle>
+<circle cx="24" cy="24" r="17" fill="none" stroke="#F2C14E" stroke-width="10" stroke-dasharray="17 107" stroke-dashoffset="-76" transform="rotate(-90 24 24)"></circle>
+</svg>
