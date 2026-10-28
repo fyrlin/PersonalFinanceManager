@@ -99,3 +99,6 @@ AGENTS.local.md
 .ai-output/
 *.ai.tmp
 *.ai.log
+
+# Personal notes (not committed)
+notes/

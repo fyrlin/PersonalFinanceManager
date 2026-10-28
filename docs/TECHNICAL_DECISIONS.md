@@ -1021,7 +1021,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 This section started as the list of **open** decisions (D-70 – D-72); all three were resolved on 2026-10-22 and are kept here with their reasoning. Decisions made later during development (D-73 onwards) are added here too, in the order they were made.
 
 ### D-70 · Keep separate accounts (wallets), or attach transactions directly to the user?
-**Status:** Decided 2026-10-22: **keep accounts** (Option A). A default "Cash" wallet is created at registration (D-30).
+**Status:** Done. Decided 2026-10-22: **keep accounts** (Option A). Implemented 2026-10-23: the `Wallets` table exists (D-30), and a default "Cash" wallet is created at registration.
 
 *Note:* this decision was written before the rename to **wallets** (D-73), so it still says "accounts". Read every "account" below as "wallet".
 
@@ -1045,7 +1045,7 @@ This section started as the list of **open** decisions (D-70 – D-72); all thre
 ---
 
 ### D-71 · Where FullName is entered
-**Status:** Decided 2026-10-22: **scaffold the Register page**
+**Status:** Done. Decided 2026-10-22: **scaffold the Register page**. Implemented 2026-10-23 (see below).
 
 *Done 2026-10-23.* The Register page is scaffolded into `Areas/Identity/Pages/Account/` and uses `ApplicationUser`. Our changes to Microsoft's copy:
 - `InputModel.FullName` with `[Required]`, `[StringLength(100)]` and `[Display(Name = "Full name")]`, plus a matching input box in `Register.cshtml`.
@@ -1289,4 +1289,5 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 | 2026-10-23 | Design pass 1 (**D-77**): barebone Home, Log in, Sign up and navbar built from `Personal Finance Manager.html`. Login page scaffolded early (**D-74**), with "Remember me", lockout turned on, and Forgot/Resend/external-login links removed (**D-76**). Password rules: at least 8 characters plus Identity's character rules (**D-75**). Found and documented that Microsoft's Login template disables lockout (**D-20**). |
 | 2026-10-23 | Design pass 2 (**D-78**): the design's CSS added (`site.css`), Inter self-hosted (Latin + Cyrillic, with OFL licence), the six feature icons as SVG files, and navbar behaviour in `site.js`. Bootstrap removed from the layout. **D-62 corrected:** static files were behind the login rule; fixed with `MapStaticAssets().AllowAnonymous()`. |
 | 2026-10-23 | Docs review: statuses brought in line with the code. D-21/22/30/32/33/34 are in the database since the migration reset; D-73 is applied to code; D-39 is partly done; D-11 notes the primary constructor; D-74 notes that Login/Register got the custom design early. Section 12 renamed "Later decisions (D-70 onwards)". |
+| 2026-10-23 | **D-70** and **D-71** status lines changed from "Decided" to "Done": both were already implemented. |
 | 2026-10-22 | Roadmap: a minimal report + one chart (phase 6) now comes right after transactions, so both must-haves exist early; later phases renumbered (README). |

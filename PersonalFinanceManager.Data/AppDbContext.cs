@@ -11,10 +11,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
-        // Must run first: configures the AspNet* Identity tables (D-21)
+        // Must run first: configures the AspNet* Identity tables
         base.OnModelCreating(builder);
 
-        // A user's wallets and custom categories belong to them (D-30, D-32, D-37)
+        // A user's wallets and custom categories belong to them 
         builder.Entity<Wallet>()
             .HasOne(w => w.User)
             .WithMany()
@@ -27,7 +27,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             .HasForeignKey(c => c.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Block deleting a wallet or category that still has transactions (D-37)
+        // Block deleting a wallet or category that still has transactions
         builder.Entity<Transaction>()
             .HasOne(t => t.Wallet)
             .WithMany(w => w.Transactions)
@@ -44,12 +44,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         builder.Entity<Transaction>()
             .HasIndex(t => t.Date);
 
-        // One user can't have two categories with the same name and type (D-32)
+        // One user can't have two categories with the same name and type 
         builder.Entity<Category>()
             .HasIndex(c => new { c.UserId, c.Name, c.Type })
             .IsUnique();
 
-        // Built-in categories: UserId = null, fixed IDs required by HasData (D-33)
+        // Built-in categories: UserId = null, fixed IDs required by HasData
         builder.Entity<Category>().HasData(
             new Category { Id = 1, Name = "Salary", Type = TransactionType.Income },
             new Category { Id = 2, Name = "Freelance", Type = TransactionType.Income },
