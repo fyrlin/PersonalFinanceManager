@@ -90,4 +90,73 @@ public class ReportCalculatorTests
         Assert.Equal(30m, slices[6].Amount);     // C7 + C8 + C9
         Assert.Equal(33.3m, slices[6].Percent);
     }
+
+    // ---------- Monthly sections (D-86) ----------
+
+    private static Transaction TxOn(Category category, decimal amount, int year, int month, int day) =>
+        new() { Category = category, CategoryId = category.Id, Amount = amount, Date = new DateOnly(year, month, day) };
+
+    [Fact]
+    public void FirstMonth_SixMonthsEndingWithThePeriod()
+    {
+        // October report: May–October
+        Assert.Equal(new DateOnly(2026, 5, 1), ReportCalculator.FirstMonth(new DateOnly(2026, 10, 31), new DateOnly(2026, 11, 26)));
+    }
+
+    [Fact]
+    public void FirstMonth_NeverGoesPastTheCurrentMonth()
+    {
+        // "This year" ends on 31 December, but on 26 November the last month shown is November: June–November
+        Assert.Equal(new DateOnly(2026, 6, 1), ReportCalculator.FirstMonth(new DateOnly(2026, 12, 31), new DateOnly(2026, 11, 26)));
+    }
+
+    [Fact]
+    public void FirstMonth_AcrossNewYear()
+    {
+        Assert.Equal(new DateOnly(2025, 9, 1), ReportCalculator.FirstMonth(new DateOnly(2026, 2, 28), new DateOnly(2026, 11, 26)));
+    }
+
+    [Fact]
+    public void Monthly_SumsEachMonth_AndEmptyMonthsAreZero()
+    {
+        var salary = Cat("Salary", TransactionType.Income);
+        var food = Cat("Food", TransactionType.Expense);
+
+        var months = ReportCalculator.Monthly(
+        [
+            TxOn(salary, 2000m, 2026, 5, 15), TxOn(food, 300m, 2026, 5, 20), TxOn(food, 50m, 2026, 5, 31),
+            TxOn(salary, 2100m, 2026, 10, 1),
+            TxOn(food, 999m, 2026, 4, 30)   // before the window: not counted
+        ], new DateOnly(2026, 5, 1));
+
+        Assert.Equal(6, months.Count);
+        Assert.Equal(new DateOnly(2026, 10, 1), months[5].Month);
+        Assert.Equal((2000m, 350m, 1650m), (months[0].Income, months[0].Expenses, months[0].Net));
+        Assert.Equal((0m, 0m), (months[2].Income, months[2].Expenses));   // July: nothing
+        Assert.Equal(2100m, months[5].Income);
+    }
+
+    [Fact]
+    public void BalanceByMonth_StartsTheMonthBefore_AndAddsUpEverythingSoFar()
+    {
+        var salary = Cat("Salary", TransactionType.Income);
+        var food = Cat("Food", TransactionType.Expense);
+
+        var balances = ReportCalculator.BalanceByMonth(1000m,
+        [
+            TxOn(salary, 500m, 2026, 1, 10),   // long before the window: still part of the balance
+            TxOn(food, 200m, 2026, 4, 30),     // last day of the starting month
+            TxOn(salary, 100m, 2026, 5, 1),
+            TxOn(food, 50m, 2026, 7, 15)
+        ], new DateOnly(2026, 5, 1));
+
+        Assert.Equal(7, balances.Count);                       // April + May–October
+        Assert.Equal(new DateOnly(2026, 4, 1), balances[0].Month);
+        Assert.Equal(1300m, balances[0].Balance);              // 1000 + 500 − 200
+        Assert.Null(balances[0].Change);
+        Assert.Equal((1400m, 100m), (balances[1].Balance, balances[1].Change!.Value));   // May
+        Assert.Equal((1400m, 0m), (balances[2].Balance, balances[2].Change!.Value));     // June: no change
+        Assert.Equal((1350m, -50m), (balances[3].Balance, balances[3].Change!.Value));   // July
+        Assert.Equal(1350m, balances[6].Balance);              // October
+    }
 }

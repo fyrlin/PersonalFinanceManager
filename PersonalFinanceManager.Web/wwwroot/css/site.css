@@ -349,13 +349,26 @@ textarea.input{height:auto;padding:12px 14px;resize:vertical}
 .chart-box canvas{max-width:240px;max-height:240px}
 .table-box{flex:1.4 1 360px;min-width:0;overflow-x:auto}
 .report-empty{margin:0;font-size:15px;color:#3F5148}
+/* Monthly cards: title + period on one line, chart on the left, table on the right */
+.report-section-head{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;margin-bottom:20px}
+.report-section-head h2{margin:0}
+.report-split-top{align-items:flex-start}
+.wide-chart-box{flex:1.3 1 420px;min-width:0}
+.chart-canvas{position:relative;height:260px}
+.table-box-narrow{flex:1 1 340px}
+.chart-legend{display:flex;gap:20px;margin-bottom:8px;font-size:13px;font-weight:600;color:#10231C}
+.chart-legend>span{display:inline-flex;align-items:center}
+.sw-income{background:#0B6E4F}
+/* The expense swatch is striped like its bars (D-86) */
+.sw-expense{background:repeating-linear-gradient(135deg,#C8553D 0 3.2px,#F6D3CA 3.2px 5.6px)}
+.t .strong{font-weight:800}
 @media (max-width:640px){.report-title{font-size:32px}.report-section{padding:20px}}
 
 /* Report tables */
 .t{width:100%;border-collapse:collapse;font-size:14px}
 .t th{padding:10px 12px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4A5B53;border-bottom:1px solid #E1EAE4;background:#F6FBF8}
 .t td{padding:10px 12px;border-bottom:1px solid #E8F0EB}
-.t .r{text-align:right;font-variant-numeric:tabular-nums}
+.t .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .t tfoot td{font-weight:800;border-bottom:0;background:#F6FBF8}
 .t tbody tr:hover{background:#F3FAF6}
 .sw{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px;vertical-align:-1px}

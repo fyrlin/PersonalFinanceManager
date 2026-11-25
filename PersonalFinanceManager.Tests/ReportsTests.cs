@@ -54,7 +54,7 @@ public class ReportsTests : IDisposable
         Assert.Contains("78.0%", html);         // Rent's share
         Assert.Contains("22.0%", html);         // Food's share
         Assert.Contains("1 Oct 2026 – 31 Oct 2026", html);
-        Assert.Contains("chart.umd.min.js", html);   // the chart is drawn
+        Assert.Contains("id=\"expense-chart\"", html);   // the doughnut is drawn
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public class ReportsTests : IDisposable
         var html = await client.GetStringAsync(October);
 
         Assert.Contains("No expenses in this period.", html);
-        Assert.DoesNotContain("chart.umd.min.js", html);
+        Assert.DoesNotContain("id=\"expense-chart\"", html);
     }
 
     [Fact]
@@ -126,5 +126,67 @@ public class ReportsTests : IDisposable
 
         Assert.Contains($"href=\"/Reports?period=lastMonth&amp;walletId={cash}\"", html);
         Assert.Contains("aria-current=\"true\" href=\"/Reports?period=thisMonth", html);   // this month is the default
+    }
+
+    // ---------- Monthly sections (D-86) ----------
+
+    [Fact]
+    public async Task MonthlyTable_ShowsSixMonthsEndingWithThePeriod()
+    {
+        var client = await TestClients.RegisterAsync(_factory, "a@test.com");
+        var cash = CashWalletOf("a@test.com");
+        AddTransactions(
+            (cash, Salary, 2840m, new DateOnly(2026, 5, 15)),
+            (cash, Rent, 780m, new DateOnly(2026, 5, 14)),
+            (cash, Salary, 2970m, new DateOnly(2026, 10, 15)));
+
+        var html = await client.GetStringAsync(October);
+
+        Assert.Contains("May – Oct 2026", html);
+        Assert.Contains("&#x2B;2,060.00 €", html);   // May's net: 2840 − 780
+        Assert.Contains("id=\"monthly-chart\"", html);
+    }
+
+    [Fact]
+    public async Task BalanceTable_StartsFromTheWalletsStartingBalances()
+    {
+        var client = await TestClients.RegisterAsync(_factory, "a@test.com");
+        await TestClients.PostFormAsync(client, "/Wallets/Create", new() { ["Name"] = "Bank", ["Type"] = "1", ["InitialBalance"] = "1000" });
+        var bank = _factory.WithDb(db => db.Wallets.Single(w => w.Name == "Bank").Id);
+        AddTransactions(
+            (bank, Salary, 500m, new DateOnly(2026, 6, 1)),
+            (CashWalletOf("a@test.com"), Food, 40m, new DateOnly(2026, 6, 2)));
+
+        var all = await client.GetStringAsync(October);
+        var bankOnly = await client.GetStringAsync($"{October}&walletId={bank}");
+
+        // Cash starts at 0, Bank at 1,000: end of April 1,000, end of October 1,000 + 500 − 40
+        Assert.Contains("1,000.00 €", all);
+        Assert.Contains("1,460.00 €", all);
+        Assert.Contains("1,500.00 €", bankOnly);       // only the Bank wallet
+        Assert.DoesNotContain("1,460.00 €", bankOnly);
+    }
+
+    [Fact]
+    public async Task NoTransactionsInTheMonths_ShowsAMessageInsteadOfBars()
+    {
+        var client = await TestClients.RegisterAsync(_factory, "a@test.com");
+
+        var html = await client.GetStringAsync(October);
+
+        Assert.Contains("No transactions in these months.", html);
+        Assert.Contains("id=\"balance-chart\"", html);   // the balance line is always there
+    }
+
+    [Fact]
+    public async Task OtherUsersWallets_AreNotInTheBalance()
+    {
+        var alice = await TestClients.RegisterAsync(_factory, "alice@test.com");
+        var bob = await TestClients.RegisterAsync(_factory, "bob@test.com");
+        await TestClients.PostFormAsync(alice, "/Wallets/Create", new() { ["Name"] = "Savings", ["Type"] = "2", ["InitialBalance"] = "7777" });
+
+        var html = await bob.GetStringAsync(October);
+
+        Assert.DoesNotContain("7,777", html);
     }
 }

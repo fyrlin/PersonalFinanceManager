@@ -15,6 +15,30 @@ public class ReportViewModel
     // The doughnut's slices; with many categories the smallest are joined (ReportCalculator.ChartSlices)
     public List<CategoryShare> Slices { get; set; } = [];
 
+    // "Income vs. expenses": 6 months (D-86)
+    public List<MonthSummary> Months { get; set; } = [];
+
+    // "Balance over time": the month before those 6 (starting point) and the 6 months
+    public List<MonthBalance> Balances { get; set; } = [];
+
+    // "May – Oct 2026", or "Nov 2025 – Apr 2026" across a new year
+    public string MonthsLabel
+    {
+        get
+        {
+            var first = Months[0].Month;
+            var last = Months[^1].Month;
+            return first.Year == last.Year ? $"{first:MMM} – {last:MMM yyyy}" : $"{first:MMM yyyy} – {last:MMM yyyy}";
+        }
+    }
+
+    // Colours of the monthly charts, from the design: income solid green, expenses red with light
+    // diagonal stripes. The stripes matter: plain green and red look alike to red-blind people
+    // (validator: ΔE 3.4); with the stripes the expense bars read lighter (ΔE 15.4) (D-86)
+    public const string IncomeColor = "#0B6E4F";
+    public const string ExpenseColor = "#C8553D";
+    public const string ExpenseStripeColor = "#F6D3CA";
+
     // The design's category colours, in this fixed order: biggest category first (D-81).
     // Checked with a colour-blindness validator: neighbours stay distinguishable for all three
     // kinds of colour blindness; the lighter ones are below 3:1 contrast on white, so every

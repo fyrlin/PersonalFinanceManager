@@ -15,29 +15,40 @@ public class ReportsController(AppDbContext context, UserManager<ApplicationUser
     public async Task<IActionResult> Index(string? period, DateOnly? from, DateOnly? to, int? walletId)
     {
         var userId = userManager.GetUserId(User);
-        var range = ReportPeriod.Resolve(period, from, to, DateOnly.FromDateTime(DateTime.Today));
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var range = ReportPeriod.Resolve(period, from, to, today);
 
-        // Filter in the database (only this user's wallets, the period, maybe one wallet),
-        // then add up in C# (D-50, D-60)
-        var query = context.Transactions
-            .Where(t => t.Wallet.UserId == userId && t.Date >= range.From && t.Date <= range.To);
+        // The 6 months of the monthly sections (D-86)
+        var firstMonth = ReportCalculator.FirstMonth(range.To, today);
+        var lastMonthEnd = firstMonth.AddMonths(ReportCalculator.MonthCount).AddDays(-1);
+
+        // One database query for all three sections: the user's transactions (D-60) up to the last day
+        // any section needs, maybe for one wallet. The balance needs everything before that day too.
+        var lastDay = range.To > lastMonthEnd ? range.To : lastMonthEnd;
+        var query = context.Transactions.Where(t => t.Wallet.UserId == userId && t.Date <= lastDay);
         if (walletId != null)
             query = query.Where(t => t.WalletId == walletId);
-
         var transactions = await query.Include(t => t.Category).ToListAsync();
-        var report = ReportCalculator.Build(transactions);
+
+        // The rest happens in C# (D-50)
+        var inPeriod = transactions.Where(t => t.Date >= range.From && t.Date <= range.To).ToList();
+        var report = ReportCalculator.Build(inPeriod);
+
+        var wallets = await context.Wallets
+            .Where(w => w.UserId == userId)
+            .OrderBy(w => w.Name)
+            .ToListAsync();
+        var startingBalance = wallets.Where(w => walletId == null || w.Id == walletId).Sum(w => w.InitialBalance);
 
         return View(new ReportViewModel
         {
             Period = range,
             WalletId = walletId,
-            Wallets = await context.Wallets
-                .Where(w => w.UserId == userId)
-                .OrderBy(w => w.Name)
-                .Select(w => new SelectListItem(w.Name, w.Id.ToString(), w.Id == walletId))
-                .ToListAsync(),
+            Wallets = wallets.Select(w => new SelectListItem(w.Name, w.Id.ToString(), w.Id == walletId)).ToList(),
             Report = report,
-            Slices = ReportCalculator.ChartSlices(report.ExpensesByCategory)
+            Slices = ReportCalculator.ChartSlices(report.ExpensesByCategory),
+            Months = ReportCalculator.Monthly(transactions, firstMonth),
+            Balances = ReportCalculator.BalanceByMonth(startingBalance, transactions, firstMonth)
         });
     }
 }

@@ -887,7 +887,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ## 8. Reports and charts
 
 ### D-80 · Reports page design
-**Status:** Partly done 2026-11-26 (D-85): the periods, the wallet filter, the totals and the per-category table with percentages. The month-by-month summary comes in phase 7.
+**Status:** Done 2026-11-26: the periods, the wallet filter, the totals and the per-category table with percentages (D-85); the month-by-month summary and the balance over time (D-86).
 
 **In plain words.** You choose a period (and optionally one wallet). The page shows:
 - total income, total expenses, and the difference,
@@ -903,7 +903,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ---
 
 ### D-81 · Chart.js, served locally, data embedded in the page
-**Status:** Partly done 2026-11-26 (D-85): Chart.js 4.6.1 is in `wwwroot/lib/chart.js/`, and the expenses doughnut with its table is on the Reports page. The bar and line charts come in phases 7–8. *As built:* the data goes into a `<script type="application/json">` block read by `wwwroot/js/reports.js`, rather than a `var data = …` line inside the view, and the doughnut has at most 7 slices (6 + "Everything else").
+**Status:** Done 2026-11-26: Chart.js 4.6.1 is in `wwwroot/lib/chart.js/`; the doughnut (D-85), the grouped bars and the line (D-86) are on the Reports page, each with a table. The Dashboard's chart comes with the Dashboard. *As built:* the data goes into a `<script type="application/json">` block read by `wwwroot/js/reports.js`, rather than a `var data = …` line inside the view, and the doughnut has at most 7 slices (6 + "Everything else").
 
 **In plain words.** Charts are drawn by Chart.js, a widely used, free charting library. Its file is stored in the project itself rather than loaded from the internet, so the app also works offline (useful for a presentation) and doesn't send visitors' data to a third party.
 
@@ -981,7 +981,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ## 11. Testing
 
 ### D-100 · Automated tests in a separate `PersonalFinanceManager.Tests` project
-**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 105 tests: 3 balance unit tests, 17 for the Wallets pages, 26 for the Categories pages, 28 for the Transactions pages, 2 for the home page, 6 for the error page, and for reports 7 calculator, 9 period and 7 page tests.
+**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 114 tests: 3 balance unit tests, 17 for the Wallets pages, 26 for the Categories pages, 28 for the Transactions pages, 2 for the home page, 6 for the error page, and for reports 12 calculator, 9 period and 11 page tests.
 
 **In plain words.** Some mistakes can't be seen by clicking around as one user. The most dangerous one is a page that shows another user's data. Automated tests are small programs that use the application the way a person would and check the result. They can be re-run in seconds after every change, so a bug that was fixed once stays fixed.
 
@@ -1420,7 +1420,7 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
   - Four colours (light green, light blue, yellow, pink) have less than 3:1 contrast against white. Telling them apart doesn't depend on that contrast, but the validator's rule for that case is that every number must also be readable as text, and the table provides that. The validator also flags some of the design's colours as outside its preferred lightness/saturation band; that's a style rule of the validator's reference palette, and the design's colours were kept.
 - **Empty period:** "No expenses in this period." instead of the chart and table; the totals still show (e.g. income only).
 - **Signs:** income `+`, expenses `−` (a real minus sign); the net is green when ≥ 0, red when below. In the HTML, ASP.NET always writes `+` as `&#x2B;`; browsers show it as `+`.
-- **Design (Reports board):** the period label as eyebrow ("October 2026"), the period chips, the wallet dropdown, the three summary cards (the Net card tinted green), and the "Expenses by category" card with chart and table. The board's "Income vs. expenses" and "Balance over time" cards come in phases 7–8.
+- **Design (Reports board):** the period label as eyebrow ("October 2026"), the period chips, the wallet dropdown, the three summary cards (the Net card tinted green), and the "Expenses by category" card with chart and table. The board's "Income vs. expenses" and "Balance over time" cards followed the same day (D-86).
   - **Not in the design:** the From/To boxes that appear when Custom is chosen (they reload the report on change, like the transaction filters, D-83).
 - **Checked:** 23 new automated tests (D-100): 7 for the calculator, 9 for the periods, 7 for the page. Also headless Firefox screenshots of the report at 1280 px and 390 px, with the chart drawn.
 
@@ -1432,6 +1432,39 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 **Trade-offs.**
 - A category's colour can change between periods, because colours follow the order of size.
 - Very small slices are hard to hover; the table has the exact numbers.
+
+---
+
+### D-86 · Reports: income vs. expenses per month and balance over time (phase 7, and the chart part of phase 8)
+**Status:** Done 2026-11-26
+
+**In plain words.** Below "Expenses by category", the Reports page now has the design's two other cards. **Income vs. expenses** compares the two, month by month, as pairs of bars plus a table with each month's net result. **Balance over time** shows how much money there was in total at the end of each month, as a line plus a table with the change from month to month. Both cover the last 6 months up to the chosen period, and follow the wallet filter. With this, the Reports page is complete; only the Dashboard is left from phase 8.
+
+**Technical detail.**
+- **Which 6 months:** `ReportCalculator.FirstMonth(periodTo, today)`: the 6 months ending with the chosen period's last month, but **never past the current month**. For "This month" that's the last 6 months; for "Last month" the 6 before; for "This year" (which ends 31 December) still the 6 up to now, so there are no empty future months. The card shows the span, e.g. "May – Oct 2026" or "Nov 2025 – Apr 2026".
+- **`Monthly(transactions, firstMonth)`:** income and expenses for each of the 6 months; months without transactions give 0 (they still appear, so gaps are visible). Net = income − expenses.
+- **`BalanceByMonth(startingBalance, transactions, firstMonth)`:** the balance at the end of the month **before** the 6 (the starting point, as in the design) and of each of the 6. The balance at a month's end = the wallets' starting balances + all income − all expenses dated up to that day, the same formula as a wallet's current balance (D-31). Change = this month's balance − last month's; none for the first row.
+  - The starting balance is the sum of `InitialBalance` of all the user's wallets, or of the selected one.
+- **One database query for the whole page:** the user's transactions (D-60) up to the last day any card needs (the later of the period's end and the 6th month's end), maybe for one wallet, with their categories. The category card then takes the period's part in C#, the monthly card the 6 months, and the balance everything (D-50). The wallets are loaded once, for both the dropdown and the starting balances.
+- **Charts (Chart.js, D-81), drawn by `wwwroot/js/reports.js` from JSON blocks, like the doughnut (D-85):**
+  - **Grouped bars:** income solid green, expenses red **with light diagonal stripes**, both from the design. The stripes are needed for accessibility, not just looks: a colour-palette validator gives plain green vs. red a distance of only ΔE 3.4 for red-blind (protanopia) vision, below the safe minimum, and 15.4 with the stripes, which make the expense bars lighter overall. The stripes are a Chart.js *pattern*, drawn once on a small canvas tile. The legend above the chart is HTML, with a striped swatch to match (a CSS gradient).
+  - Bars start at 0 and have 4px rounded tops; hovering a month shows both values in one tooltip, already formatted by the server.
+  - **Line:** green, 3px, light-green area underneath, white dots, and a larger lime dot with its value written next to it for the latest month (as in the design). A thin vertical line follows the mouse so it's clear which month the tooltip belongs to. Because the area is filled down to 0, the axis starts at 0 (the design's example starts at 8,000); starting at 0 keeps the slope honest.
+  - Axis numbers use the page's language for thousands separators (`Intl.NumberFormat`), ready for Bulgarian (D-91).
+  - Reduced motion is respected, as for the doughnut.
+- **Accessibility:** each chart has `role="img"` and an `aria-label` describing it (e.g. every month's income and expenses), and a table with the same numbers beside it. Amounts in tables never wrap; on a phone the tables scroll sideways.
+- **Empty states:** no transactions in the 6 months → "No transactions in these months." instead of the bars. The balance card is always shown, because starting balances alone already give a line.
+- **Chart.js is now always loaded on the Reports page** (the balance chart always has something to draw).
+- **Checked:** 9 new automated tests (D-100): 5 calculator tests (the 6-month window incl. "this year" and New Year, monthly sums with an empty month, the balance's starting point and running total) and 4 page tests (monthly table and net, balances from wallets' starting balances with and without the wallet filter, the empty message, another user's wallet never counted). Headless Firefox screenshots of the whole page at 1280 px and 390 px, with six months of sample data.
+
+**Alternatives.**
+- *The months of the chosen period* instead of a fixed 6: "This month" would give a single bar, and a custom range of years would give dozens. A fixed window that follows the period stays readable.
+- *Storing month-end balances:* faster to read, but it would have to be rewritten whenever an old transaction changes, the same reasoning as D-31.
+- *Two y-axes in one chart* (amounts and balance): mixes scales and misleads; two separate charts instead.
+
+**Trade-offs.**
+- **Balance history assumes the starting balances were always there.** A wallet added in September with 1,000 € counts those 1,000 € in April too, because wallets don't record when they were added. For a personal app where wallets are set up at the start, this is close enough; a `CreatedAt` on `Wallet` would fix it.
+- The balance adds up every transaction since the beginning on each page view; at personal-finance volumes this takes milliseconds.
 
 ---
 
@@ -1495,3 +1528,4 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 | 2026-11-26 | Home page: logged-in users see **Add transaction** / **Transactions** instead of **Sign up** / **Log in** (D-77 known gap, until the Dashboard in phase 8). `HomeTests` added (D-100, now 76 tests). |
 | 2026-11-26 | **D-84** added: our own error page ("Page not found" etc.) via `UseStatusCodePagesWithReExecute` + `HomeController.HttpStatus`, keeping the real status code; the template's `Error.cshtml`/`ErrorViewModel` replaced by `StatusPage.cshtml`/`StatusPageViewModel`; Dashboard highlighted only on the home page. D-62 note and D-100 (now 82 tests) updated. |
 | 2026-11-26 | Phase 6 (first report + chart) done: **D-85** added (Reports page with period buttons incl. custom dates, wallet filter, totals, expenses by category with percentages, Chart.js 4.6.1 doughnut, colours validated for colour blindness). D-80 and D-81 partly done (with as-built notes); D-56 and D-100 (now 105 tests) updated. |
+| 2026-11-26 | Phase 7 + the chart part of phase 8 done: **D-86** added (income vs. expenses per month as striped/solid grouped bars + table, balance over time as a line + table, 6-month window, one query for the whole page). D-80 and D-81 done; D-85 and D-100 (now 114 tests) updated. |
