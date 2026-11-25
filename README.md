@@ -63,6 +63,8 @@ These are deliberately **not** part of the current scope, but the design leaves 
 - After 5 wrong passwords in a row, the account is locked for 5 minutes.
 - Every page only shows data that belongs to the logged-in user.
 - The application does **not** store card numbers, IBANs, or banking passwords.
+- You can download everything you've entered (Profile → Download or delete your data), and deleting your account removes all of it.
+- Changing your password or email, or deleting your account, asks for your current password again.
 - Only the personal details needed for the application are collected (data minimisation, in line with GDPR).
 
 ---
@@ -142,9 +144,11 @@ PersonalFinanceManager/
 │   │   ├── Transactions/               List with filters, Add, Edit, Delete (+ _TransactionForm)
 │   │   ├── Reports/                    The Reports page (totals, expenses by category, income vs. expenses, balance over time)
 │   │   └── Shared/                     Layout (navbar, footer) and shared pieces
-│   ├── Areas/Identity/Pages/Account/   Our copies of the Log in and Sign up pages
+│   ├── Areas/Identity/Pages/Account/   Our copies of Identity's pages: Log in, Sign up, Log out, Locked out,
+│   │                                   and Manage/ (password, email, personal data, delete account)
 │   ├── Models/                         View models used by the pages
-│   ├── Services/                       Calculations that don't depend on a page (BalanceCalculator, ReportCalculator, ReportPeriod)
+│   ├── Services/                       Logic that doesn't depend on a page (BalanceCalculator, ReportCalculator, ReportPeriod,
+│   │                                   UserDataService: delete or export a user's data)
 │   └── wwwroot/                        Static files, served as-is to the browser
 │       ├── css/site.css                The design's styles
 │       ├── js/site.js                  Navbar behaviour (menus, mobile burger), filters that apply on change
@@ -158,6 +162,7 @@ PersonalFinanceManager/
     ├── HomeTests.cs                    Landing page for visitors, Dashboard for users
     ├── StatusPageTests.cs              Our "Page not found" page and its status codes
     ├── ProfileTests.cs                 The Profile page: own details only, email can't be changed
+    ├── AccountTests.cs                 Password, email, data download, account deletion
     ├── ReportsTests.cs                 The Reports page: totals, filters, privacy, safe chart data
     ├── ReportCalculatorTests.cs        Report arithmetic: totals, percentages, chart slices
     ├── ReportPeriodTests.cs            Period buttons → dates (month ends, New Year, leap years)
@@ -198,7 +203,7 @@ PersonalFinanceManager/
 | 6 | First report and first chart: period totals, a per-category table, and the expenses doughnut | Done: also all four periods (incl. custom dates), the wallet filter and percentages, which were planned for phase 7; 23 automated tests |
 | 7 | Full reports: ~~all periods and filters, percentages~~ (done in phase 6), monthly summary | Done: income vs. expenses per month (bars + table) |
 | 8 | All charts and the dashboard | Done: balance over time (line + table) and the Dashboard |
-| 9 | Demo data, Bulgarian translation, custom design for the remaining account pages (Manage account etc.; Log in and Sign up are already done), removal of the development-only scaffolding packages, final polish | Planned |
+| 9 | Demo data, Bulgarian translation, custom design for the remaining account pages (Manage account etc.; Log in and Sign up are already done), removal of the development-only scaffolding packages, final polish | In progress: wallets remember when they were added (better balance history), Profile page, account pages redesigned (with working account deletion and data download) |
 
 Every phase adds automated tests for what it builds, most importantly checks that no user can see or change another user's data.
 

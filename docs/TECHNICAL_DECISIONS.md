@@ -595,7 +595,7 @@ ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
 ---
 
 ### D-37 · Deleting is blocked while data depends on it (`DeleteBehavior.Restrict`)
-**Status:** Partly done. 2026-10-22: the `Restrict` and `Cascade` rules are configured in `AppDbContext`. 2026-11-26: the wallet check in `WalletsController` (D-79) and the category check in `CategoriesController` (D-82). `UserDataService.DeleteAllAsync` comes with the account-deletion page later.
+**Status:** Done. 2026-10-22: the `Restrict` and `Cascade` rules are configured in `AppDbContext`. 2026-11-26: the wallet check in `WalletsController` (D-79), the category check in `CategoriesController` (D-82), and `UserDataService.DeleteAllAsync` behind the Delete account page (D-90), tested.
 
 **In plain words.** If you try to delete a category or wallet that still has transactions, the app refuses and explains why, instead of quietly deleting all those transactions along with it.
 
@@ -982,7 +982,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ## 11. Testing
 
 ### D-100 · Automated tests in a separate `PersonalFinanceManager.Tests` project
-**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 134 tests: 3 balance unit tests, 17 for the Wallets pages, 26 for the Categories pages, 28 for the Transactions pages, 7 for the home page and Dashboard, 6 for the error page, 7 for the Profile page, and for reports 17 calculator, 9 period and 14 page tests.
+**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 145 tests: 3 balance unit tests, 17 for the Wallets pages, 26 for the Categories pages, 28 for the Transactions pages, 7 for the home page and Dashboard, 6 for the error page, 7 for the Profile page, 12 for the account pages, and for reports 17 calculator, 9 period and 14 page tests.
 
 **In plain words.** Some mistakes can't be seen by clicking around as one user. The most dangerous one is a page that shows another user's data. Automated tests are small programs that use the application the way a person would and check the result. They can be re-run in seconds after every change, so a bug that was fixed once stays fixed.
 
@@ -1115,7 +1115,7 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 ---
 
 ### D-74 · Identity pages: Microsoft's default design now, custom design later
-**Status:** Decided 2026-10-23. *Update the same day:* Register and Login are scaffolded and already have the custom design: structure in D-77, CSS in D-78. That part of the plan happened early, in phase 2 instead of phase 9. The remaining Identity pages (Manage account, Logout confirmation, Lockout…) still use Microsoft's default design.
+**Status:** Decided 2026-10-23. *Update the same day:* Register and Login are scaffolded and already have the custom design: structure in D-77, CSS in D-78. That part of the plan happened early, in phase 2 instead of phase 9. The remaining Identity pages (Manage account, Logout confirmation, Lockout…) still use Microsoft's default design. *Done 2026-11-26 (D-90):* the remaining account pages a user can reach (Manage: password, email, personal data; Log out; Locked out; No access) are scaffolded and in the site's design.
 
 **In plain words.** For now, the login-related pages (Register, Login, Manage account, ...) are the plain pages that come with Identity. Later they will be replaced, page by page, with our own design. The login *logic* (password checks, lockout, cookies) stays Microsoft's; only the look changes.
 
@@ -1542,6 +1542,34 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 
 ---
 
+### D-90 · Account pages: the site's design, account deletion that works, data download
+**Status:** Done 2026-11-26
+
+**In plain words.** The pages for the login itself (change password, change email, download or delete your data, log out, "account locked") now look like the rest of the app, with tabs between them. Deleting your account now really works and removes all your wallets, categories and transactions with it. "Download your data" gives a file with everything you've entered. Changing your email asks for your password instead of sending an email (the app can't send email).
+
+**Technical detail.**
+- **Scaffolded** (D-74) with `dotnet aspnet-codegenerator identity -dc PersonalFinanceManager.Data.AppDbContext --files "Account.Logout;Account.Lockout;Account.AccessDenied;Account.Manage.Index;Account.Manage.ChangePassword;Account.Manage.Email;Account.Manage.PersonalData;Account.Manage.DownloadPersonalData;Account.Manage.DeletePersonalData;Account.Manage.TwoFactorAuthentication"`.
+  - **The scaffolder's side effects were undone again** (same gotcha as for Register, D-71): a second `AppDbContext` for SQL Server in `Areas/Identity/Data/`, a SQL Server connection string in `appsettings.json`, an extra `using` in `Program.cs`, and `ScaffoldingReadMe.txt`.
+  - The copies were generated for `IdentityUser`; every one now uses `ApplicationUser` (D-22).
+  - The two-factor page was deleted again: setting up an authenticator app isn't offered, so it isn't linked (the package's own page still exists at its address).
+- **Layout:** `Account/Manage/_Layout.cshtml` (a file in the app takes priority over the package's) puts the pages in the site's layout as a narrow page with the eyebrow "Your account", the page title, and **tabs** (`_ManageNav.cshtml`, the Reports page's chip style): Profile · Password · Email · Personal data. `_StatusMessage.cshtml` shows Identity's messages ("Your password has been changed.") as the site's green or red alert. The navbar highlights **Manage** on these pages.
+- **Manage → Profile** (`/Identity/Account/Manage`) just forwards to the app's own Profile page (D-89); Identity's version (username and phone number) isn't used.
+- **Change password:** Identity's logic, the site's form. The new password's minimum length was 6 in the scaffolded copy; it's 8 now, the same as at sign-up (D-75), with the same help text.
+- **Change email (replaced):** Microsoft's version emails a confirmation link to the new address, which can't work without an email service (D-95). Ours asks for the **current password** and then changes the email **and the login name** directly (`SetUserNameAsync` + `SetEmailAsync`), renews the login cookie (`RefreshSignInAsync`), and refuses an email another account already uses. Trade-off: nobody checks that the new address really belongs to the user.
+- **Personal data:** one card with **Download** and **Delete account**.
+  - **Download (GDPR):** a JSON file with the profile (every `[PersonalData]` property: Identity's own plus `FullName`, `WorkPlace`, `PreferredBank`, `CreatedAt`, now marked in `ApplicationUser`) and the user's wallets, own categories and transactions (`UserDataService.ExportAsync`).
+  - **Delete account:** an "Are you sure?" page (D-79's style) that asks for the password, then calls **`UserDataService.DeleteAllAsync`**: inside one database transaction it deletes the user's transactions, then wallets, then own categories, then the user, as planned in D-37; if any step fails, nothing is deleted. Then it logs the user out.
+  - **Why this matters:** Microsoft's page only calls `UserManager.DeleteAsync`. Here that fails with a foreign-key error as soon as the user has a transaction (`Restrict` on `Transaction → Wallet`, D-37). This was checked: with Microsoft's call swapped back in, the deletion test gets a server error.
+  - `UserDataService` is registered in `Program.cs` (scoped, like `AppDbContext`); `UserManager` uses the same `AppDbContext` instance, so its delete is part of the same transaction.
+- **Log out, Locked out, No access:** small cards in the Log in page's style (`.auth-card`). "Locked out" explains the 5-minute lockout (D-76). The scaffolded Logout page got `[AllowAnonymous]` (D-62 gotcha), so "You're logged out" can show to a logged-out visitor.
+- **Checked:** 12 tests (D-100) in `AccountTests`, including the one D-100 asked for: deleting a user removes all their data and leaves another user's untouched. Others: forwarding to Profile, layout and tabs without two-factor, changing the password (and the 8-character minimum), changing the email (wrong password, success incl. login name, an email already in use), the download containing only the user's own data, a wrong password deleting nothing, and the public Log out / Locked out pages. Headless Firefox screenshots of Profile, Change password, Personal data, Delete account and Locked out.
+
+**Alternatives.**
+- *Only restyling the package's pages with CSS:* would keep Bootstrap's markup, and wouldn't fix account deletion.
+- *Keeping email confirmation:* needs an email-sending service (D-95).
+
+---
+
 ## 13. Glossary
 
 | Term | Meaning |
@@ -1607,3 +1635,4 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 | 2026-11-26 | Phase 8 done: **D-87** added (the Dashboard as the logged-in home page: total balance, this month's income/expenses/net, expenses doughnut with legend, 5 latest transactions). The row projection moved to `TransactionListItemViewModel.FromTransaction`. D-56, D-77 note and D-100 (now 124 tests) updated. |
 | 2026-11-26 | **D-88** added: `Wallet.CreatedAt` (migration `AddWalletCreatedAt`, existing wallets back-filled); the Reports history counts each wallet's starting balance from when it was added and starts when tracking began (replaces D-86's first-transaction rule, and fixes its trade-off). D-30 table and D-100 (now 127 tests) updated. |
 | 2026-11-26 | **D-89** added: the Profile page (full name, workplace, preferred bank; email read-only; links to Identity's password/email/data pages). Phase 2 complete. D-56 (all controllers built) and D-100 (now 134 tests) updated. |
+| 2026-11-26 | **D-90** added: account pages scaffolded and redesigned (tabs, site layout), email change with password instead of email confirmation, data download incl. wallets/categories/transactions, and account deletion through `UserDataService.DeleteAllAsync` (D-37 done; Microsoft's plain delete failed on the foreign keys). D-74 done, D-100 now 145 tests. |

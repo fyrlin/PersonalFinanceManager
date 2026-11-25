@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.WebEncoders;
 using PersonalFinanceManager.Data;
+using PersonalFinanceManager.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +21,9 @@ builder.Services.Configure<WebEncoderOptions>(o =>
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
+
+// Deleting and exporting a user's data (D-37, D-90)
+builder.Services.AddScoped<UserDataService>();
 
 builder.Services.AddDefaultIdentity<ApplicationUser>(o =>
     {

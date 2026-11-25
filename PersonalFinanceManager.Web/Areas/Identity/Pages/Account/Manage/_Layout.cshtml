@@ -1,0 +1,16 @@
+@* Layout of the account (Manage) pages: replaces Identity's Bootstrap layout with the site's look (D-90).
+   A file here takes priority over the one inside the Identity package. *@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<div class="narrow-page account-page">
+    <p class="eyebrow profile-eyebrow">Your account</p>
+    <h1 class="narrow-title profile-title">@ViewData["Title"]</h1>
+    <partial name="_ManageNav" />
+    @RenderBody()
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}
