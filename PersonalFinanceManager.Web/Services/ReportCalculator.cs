@@ -65,10 +65,13 @@ public static class ReportCalculator
         return new DateOnly(end.Year, end.Month, 1).AddMonths(-(MonthCount - 1));
     }
 
-    // Income and expenses of each of the MonthCount months from firstMonth; months without transactions give 0
+    // Income and expenses of each of the MonthCount months from firstMonth. A quiet month in between gives 0,
+    // but months before the first transaction ever are left out, like in BalanceByMonth (D-86).
+    // transactions: every transaction up to the last month's end, so the first one can be found
     public static List<MonthSummary> Monthly(IReadOnlyCollection<Transaction> transactions, DateOnly firstMonth) =>
         Enumerable.Range(0, MonthCount)
             .Select(i => firstMonth.AddMonths(i))
+            .Where(month => transactions.Any(t => t.Date < month.AddMonths(1)))
             .Select(month =>
             {
                 var inMonth = transactions.Where(t => t.Date.Year == month.Year && t.Date.Month == month.Month).ToList();
@@ -81,16 +84,25 @@ public static class ReportCalculator
 
     // Total balance at the end of each month: the month before firstMonth (the starting point) and the
     // MonthCount months. Like a wallet's balance (D-31): starting balances + all income − all expenses up to that day.
+    // Months before the first transaction are left out: wallets don't record when they were added, so
+    // showing the starting balances in those months would suggest money that wasn't being tracked yet (D-86).
     // transactions: every transaction up to the last month's end, not only those in the shown months
     public static List<MonthBalance> BalanceByMonth(decimal startingBalance, IReadOnlyCollection<Transaction> transactions, DateOnly firstMonth)
     {
         var result = new List<MonthBalance>();
+        if (transactions.Count == 0)
+            return result;
+
+        var firstTransaction = transactions.Min(t => t.Date);
         decimal? previous = null;
 
         for (var i = -1; i < MonthCount; i++)
         {
             var month = firstMonth.AddMonths(i);
             var monthEnd = month.AddMonths(1).AddDays(-1);
+            if (monthEnd < firstTransaction)
+                continue;
+
             var balance = startingBalance + transactions
                 .Where(t => t.Date <= monthEnd)
                 .Sum(t => t.Category.Type == TransactionType.Income ? t.Amount : -t.Amount);

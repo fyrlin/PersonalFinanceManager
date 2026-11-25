@@ -981,7 +981,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ## 11. Testing
 
 ### D-100 · Automated tests in a separate `PersonalFinanceManager.Tests` project
-**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 114 tests: 3 balance unit tests, 17 for the Wallets pages, 26 for the Categories pages, 28 for the Transactions pages, 2 for the home page, 6 for the error page, and for reports 12 calculator, 9 period and 11 page tests.
+**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 119 tests: 3 balance unit tests, 17 for the Wallets pages, 26 for the Categories pages, 28 for the Transactions pages, 2 for the home page, 6 for the error page, and for reports 15 calculator, 9 period and 13 page tests.
 
 **In plain words.** Some mistakes can't be seen by clicking around as one user. The most dangerous one is a page that shows another user's data. Automated tests are small programs that use the application the way a person would and check the result. They can be re-run in seconds after every change, so a bug that was fixed once stays fixed.
 
@@ -1442,8 +1442,9 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 
 **Technical detail.**
 - **Which 6 months:** `ReportCalculator.FirstMonth(periodTo, today)`: the 6 months ending with the chosen period's last month, but **never past the current month**. For "This month" that's the last 6 months; for "Last month" the 6 before; for "This year" (which ends 31 December) still the 6 up to now, so there are no empty future months. The card shows the span, e.g. "May – Oct 2026" or "Nov 2025 – Apr 2026".
-- **`Monthly(transactions, firstMonth)`:** income and expenses for each of the 6 months; months without transactions give 0 (they still appear, so gaps are visible). Net = income − expenses.
-- **`BalanceByMonth(startingBalance, transactions, firstMonth)`:** the balance at the end of the month **before** the 6 (the starting point, as in the design) and of each of the 6. The balance at a month's end = the wallets' starting balances + all income − all expenses dated up to that day, the same formula as a wallet's current balance (D-31). Change = this month's balance − last month's; none for the first row.
+- **`Monthly(transactions, firstMonth)`:** income and expenses for each of the 6 months. Net = income − expenses. A quiet month *between* transactions gives 0 and still appears, so gaps are visible.
+- **History starts with the first transaction** (*changed 2026-11-26 after testing with real use*). Months that end before the user's first transaction (in the chosen wallet, if one is chosen) are left out of **both** monthly cards. Before, a user who started in November saw May–October as months with 0 € income and expenses, and in "Balance over time" with their full starting balance, which looked like history that never happened. Wallets don't record when they were added, so the first transaction is the best available sign of when tracking began. The card's eyebrow still names the whole 6-month window it looked at (e.g. "Jun – Nov 2026").
+- **`BalanceByMonth(startingBalance, transactions, firstMonth)`:** the balance at the end of the month **before** the 6 (the starting point, as in the design) and of each of the 6, from the first transaction's month on (see above); the first row shown has no change. The balance at a month's end = the wallets' starting balances + all income − all expenses dated up to that day, the same formula as a wallet's current balance (D-31). Change = this month's balance − last month's; none for the first row.
   - The starting balance is the sum of `InitialBalance` of all the user's wallets, or of the selected one.
 - **One database query for the whole page:** the user's transactions (D-60) up to the last day any card needs (the later of the period's end and the 6th month's end), maybe for one wallet, with their categories. The category card then takes the period's part in C#, the monthly card the 6 months, and the balance everything (D-50). The wallets are loaded once, for both the dropdown and the starting balances.
 - **Charts (Chart.js, D-81), drawn by `wwwroot/js/reports.js` from JSON blocks, like the doughnut (D-85):**
@@ -1453,8 +1454,10 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
   - Axis numbers use the page's language for thousands separators (`Intl.NumberFormat`), ready for Bulgarian (D-91).
   - Reduced motion is respected, as for the doughnut.
 - **Accessibility:** each chart has `role="img"` and an `aria-label` describing it (e.g. every month's income and expenses), and a table with the same numbers beside it. Amounts in tables never wrap; on a phone the tables scroll sideways.
-- **Empty states:** no transactions in the 6 months → "No transactions in these months." instead of the bars. The balance card is always shown, because starting balances alone already give a line.
-- **Chart.js is now always loaded on the Reports page** (the balance chart always has something to draw).
+- **Empty states:** no transactions in the window → "No transactions in these months." instead of the bars, and "No transactions yet, so there is no history to show…" instead of the line.
+- **Few months:** points sit in the middle of their month's slot (`offset` on the x axis), so a single month isn't stuck to the chart's edge; the last point's label moves to the right of the point if it wouldn't fit on the left; bars are at most 40px wide.
+- **Zero** is written `0.00 €`, without a + or − sign.
+- **Chart.js is loaded on every Reports page view**, even when all three cards show their empty message (simpler than tracking which charts are present; the file is cached after the first load).
 - **Checked:** 9 new automated tests (D-100): 5 calculator tests (the 6-month window incl. "this year" and New Year, monthly sums with an empty month, the balance's starting point and running total) and 4 page tests (monthly table and net, balances from wallets' starting balances with and without the wallet filter, the empty message, another user's wallet never counted). Headless Firefox screenshots of the whole page at 1280 px and 390 px, with six months of sample data.
 
 **Alternatives.**
@@ -1463,7 +1466,7 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 - *Two y-axes in one chart* (amounts and balance): mixes scales and misleads; two separate charts instead.
 
 **Trade-offs.**
-- **Balance history assumes the starting balances were always there.** A wallet added in September with 1,000 € counts those 1,000 € in April too, because wallets don't record when they were added. For a personal app where wallets are set up at the start, this is close enough; a `CreatedAt` on `Wallet` would fix it.
+- **Balance history assumes the starting balances were there from the first transaction on.** Months before the first transaction are hidden (see above), but a wallet added *later* (say in September, with 1,000 €, while transactions go back to May) still counts its 1,000 € from May. A `CreatedAt` on `Wallet` would fix that too.
 - The balance adds up every transaction since the beginning on each page view; at personal-finance volumes this takes milliseconds.
 
 ---
@@ -1529,3 +1532,4 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 | 2026-11-26 | **D-84** added: our own error page ("Page not found" etc.) via `UseStatusCodePagesWithReExecute` + `HomeController.HttpStatus`, keeping the real status code; the template's `Error.cshtml`/`ErrorViewModel` replaced by `StatusPage.cshtml`/`StatusPageViewModel`; Dashboard highlighted only on the home page. D-62 note and D-100 (now 82 tests) updated. |
 | 2026-11-26 | Phase 6 (first report + chart) done: **D-85** added (Reports page with period buttons incl. custom dates, wallet filter, totals, expenses by category with percentages, Chart.js 4.6.1 doughnut, colours validated for colour blindness). D-80 and D-81 partly done (with as-built notes); D-56 and D-100 (now 105 tests) updated. |
 | 2026-11-26 | Phase 7 + the chart part of phase 8 done: **D-86** added (income vs. expenses per month as striped/solid grouped bars + table, balance over time as a line + table, 6-month window, one query for the whole page). D-80 and D-81 done; D-85 and D-100 (now 114 tests) updated. |
+| 2026-11-26 | **D-86 changed:** the monthly cards start at the month of the first transaction instead of always showing 6 months (a new user saw months of 0 € and an unchanged starting balance as if it were history). Zero is shown without a sign; single-month charts centred; D-100 now 119 tests. |

@@ -21,14 +21,16 @@ public class ReportViewModel
     // "Balance over time": the month before those 6 (starting point) and the 6 months
     public List<MonthBalance> Balances { get; set; } = [];
 
+    // First of the 6 months the monthly cards cover; Months and Balances may start later, at the first transaction
+    public DateOnly FirstMonth { get; set; }
+
     // "May – Oct 2026", or "Nov 2025 – Apr 2026" across a new year
     public string MonthsLabel
     {
         get
         {
-            var first = Months[0].Month;
-            var last = Months[^1].Month;
-            return first.Year == last.Year ? $"{first:MMM} – {last:MMM yyyy}" : $"{first:MMM yyyy} – {last:MMM yyyy}";
+            var last = FirstMonth.AddMonths(ReportCalculator.MonthCount - 1);
+            return FirstMonth.Year == last.Year ? $"{FirstMonth:MMM} – {last:MMM yyyy}" : $"{FirstMonth:MMM yyyy} – {last:MMM yyyy}";
         }
     }
 

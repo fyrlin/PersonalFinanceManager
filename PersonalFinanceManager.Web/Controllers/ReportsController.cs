@@ -47,6 +47,7 @@ public class ReportsController(AppDbContext context, UserManager<ApplicationUser
             Wallets = wallets.Select(w => new SelectListItem(w.Name, w.Id.ToString(), w.Id == walletId)).ToList(),
             Report = report,
             Slices = ReportCalculator.ChartSlices(report.ExpensesByCategory),
+            FirstMonth = firstMonth,
             Months = ReportCalculator.Monthly(transactions, firstMonth),
             Balances = ReportCalculator.BalanceByMonth(startingBalance, transactions, firstMonth)
         });

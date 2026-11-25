@@ -160,11 +160,12 @@ public class ReportsTests : IDisposable
         var all = await client.GetStringAsync(October);
         var bankOnly = await client.GetStringAsync($"{October}&walletId={bank}");
 
-        // Cash starts at 0, Bank at 1,000: end of April 1,000, end of October 1,000 + 500 − 40
-        Assert.Contains("1,000.00 €", all);
+        // Cash starts at 0, Bank at 1,000. The history starts in June, the month of the first
+        // transaction; June to October all end at 1,000 + 500 − 40
         Assert.Contains("1,460.00 €", all);
         Assert.Contains("1,500.00 €", bankOnly);       // only the Bank wallet
         Assert.DoesNotContain("1,460.00 €", bankOnly);
+        Assert.DoesNotContain("<td>May</td>", all.Substring(all.IndexOf("h-line")));   // nothing before June
     }
 
     [Fact]
@@ -175,7 +176,8 @@ public class ReportsTests : IDisposable
         var html = await client.GetStringAsync(October);
 
         Assert.Contains("No transactions in these months.", html);
-        Assert.Contains("id=\"balance-chart\"", html);   // the balance line is always there
+        Assert.Contains("No transactions yet, so there is no history to show.", html);
+        Assert.DoesNotContain("id=\"balance-chart\"", html);
     }
 
     [Fact]
@@ -188,5 +190,40 @@ public class ReportsTests : IDisposable
         var html = await bob.GetStringAsync(October);
 
         Assert.DoesNotContain("7,777", html);
+    }
+
+    [Fact]
+    public async Task NewUser_HistoryStartsWithTheirFirstTransactionMonth()
+    {
+        // The situation from the bug report: a wallet with a starting balance and transactions, all in one month
+        var client = await TestClients.RegisterAsync(_factory, "a@test.com");
+        await TestClients.PostFormAsync(client, "/Wallets/Create", new() { ["Name"] = "Bank", ["Type"] = "1", ["InitialBalance"] = "3000" });
+        var bank = _factory.WithDb(db => db.Wallets.Single(w => w.Name == "Bank").Id);
+        AddTransactions((bank, Salary, 1200m, new DateOnly(2026, 10, 5)), (bank, Food, 320m, new DateOnly(2026, 10, 12)));
+
+        var html = await client.GetStringAsync(October);
+        var monthly = html.Substring(html.IndexOf("h-bar"), html.IndexOf("h-line") - html.IndexOf("h-bar"));
+        var balance = html.Substring(html.IndexOf("h-line"));
+
+        // Only October, in both monthly cards: no empty May–September, no 3,000 € "history"
+        Assert.Contains("<td>Oct</td>", monthly);
+        Assert.DoesNotContain("<td>Sep</td>", monthly);
+        Assert.Contains("3,880.00 €", balance);
+        Assert.DoesNotContain("3,000.00 €", balance);
+        Assert.DoesNotContain("<td>Sep</td>", balance);
+        // The card still names the 6-month window it looked at
+        Assert.Contains("May – Oct 2026", monthly);
+    }
+
+    [Fact]
+    public async Task ZeroIsShownWithoutASign()
+    {
+        var client = await TestClients.RegisterAsync(_factory, "a@test.com");
+        AddTransactions((CashWalletOf("a@test.com"), Salary, 100m, new DateOnly(2026, 10, 5)));
+
+        var html = await client.GetStringAsync(October);
+
+        Assert.Contains(">0.00 €<", html);            // October's expenses
+        Assert.DoesNotContain("&#x2B;0.00 €", html);
     }
 }

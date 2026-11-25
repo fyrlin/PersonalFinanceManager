@@ -94,7 +94,7 @@
             options: {
                 maintainAspectRatio: false,
                 animation: animation,
-                datasets: { bar: { borderRadius: 4, categoryPercentage: 0.6, barPercentage: 0.9 } },   // a small gap between the pair
+                datasets: { bar: { borderRadius: 4, categoryPercentage: 0.6, barPercentage: 0.9, maxBarThickness: 40 } },   // a small gap between the pair; not too wide with few months
                 interaction: { mode: 'index', intersect: false },   // hovering a month shows both bars
                 scales: {
                     x: { grid: { display: false }, border: { color: grid }, ticks: { color: ink, font: { weight: '600' } } },
@@ -148,11 +148,14 @@
                 if (!point) return;
                 var c = chart.ctx;
                 c.save();
+                var text = data.texts[last];
                 c.font = "800 12px 'Inter', system-ui, sans-serif";
                 c.fillStyle = ink;
-                c.textAlign = 'right';
                 c.textBaseline = 'bottom';
-                c.fillText(data.texts[last], point.x - 6, point.y - 10);
+                // Left of the point, unless that would run past the chart's left edge
+                var fitsLeft = point.x - 6 - c.measureText(text).width >= chart.chartArea.left;
+                c.textAlign = fitsLeft ? 'right' : 'left';
+                c.fillText(text, fitsLeft ? point.x - 6 : point.x + 6, point.y - 10);
                 c.restore();
             }
         };
@@ -182,7 +185,8 @@
                 layout: { padding: { top: 24, right: 8 } },   // room for the last point's label
                 interaction: { mode: 'index', intersect: false },
                 scales: {
-                    x: { grid: { display: false }, border: { color: grid }, ticks: { color: ink, font: { weight: '600' } } },
+                    // offset: each month gets a slot with its point in the middle, so a single month isn't stuck to the edge
+                    x: { offset: true, grid: { display: false }, border: { color: grid }, ticks: { color: ink, font: { weight: '600' } } },
                     y: {
                         grid: { color: grid }, border: { display: false },
                         ticks: { maxTicksLimit: 5, callback: function (v) { return numberFormat.format(v); } }

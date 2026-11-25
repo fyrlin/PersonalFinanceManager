@@ -159,4 +159,38 @@ public class ReportCalculatorTests
         Assert.Equal((1350m, -50m), (balances[3].Balance, balances[3].Change!.Value));   // July
         Assert.Equal(1350m, balances[6].Balance);              // October
     }
+
+    [Fact]
+    public void BalanceByMonth_LeavesOutMonthsBeforeTheFirstTransaction()
+    {
+        var salary = Cat("Salary", TransactionType.Income);
+
+        // First transaction in September: April–August didn't have any tracked money yet
+        var balances = ReportCalculator.BalanceByMonth(1000m,
+            [TxOn(salary, 500m, 2026, 9, 20), TxOn(salary, 100m, 2026, 10, 2)], new DateOnly(2026, 5, 1));
+
+        Assert.Equal([new DateOnly(2026, 9, 1), new DateOnly(2026, 10, 1)], balances.Select(b => b.Month));
+        Assert.Equal(1500m, balances[0].Balance);
+        Assert.Null(balances[0].Change);   // the first shown month has nothing to compare with
+        Assert.Equal((1600m, 100m), (balances[1].Balance, balances[1].Change!.Value));
+    }
+
+    [Fact]
+    public void BalanceByMonth_WithoutTransactions_IsEmpty()
+    {
+        Assert.Empty(ReportCalculator.BalanceByMonth(1000m, [], new DateOnly(2026, 5, 1)));
+    }
+
+    [Fact]
+    public void Monthly_LeavesOutMonthsBeforeTheFirstTransaction_ButKeepsQuietMonthsAfter()
+    {
+        var salary = Cat("Salary", TransactionType.Income);
+
+        // First transaction in August; September has none; October has one
+        var months = ReportCalculator.Monthly(
+            [TxOn(salary, 100m, 2026, 8, 3), TxOn(salary, 200m, 2026, 10, 3)], new DateOnly(2026, 5, 1));
+
+        Assert.Equal([new DateOnly(2026, 8, 1), new DateOnly(2026, 9, 1), new DateOnly(2026, 10, 1)], months.Select(m => m.Month));
+        Assert.Equal(0m, months[1].Income);   // September stays, as a quiet month
+    }
 }

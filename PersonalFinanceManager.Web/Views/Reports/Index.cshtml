@@ -5,8 +5,8 @@
     var report = Model.Report;
     var period = Model.Period;
 
-    // "+2,970.00 €" / "−1,837.05 €" (a real minus sign)
-    string Signed(decimal amount) => (amount < 0 ? "−" : "+") + Math.Abs(amount).ToString("N2") + " €";
+    // "+2,970.00 €" / "−1,837.05 €" (a real minus sign) / "0.00 €"
+    string Signed(decimal amount) => (amount < 0 ? "−" : amount > 0 ? "+" : "") + Math.Abs(amount).ToString("N2") + " €";
 
     var periods = new[]
     {
@@ -28,7 +28,7 @@
     var chartLabel = "Doughnut chart of expenses: " +
         string.Join(", ", Model.Slices.Select(s => $"{s.Name} {s.Percent:0.0}%"));
 
-    var hasMonthlyData = Model.Months.Any(m => m.Income != 0 || m.Expenses != 0);
+    var hasMonthlyData = Model.Months.Count > 0;
     var monthlyData = new
     {
         labels = Model.Months.Select(m => m.Month.ToString("MMM")),
@@ -51,7 +51,8 @@
         values = Model.Balances.Select(b => b.Balance),
         texts = Model.Balances.Select(b => b.Balance.ToString("N2") + " €")
     };
-    var balanceLabel = $"Line chart of the total balance at the end of each month, from {Model.Balances[0].Balance:N2} € " +
+    var balanceLabel = Model.Balances.Count == 0 ? "" :
+        $"Line chart of the total balance at the end of each month, from {Model.Balances[0].Balance:N2} € " +
         $"at the end of {Model.Balances[0].Month:MMMM} to {Model.Balances[^1].Balance:N2} € at the end of {Model.Balances[^1].Month:MMMM yyyy}.";
 }
 
@@ -197,41 +198,49 @@
         <h2 id="h-line">Balance over time</h2>
         <span class="eyebrow">End of month, @(Model.WalletId == null ? "all wallets" : "this wallet")</span>
     </div>
-    <div class="report-split report-split-top">
-        <div class="wide-chart-box">
-            <div class="chart-canvas">
-                <canvas id="balance-chart" role="img" aria-label="@balanceLabel"></canvas>
+    @if (Model.Balances.Count == 0)
+    {
+        @* Months only appear from the first transaction on (D-86) *@
+        <p class="report-empty">No transactions yet, so there is no history to show. Each month appears here once it has transactions.</p>
+    }
+    else
+    {
+        <div class="report-split report-split-top">
+            <div class="wide-chart-box">
+                <div class="chart-canvas">
+                    <canvas id="balance-chart" role="img" aria-label="@balanceLabel"></canvas>
+                </div>
+            </div>
+            <div class="table-box table-box-narrow">
+                <table class="t">
+                    <caption class="visually-hidden">Total balance at the end of each month</caption>
+                    <thead>
+                        <tr><th scope="col">End of</th><th scope="col" class="r">Balance</th><th scope="col" class="r">Change</th></tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Balances.Count; i++)
+                        {
+                            var b = Model.Balances[i];
+                            var isLast = i == Model.Balances.Count - 1;
+                            <tr>
+                                <td>@b.Month.ToString("MMM")</td>
+                                <td class="r @(isLast ? "strong" : null)">@b.Balance.ToString("N2") €</td>
+                                @if (b.Change is decimal change)
+                                {
+                                    <td class="r @(change < 0 ? "neg" : "pos")">@Signed(change)</td>
+                                }
+                                else
+                                {
+                                    <td class="r">—</td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
         </div>
-        <div class="table-box table-box-narrow">
-            <table class="t">
-                <caption class="visually-hidden">Total balance at the end of each month</caption>
-                <thead>
-                    <tr><th scope="col">End of</th><th scope="col" class="r">Balance</th><th scope="col" class="r">Change</th></tr>
-                </thead>
-                <tbody>
-                    @for (var i = 0; i < Model.Balances.Count; i++)
-                    {
-                        var b = Model.Balances[i];
-                        var isLast = i == Model.Balances.Count - 1;
-                        <tr>
-                            <td>@b.Month.ToString("MMM")</td>
-                            <td class="r @(isLast ? "strong" : null)">@b.Balance.ToString("N2") €</td>
-                            @if (b.Change is decimal change)
-                            {
-                                <td class="r @(change < 0 ? "neg" : "pos")">@Signed(change)</td>
-                            }
-                            else
-                            {
-                                <td class="r">—</td>
-                            }
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
-    <script type="application/json" id="balance-chart-data">@Json.Serialize(balanceData)</script>
+        <script type="application/json" id="balance-chart-data">@Json.Serialize(balanceData)</script>
+    }
 </section>
 
 @section Scripts {
