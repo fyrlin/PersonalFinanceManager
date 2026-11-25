@@ -17,7 +17,7 @@
         var fullName = string.IsNullOrWhiteSpace(user?.FullName) ? User.Identity?.Name ?? "" : user.FullName;
         var nameParts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var firstName = nameParts.FirstOrDefault() ?? "";
-        var initials = string.Concat(nameParts.Take(2).Select(p => char.ToUpper(p[0])));
+        var initials = PersonalFinanceManager.Web.Models.ProfileFormViewModel.Initials(fullName);
 
         <details class="user-menu">
             <summary class="user-btn">
@@ -26,7 +26,7 @@
                 <svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 L6 8 L9.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
             </summary>
             <div class="user-panel">
-                <a class="pfm-act" href="/Profile">Profile</a>
+                <a class="pfm-act" asp-area="" asp-controller="Profile" asp-action="Index">Profile</a>
                 <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
                     <button type="submit" class="pfm-act danger">Log out</button>
                 </form>

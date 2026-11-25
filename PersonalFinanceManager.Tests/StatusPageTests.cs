@@ -10,7 +10,7 @@ public class StatusPageTests : IDisposable
     public void Dispose() => _factory.Dispose();
 
     [Theory]
-    [InlineData("/Profile")]              // linked from the menu, not built yet
+    [InlineData("/Budgets")]              // a page that doesn't exist
     [InlineData("/No/Such/Page")]
     [InlineData("/Wallets/Edit/99999")]   // a record that doesn't exist
     public async Task UnknownPage_ShowsOurNotFoundPage_WithStatus404(string url)

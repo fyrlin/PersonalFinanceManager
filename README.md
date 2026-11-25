@@ -29,7 +29,7 @@ Personal Finance Manager answers these by letting you:
 | Feature | What it does | Status |
 |---|---|---|
 | **Registration & Login** | Create a personal account; all your data is private to you. A "Cash" wallet is created for you automatically. | Done |
-| **Profile** | Store your name and optional details such as workplace and preferred bank. | Planned |
+| **Profile** | Change your name and optional details such as workplace and preferred bank, and reach the password, email and personal-data pages. | Done |
 | **Wallets** | Keep separate balances for each place your money sits: cash, bank accounts, savings, and cards. Each shows its current balance, plus a total across all wallets. A wallet that still has transactions can't be deleted. | Done |
 | **Transactions** | Add, edit, and delete income and expenses with date, amount, wallet, category, and description. Filter by period, wallet, category, and type; 20 per page, newest first. | Done |
 | **Categories** | Built-in income and expense categories (read-only), plus your own custom ones, each with an icon. A category in use can't be deleted or switch between income and expense. | Done |
@@ -136,6 +136,7 @@ PersonalFinanceManager/
 │   ├── Controllers/                    Handle requests, one per section of the site
 │   ├── Views/                          Razor pages (HTML) for each controller
 │   │   ├── Home/                       Landing page (visitors) and Dashboard (logged-in users)
+│   │   ├── Profile/                    The Profile page
 │   │   ├── Wallets/                    List, New, Edit, Delete (+ _WalletForm, shared by New and Edit)
 │   │   ├── Categories/                 List, New, Edit, Delete (+ _CategoryForm with the icon picker)
 │   │   ├── Transactions/               List with filters, Add, Edit, Delete (+ _TransactionForm)
@@ -156,6 +157,7 @@ PersonalFinanceManager/
     ├── TestClients.cs                  Browser-like helpers: sign up, submit forms
     ├── HomeTests.cs                    Landing page for visitors, Dashboard for users
     ├── StatusPageTests.cs              Our "Page not found" page and its status codes
+    ├── ProfileTests.cs                 The Profile page: own details only, email can't be changed
     ├── ReportsTests.cs                 The Reports page: totals, filters, privacy, safe chart data
     ├── ReportCalculatorTests.cs        Report arithmetic: totals, percentages, chart slices
     ├── ReportPeriodTests.cs            Period buttons → dates (month ends, New Year, leap years)
@@ -189,7 +191,7 @@ PersonalFinanceManager/
 | # | Phase | Status |
 |---|---|---|
 | 1 | Data model, Identity setup, database migration, test project | Done |
-| 2 | Registration (with a default "Cash" wallet), login, profile | In progress: registration and login work, with the final design; profile page still to do |
+| 2 | Registration (with a default "Cash" wallet), login, profile | Done (the Profile page came last, after phase 8) |
 | 3 | Wallets | Done: list with balances and total, create, edit, delete (blocked while transactions exist), the design's Accounts board, 20 automated tests |
 | 4 | Categories | Done: built-in + own categories with icons, create, edit (type locked while in use), delete (blocked while in use), the design's Categories board, 26 automated tests |
 | 5 | Transactions | Done: list with filters (period, wallet, category, type) and pages, add, edit, delete, the design's Transactions, empty-state, Add and Delete boards, 28 automated tests |

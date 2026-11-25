@@ -795,7 +795,7 @@ if (app.Environment.IsDevelopment())
 ---
 
 ### D-56 · Controllers and site structure
-**Status:** In progress: `HomeController`, `WalletsController` (D-79), `CategoriesController` (D-82), `TransactionsController` (D-83) and `ReportsController` (D-85) exist, and `HomeController.Index` shows the Dashboard to logged-in users (D-87) (2026-11-26); `ProfileController` remains
+**Status:** In progress: `HomeController`, `WalletsController` (D-79), `CategoriesController` (D-82), `TransactionsController` (D-83) and `ReportsController` (D-85) exist, `HomeController.Index` shows the Dashboard to logged-in users (D-87), and `ProfileController` (D-89) exists (2026-11-26). All planned controllers are built.
 
 | Controller | Actions | Notes |
 |---|---|---|
@@ -982,7 +982,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ## 11. Testing
 
 ### D-100 · Automated tests in a separate `PersonalFinanceManager.Tests` project
-**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 127 tests: 3 balance unit tests, 17 for the Wallets pages, 26 for the Categories pages, 28 for the Transactions pages, 7 for the home page and Dashboard, 6 for the error page, and for reports 17 calculator, 9 period and 14 page tests.
+**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 134 tests: 3 balance unit tests, 17 for the Wallets pages, 26 for the Categories pages, 28 for the Transactions pages, 7 for the home page and Dashboard, 6 for the error page, 7 for the Profile page, and for reports 17 calculator, 9 period and 14 page tests.
 
 **In plain words.** Some mistakes can't be seen by clicking around as one user. The most dangerous one is a page that shows another user's data. Automated tests are small programs that use the application the way a person would and check the result. They can be re-run in seconds after every change, so a bug that was fixed once stays fixed.
 
@@ -1524,6 +1524,24 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 
 ---
 
+### D-89 · Profile page
+**Status:** Done 2026-11-26
+
+**In plain words.** **Profile** (in the Manage menu and the user menu) shows your name and email, and lets you change your full name, workplace and preferred bank. The email can't be changed here, because it's your login; below the form, links lead to changing the password or email and to downloading or deleting your data.
+
+**Technical detail.**
+- **`ProfileController`** with `Index` (GET shows the form, POST saves). There is **no ID in the address**: the page always loads the logged-in user (`UserManager.GetUserAsync(User)`, from the login cookie), so there is no way to ask for someone else's profile (D-60).
+- **`ProfileFormViewModel` (D-51):** `FullName` (required, max 100), `WorkPlace` and `PreferredBank` (optional, max 100, D-22). `Email` and `SavedName` are `[BindNever]`: shown on the page, never read from the form, so a hand-added `Email` field changes nothing (a test checks this).
+- **Saving** goes through `UserManager.UpdateAsync`, not `AppDbContext`, so Identity keeps its own bookkeeping (e.g. the security stamp) consistent. Names are trimmed; empty optional fields are stored as empty (`null`).
+- The header (avatar with initials, name, email) shows the **saved** name, not the one being edited, so an invalid edit doesn't change it. Initials come from one shared helper, `ProfileFormViewModel.Initials`, also used by the navbar's user menu; it copes with an empty name.
+- After saving, the navbar greets the user with the new first name on the next page.
+- **Design (Profile board):** narrow page, the card with avatar header, the read-only email box (`.input[readonly]`) with its help text, "(optional)" notes. **Not in the design:** the "Login and security" card with links to Identity's Change password, Change email and Personal data pages (D-90), using the menu's `.pfm-item` look.
+- **Checked:** 7 tests (D-100): login required; own details shown with initials; saving updates the database and the navbar name; empty optional fields; full name required (and an invalid save doesn't change anything); email can't be changed through the form; two users never see or change each other's profile.
+
+**Alternatives.** *Editing the name on Identity's Manage page:* would need scaffolding that page for the extra fields; a small page of our own is simpler and matches the design.
+
+---
+
 ## 13. Glossary
 
 | Term | Meaning |
@@ -1588,3 +1606,4 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 | 2026-11-26 | **D-86 changed:** the monthly cards start at the month of the first transaction instead of always showing 6 months (a new user saw months of 0 € and an unchanged starting balance as if it were history). Zero is shown without a sign; single-month charts centred; D-100 now 119 tests. |
 | 2026-11-26 | Phase 8 done: **D-87** added (the Dashboard as the logged-in home page: total balance, this month's income/expenses/net, expenses doughnut with legend, 5 latest transactions). The row projection moved to `TransactionListItemViewModel.FromTransaction`. D-56, D-77 note and D-100 (now 124 tests) updated. |
 | 2026-11-26 | **D-88** added: `Wallet.CreatedAt` (migration `AddWalletCreatedAt`, existing wallets back-filled); the Reports history counts each wallet's starting balance from when it was added and starts when tracking began (replaces D-86's first-transaction rule, and fixes its trade-off). D-30 table and D-100 (now 127 tests) updated. |
+| 2026-11-26 | **D-89** added: the Profile page (full name, workplace, preferred bank; email read-only; links to Identity's password/email/data pages). Phase 2 complete. D-56 (all controllers built) and D-100 (now 134 tests) updated. |
