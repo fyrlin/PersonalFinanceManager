@@ -93,9 +93,6 @@ public class ReportCalculatorTests
 
     // ---------- Monthly sections (D-86) ----------
 
-    private static Transaction TxOn(Category category, decimal amount, int year, int month, int day) =>
-        new() { Category = category, CategoryId = category.Id, Amount = amount, Date = new DateOnly(year, month, day) };
-
     [Fact]
     public void FirstMonth_SixMonthsEndingWithThePeriod()
     {
@@ -116,18 +113,38 @@ public class ReportCalculatorTests
         Assert.Equal(new DateOnly(2025, 9, 1), ReportCalculator.FirstMonth(new DateOnly(2026, 2, 28), new DateOnly(2026, 11, 26)));
     }
 
+    private static Wallet WalletAdded(int id, decimal initialBalance, int year, int month, int day) =>
+        new() { Id = id, InitialBalance = initialBalance, CreatedAt = new DateTime(year, month, day, 12, 0, 0, DateTimeKind.Utc) };
+
+    private static Transaction TxIn(Wallet wallet, Category category, decimal amount, int year, int month, int day) =>
+        new() { WalletId = wallet.Id, Category = category, CategoryId = category.Id, Amount = amount, Date = new DateOnly(year, month, day) };
+
+    [Fact]
+    public void TrackingStart_IsTheEarliestWalletAddedOrTransaction()
+    {
+        var food = Cat("Food", TransactionType.Expense);
+        var cash = WalletAdded(1, 0m, 2026, 9, 10);
+        var bank = WalletAdded(2, 0m, 2026, 8, 20);
+
+        Assert.Equal(new DateOnly(2026, 8, 20), ReportCalculator.TrackingStart([cash, bank], []));
+        // A transaction entered for a date before its wallet was added moves the start back
+        Assert.Equal(new DateOnly(2026, 7, 1), ReportCalculator.TrackingStart([cash, bank], [TxIn(cash, food, 5m, 2026, 7, 1)]));
+        Assert.Null(ReportCalculator.TrackingStart([], []));
+    }
+
     [Fact]
     public void Monthly_SumsEachMonth_AndEmptyMonthsAreZero()
     {
         var salary = Cat("Salary", TransactionType.Income);
         var food = Cat("Food", TransactionType.Expense);
+        var w = WalletAdded(1, 0m, 2026, 1, 1);
 
         var months = ReportCalculator.Monthly(
         [
-            TxOn(salary, 2000m, 2026, 5, 15), TxOn(food, 300m, 2026, 5, 20), TxOn(food, 50m, 2026, 5, 31),
-            TxOn(salary, 2100m, 2026, 10, 1),
-            TxOn(food, 999m, 2026, 4, 30)   // before the window: not counted
-        ], new DateOnly(2026, 5, 1));
+            TxIn(w, salary, 2000m, 2026, 5, 15), TxIn(w, food, 300m, 2026, 5, 20), TxIn(w, food, 50m, 2026, 5, 31),
+            TxIn(w, salary, 2100m, 2026, 10, 1),
+            TxIn(w, food, 999m, 2026, 4, 30)   // before the window: not counted
+        ], new DateOnly(2026, 5, 1), new DateOnly(2026, 1, 1));
 
         Assert.Equal(6, months.Count);
         Assert.Equal(new DateOnly(2026, 10, 1), months[5].Month);
@@ -137,17 +154,32 @@ public class ReportCalculatorTests
     }
 
     [Fact]
+    public void Monthly_LeavesOutMonthsBeforeTrackingBegan_ButKeepsQuietMonthsAfter()
+    {
+        var salary = Cat("Salary", TransactionType.Income);
+        var w = WalletAdded(1, 0m, 2026, 8, 3);
+
+        // Tracking began on 3 August; September has no transactions; October has one
+        var months = ReportCalculator.Monthly([TxIn(w, salary, 200m, 2026, 10, 3)], new DateOnly(2026, 5, 1), new DateOnly(2026, 8, 3));
+
+        Assert.Equal([new DateOnly(2026, 8, 1), new DateOnly(2026, 9, 1), new DateOnly(2026, 10, 1)], months.Select(m => m.Month));
+        Assert.Equal(0m, months[1].Income);   // September stays, as a quiet month
+        Assert.Empty(ReportCalculator.Monthly([], new DateOnly(2026, 5, 1), null));   // no wallets at all
+    }
+
+    [Fact]
     public void BalanceByMonth_StartsTheMonthBefore_AndAddsUpEverythingSoFar()
     {
         var salary = Cat("Salary", TransactionType.Income);
         var food = Cat("Food", TransactionType.Expense);
+        var w = WalletAdded(1, 1000m, 2026, 1, 1);
 
-        var balances = ReportCalculator.BalanceByMonth(1000m,
+        var balances = ReportCalculator.BalanceByMonth([w],
         [
-            TxOn(salary, 500m, 2026, 1, 10),   // long before the window: still part of the balance
-            TxOn(food, 200m, 2026, 4, 30),     // last day of the starting month
-            TxOn(salary, 100m, 2026, 5, 1),
-            TxOn(food, 50m, 2026, 7, 15)
+            TxIn(w, salary, 500m, 2026, 1, 10),   // long before the window: still part of the balance
+            TxIn(w, food, 200m, 2026, 4, 30),     // last day of the starting month
+            TxIn(w, salary, 100m, 2026, 5, 1),
+            TxIn(w, food, 50m, 2026, 7, 15)
         ], new DateOnly(2026, 5, 1));
 
         Assert.Equal(7, balances.Count);                       // April + May–October
@@ -161,36 +193,39 @@ public class ReportCalculatorTests
     }
 
     [Fact]
-    public void BalanceByMonth_LeavesOutMonthsBeforeTheFirstTransaction()
+    public void BalanceByMonth_AWalletAddedLater_CountsOnlyFromThen()
     {
         var salary = Cat("Salary", TransactionType.Income);
+        var cash = WalletAdded(1, 100m, 2026, 5, 1);
+        var savings = WalletAdded(2, 5000m, 2026, 9, 15);   // added in September with 5,000 €
 
-        // First transaction in September: April–August didn't have any tracked money yet
-        var balances = ReportCalculator.BalanceByMonth(1000m,
-            [TxOn(salary, 500m, 2026, 9, 20), TxOn(salary, 100m, 2026, 10, 2)], new DateOnly(2026, 5, 1));
+        var balances = ReportCalculator.BalanceByMonth([cash, savings], [TxIn(cash, salary, 50m, 2026, 6, 1)], new DateOnly(2026, 5, 1));
+
+        // Tracking began in May (Cash), so April is left out
+        Assert.Equal(new DateOnly(2026, 5, 1), balances[0].Month);
+        Assert.Equal(100m, balances[0].Balance);                                  // May: Cash only
+        Assert.Equal(150m, balances[3].Balance);                                  // August: still no Savings
+        Assert.Equal((5150m, 5000m), (balances[4].Balance, balances[4].Change!.Value));   // September: Savings joins
+    }
+
+    [Fact]
+    public void BalanceByMonth_LeavesOutMonthsBeforeTrackingBegan()
+    {
+        var salary = Cat("Salary", TransactionType.Income);
+        var w = WalletAdded(1, 1000m, 2026, 9, 20);
+
+        // Wallet added in September: April–August had no tracked money yet
+        var balances = ReportCalculator.BalanceByMonth([w], [TxIn(w, salary, 100m, 2026, 10, 2)], new DateOnly(2026, 5, 1));
 
         Assert.Equal([new DateOnly(2026, 9, 1), new DateOnly(2026, 10, 1)], balances.Select(b => b.Month));
-        Assert.Equal(1500m, balances[0].Balance);
+        Assert.Equal(1000m, balances[0].Balance);
         Assert.Null(balances[0].Change);   // the first shown month has nothing to compare with
-        Assert.Equal((1600m, 100m), (balances[1].Balance, balances[1].Change!.Value));
+        Assert.Equal((1100m, 100m), (balances[1].Balance, balances[1].Change!.Value));
     }
 
     [Fact]
-    public void BalanceByMonth_WithoutTransactions_IsEmpty()
+    public void BalanceByMonth_WithoutWallets_IsEmpty()
     {
-        Assert.Empty(ReportCalculator.BalanceByMonth(1000m, [], new DateOnly(2026, 5, 1)));
-    }
-
-    [Fact]
-    public void Monthly_LeavesOutMonthsBeforeTheFirstTransaction_ButKeepsQuietMonthsAfter()
-    {
-        var salary = Cat("Salary", TransactionType.Income);
-
-        // First transaction in August; September has none; October has one
-        var months = ReportCalculator.Monthly(
-            [TxOn(salary, 100m, 2026, 8, 3), TxOn(salary, 200m, 2026, 10, 3)], new DateOnly(2026, 5, 1));
-
-        Assert.Equal([new DateOnly(2026, 8, 1), new DateOnly(2026, 9, 1), new DateOnly(2026, 10, 1)], months.Select(m => m.Month));
-        Assert.Equal(0m, months[1].Income);   // September stays, as a quiet month
+        Assert.Empty(ReportCalculator.BalanceByMonth([], [], new DateOnly(2026, 5, 1)));
     }
 }

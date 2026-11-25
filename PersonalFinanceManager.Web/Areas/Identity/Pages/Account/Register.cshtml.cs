@@ -138,7 +138,8 @@ namespace PersonalFinanceManager.Web.Areas.Identity.Pages.Account
                         UserId = user.Id,
                         Name = "Cash",
                         Type = WalletType.Cash,
-                        InitialBalance = 0
+                        InitialBalance = 0,
+                        CreatedAt = user.CreatedAt
                     });
                     await _context.SaveChangesAsync();
                     var userId = await _userManager.GetUserIdAsync(user);

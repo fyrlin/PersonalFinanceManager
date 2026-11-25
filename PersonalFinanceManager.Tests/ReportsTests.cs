@@ -226,4 +226,29 @@ public class ReportsTests : IDisposable
         Assert.Contains(">0.00 €<", html);            // October's expenses
         Assert.DoesNotContain("&#x2B;0.00 €", html);
     }
+
+    [Fact]
+    public async Task AWalletAddedLater_CountsInTheBalanceOnlyFromThatMonth()
+    {
+        var client = await TestClients.RegisterAsync(_factory, "a@test.com");
+        var cash = CashWalletOf("a@test.com");
+        await TestClients.PostFormAsync(client, "/Wallets/Create", new() { ["Name"] = "Savings", ["Type"] = "2", ["InitialBalance"] = "5000" });
+        _factory.WithDb(db =>
+        {
+            // Pretend Cash was added in May and Savings in mid-September (D-88)
+            db.Wallets.Single(w => w.Id == cash).CreatedAt = new DateTime(2026, 5, 1, 9, 0, 0, DateTimeKind.Utc);
+            db.Wallets.Single(w => w.Name == "Savings").CreatedAt = new DateTime(2026, 9, 15, 9, 0, 0, DateTimeKind.Utc);
+            return db.SaveChanges();
+        });
+        AddTransactions((cash, Salary, 100m, new DateOnly(2026, 6, 1)));
+
+        var balance = await client.GetStringAsync(October);
+        balance = balance.Substring(balance.IndexOf("h-line"));
+
+        // August: Cash only (100 €); September: Savings joins (5,100 €, a change of +5,000)
+        Assert.Contains("<td>Aug</td>", balance);
+        Assert.Contains("5,100.00 €", balance);
+        Assert.Contains("&#x2B;5,000.00 €", balance);
+        Assert.DoesNotContain("<td>Apr</td>", balance);   // before Cash was added
+    }
 }

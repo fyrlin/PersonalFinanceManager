@@ -48,7 +48,8 @@ public class WalletsController(AppDbContext context, UserManager<ApplicationUser
             Name = form.Name,
             Type = form.Type,
             InitialBalance = form.InitialBalance,
-            Description = form.Description
+            Description = form.Description,
+            CreatedAt = DateTime.UtcNow   // D-39, D-88
         });
         await context.SaveChangesAsync();
 

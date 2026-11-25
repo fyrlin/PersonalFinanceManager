@@ -38,7 +38,10 @@ public class ReportsController(AppDbContext context, UserManager<ApplicationUser
             .Where(w => w.UserId == userId)
             .OrderBy(w => w.Name)
             .ToListAsync();
-        var startingBalance = wallets.Where(w => walletId == null || w.Id == walletId).Sum(w => w.InitialBalance);
+
+        // The monthly sections cover the chosen wallet, or all of them, from the day tracking began (D-88)
+        var shownWallets = wallets.Where(w => walletId == null || w.Id == walletId).ToList();
+        var trackingStart = ReportCalculator.TrackingStart(shownWallets, transactions);
 
         return View(new ReportViewModel
         {
@@ -48,8 +51,8 @@ public class ReportsController(AppDbContext context, UserManager<ApplicationUser
             Report = report,
             Slices = ReportCalculator.ChartSlices(report.ExpensesByCategory),
             FirstMonth = firstMonth,
-            Months = ReportCalculator.Monthly(transactions, firstMonth),
-            Balances = ReportCalculator.BalanceByMonth(startingBalance, transactions, firstMonth)
+            Months = ReportCalculator.Monthly(transactions, firstMonth, trackingStart),
+            Balances = ReportCalculator.BalanceByMonth(shownWallets, transactions, firstMonth)
         });
     }
 }

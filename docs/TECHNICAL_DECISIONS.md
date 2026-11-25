@@ -481,6 +481,7 @@ ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
 | `Description` | string? | max 500 |
 | `Type` | enum `WalletType` | Cash / Bank / Savings / Card |
 | `InitialBalance` | decimal | the amount in the wallet when it was added to the app |
+| `CreatedAt` | DateTime (UTC) | when the wallet was added; set by the server (added 2026-11-26, D-88) |
 
 **In plain words.** A wallet is any place money sits: cash, a bank account, a savings account, a card. Each belongs to one user.
 
@@ -981,7 +982,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ## 11. Testing
 
 ### D-100 · Automated tests in a separate `PersonalFinanceManager.Tests` project
-**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 124 tests: 3 balance unit tests, 17 for the Wallets pages, 26 for the Categories pages, 28 for the Transactions pages, 7 for the home page and Dashboard, 6 for the error page, and for reports 15 calculator, 9 period and 13 page tests.
+**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 127 tests: 3 balance unit tests, 17 for the Wallets pages, 26 for the Categories pages, 28 for the Transactions pages, 7 for the home page and Dashboard, 6 for the error page, and for reports 17 calculator, 9 period and 14 page tests.
 
 **In plain words.** Some mistakes can't be seen by clicking around as one user. The most dangerous one is a page that shows another user's data. Automated tests are small programs that use the application the way a person would and check the result. They can be re-run in seconds after every change, so a bug that was fixed once stays fixed.
 
@@ -1466,7 +1467,7 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 - *Two y-axes in one chart* (amounts and balance): mixes scales and misleads; two separate charts instead.
 
 **Trade-offs.**
-- **Balance history assumes the starting balances were there from the first transaction on.** Months before the first transaction are hidden (see above), but a wallet added *later* (say in September, with 1,000 €, while transactions go back to May) still counts its 1,000 € from May. A `CreatedAt` on `Wallet` would fix that too.
+- ~~**Balance history assumes the starting balances were there from the first transaction on.** … A `CreatedAt` on `Wallet` would fix that too.~~ *Fixed 2026-11-26 by D-88:* each wallet's starting balance counts from the day it was added, and the history starts when tracking began.
 - The balance adds up every transaction since the beginning on each page view; at personal-finance volumes this takes milliseconds.
 
 ---
@@ -1499,6 +1500,27 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 - *Reusing the Reports page's table instead of the legend:* the design's legend is more compact for a dashboard; the Reports page keeps the full table.
 
 **Trade-offs.** Loading every transaction of every wallet for the total balance grows with the history; at personal-finance volumes this is fast (D-31, D-50).
+
+---
+
+### D-88 · Wallets remember when they were added (`Wallet.CreatedAt`)
+**Status:** Done 2026-11-26. Migration `AddWalletCreatedAt`.
+
+**In plain words.** Every wallet now records the moment it was added to the app. The Reports page uses this for its history: a wallet's starting balance only counts from the month it was added, and the history begins when the first wallet was added. Before, a wallet added in September with 5,000 € made it look as if the 5,000 € had been there since spring. This was the trade-off noted in D-86.
+
+**Technical detail.**
+- **Database:** new column `CreatedAt` (`DateTime`, UTC, D-39) on `Wallets`. It is set to `DateTime.UtcNow` by `WalletsController.Create`, and to the user's own `CreatedAt` for the default Cash wallet made at sign-up (D-30). It isn't on the form, so it can't be changed (D-51).
+- **Migration `AddWalletCreatedAt`:** adds the column, plus hand-written SQL that gives wallets that already exist a real date instead of the year 1: their owner's registration time, or the date of the wallet's first transaction if that is earlier. Tried on a copy of a development database first.
+- **When a wallet "begins":** the day it was added, or its first transaction's date if that is earlier (a transaction entered for a past date). `ReportCalculator.TrackingStart(wallets, transactions)` = the earliest beginning among the shown wallets (all, or the one chosen in the wallet filter).
+- **Balance over time (`BalanceByMonth(wallets, transactions, firstMonth)`):** at each month's end, the starting balances of the wallets that had begun by then + all income − all expenses up to that day. Months that ended before tracking began are left out.
+- **Income vs. expenses (`Monthly(transactions, firstMonth, trackingStart)`):** months that ended before tracking began are left out. This replaces D-86's "from the first transaction" rule: a user who added a wallet in August but whose first transaction is in October now sees August and September as quiet months (true: they were tracking, nothing happened), not as missing.
+- **Checked:** the calculator tests were rewritten for the new rule (tracking start, a wallet added later counting only from then, months before tracking left out, no wallets), plus a page test where a Savings wallet added in mid-September joins the balance in September. 127 tests pass.
+
+**Alternatives.**
+- *Keep D-86's first-transaction rule only:* simpler, but a later wallet's starting balance would still appear in earlier months.
+- *A separate "opening date" field on the wallet form:* more control, but one more thing to fill in, and most people add a wallet the day they start tracking it.
+
+**Trade-offs.** Wallets that existed before this change got an estimated date (registration or first transaction).
 
 ---
 
@@ -1565,3 +1587,4 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 | 2026-11-26 | Phase 7 + the chart part of phase 8 done: **D-86** added (income vs. expenses per month as striped/solid grouped bars + table, balance over time as a line + table, 6-month window, one query for the whole page). D-80 and D-81 done; D-85 and D-100 (now 114 tests) updated. |
 | 2026-11-26 | **D-86 changed:** the monthly cards start at the month of the first transaction instead of always showing 6 months (a new user saw months of 0 € and an unchanged starting balance as if it were history). Zero is shown without a sign; single-month charts centred; D-100 now 119 tests. |
 | 2026-11-26 | Phase 8 done: **D-87** added (the Dashboard as the logged-in home page: total balance, this month's income/expenses/net, expenses doughnut with legend, 5 latest transactions). The row projection moved to `TransactionListItemViewModel.FromTransaction`. D-56, D-77 note and D-100 (now 124 tests) updated. |
+| 2026-11-26 | **D-88** added: `Wallet.CreatedAt` (migration `AddWalletCreatedAt`, existing wallets back-filled); the Reports history counts each wallet's starting balance from when it was added and starts when tracking began (replaces D-86's first-transaction rule, and fixes its trade-off). D-30 table and D-100 (now 127 tests) updated. |
