@@ -2,7 +2,7 @@
 
 A web application for keeping track of your personal money: what comes in, what goes out, where it goes, and how that changes over time. Think of it as a notes app built specifically for finances — you record your transactions, sort them into categories, and the application turns them into reports and charts.
 
-> **Status:** early development. The database, registration and login work, and the home, Log in and Sign up pages have their final design. The money features (wallets, categories, transactions, reports) are next. Each feature below is marked with its current status.
+> **Status:** early development. The database, registration, login and wallets work, with their final design, and automated tests check them. Categories, transactions and reports are next. Each feature below is marked with its current status.
 > For the reasoning behind every technical choice, see [`docs/TECHNICAL_DECISIONS.md`](docs/TECHNICAL_DECISIONS.md).
 
 ---
@@ -30,7 +30,7 @@ Personal Finance Manager answers these by letting you:
 |---|---|---|
 | **Registration & Login** | Create a personal account; all your data is private to you. A "Cash" wallet is created for you automatically. | Done |
 | **Profile** | Store your name and optional details such as workplace and preferred bank. | Planned |
-| **Wallets** | Keep separate balances for each place your money sits: cash, bank accounts, savings, and cards. | Planned |
+| **Wallets** | Keep separate balances for each place your money sits: cash, bank accounts, savings, and cards. Each shows its current balance, plus a total across all wallets. A wallet that still has transactions can't be deleted. | Done |
 | **Transactions** | Add, edit, and delete income and expenses with date, amount, wallet, category, and description. Filter by period, wallet, category, and type. | Planned |
 | **Categories** | Built-in income and expense categories, plus your own custom ones. | Planned |
 | **Reports** | Pick a period and see total income, total expenses, net result, a breakdown per category (with percentages), and a month-by-month summary. | Planned |
@@ -76,7 +76,7 @@ These are deliberately **not** part of the current scope, but the design leaves 
 | Authentication | ASP.NET Core Identity |
 | UI | Razor views with the project's own CSS (from the design), Inter font (self-hosted) |
 | Charts | Chart.js |
-| Tests | xUnit, with the app run in memory via `WebApplicationFactory` (planned) |
+| Tests | xUnit, with the app run in memory via `WebApplicationFactory` and an in-memory SQLite database |
 | Currency | Euro (EUR) |
 
 ---
@@ -114,7 +114,7 @@ dotnet ef database update --project PersonalFinanceManager.Data --startup-projec
 dotnet test
 ```
 
-The tests start the application in memory with a temporary database, so they never touch your `finance.db`. *(The test project doesn't exist yet. It's the last open piece of phase 1, so until then `dotnet test` finds nothing to run.)*
+The tests start the application in memory with a temporary database, so they never touch your `finance.db`. They use the app the way a browser does (sign up, fill in forms, open pages) and check the results, most importantly that one user can never see or change another user's data. In Rider, the same tests can be run from the **Unit Tests** window.
 
 ---
 
@@ -122,7 +122,7 @@ The tests start the application in memory with a temporary database, so they nev
 
 ```
 PersonalFinanceManager/
-├── PersonalFinanceManager.sln          Solution file (opens both projects)
+├── PersonalFinanceManager.sln          Solution file (opens all three projects)
 ├── dotnet-tools.json                   Local .NET tools (dotnet-ef, dotnet-aspnet-codegenerator)
 ├── README.md                           This file
 ├── docs/
@@ -135,16 +135,22 @@ PersonalFinanceManager/
 │   ├── Program.cs                      Application startup and configuration
 │   ├── Controllers/                    Handle requests, one per section of the site
 │   ├── Views/                          Razor pages (HTML) for each controller
+│   │   ├── Wallets/                    List, New, Edit, Delete (+ _WalletForm, shared by New and Edit)
 │   │   └── Shared/                     Layout (navbar, footer) and shared pieces
 │   ├── Areas/Identity/Pages/Account/   Our copies of the Log in and Sign up pages
 │   ├── Models/                         View models used by the pages
+│   ├── Services/                       Calculations that don't depend on a page (BalanceCalculator)
 │   └── wwwroot/                        Static files, served as-is to the browser
 │       ├── css/site.css                The design's styles
 │       ├── js/site.js                  Navbar behaviour (menus, mobile burger)
 │       ├── fonts/                      Inter font + its licence
-│       ├── images/icons/               Feature icons (SVG)
+│       ├── images/icons/               Feature and wallet-type icons (SVG)
 │       └── lib/                        Third-party libraries (jQuery, validation, Bootstrap — unused)
-└── PersonalFinanceManager.Tests/       Automated tests (planned, phase 1)
+└── PersonalFinanceManager.Tests/       Automated tests (xUnit)
+    ├── TestAppFactory.cs               Starts the app in memory with an in-memory database
+    ├── TestClients.cs                  Browser-like helpers: sign up, submit forms
+    ├── WalletsTests.cs                 Wallet pages, incl. "other users can't see or change it"
+    └── BalanceCalculatorTests.cs       The balance formula on its own
 ```
 
 ---
@@ -169,9 +175,9 @@ PersonalFinanceManager/
 
 | # | Phase | Status |
 |---|---|---|
-| 1 | Data model, Identity setup, database migration, test project | In progress: done except the test project |
+| 1 | Data model, Identity setup, database migration, test project | Done |
 | 2 | Registration (with a default "Cash" wallet), login, profile | In progress: registration and login work, with the final design; profile page still to do |
-| 3 | Wallets | Planned |
+| 3 | Wallets | Done: list with balances and total, create, edit, delete (blocked while transactions exist), the design's Accounts board, 20 automated tests |
 | 4 | Categories | Planned |
 | 5 | Transactions | Planned |
 | 6 | First report and first chart: period totals, a per-category table, and the expenses doughnut | Planned |

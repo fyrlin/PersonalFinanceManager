@@ -491,7 +491,7 @@ ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
 ---
 
 ### D-31 · Current balance is calculated, not stored
-**Status:** Planned (replaces the stored `Balance` column from the initial migration)
+**Status:** Done 2026-11-26: `Services/BalanceCalculator.CurrentBalance(wallet)`, used by the Wallets pages (D-79) and covered by unit tests (D-100). It replaced the stored `Balance` column from the initial migration.
 
 **In plain words.** Instead of saving a "current balance" number and trying to keep it correct every time a transaction is added, edited, or deleted, we store only the **starting balance** and calculate the current balance from the transactions. Then the balance can never be wrong or out of sync: it is always the true sum.
 
@@ -593,7 +593,7 @@ ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
 ---
 
 ### D-37 · Deleting is blocked while data depends on it (`DeleteBehavior.Restrict`)
-**Status:** Partly done 2026-10-22. The `Restrict` and `Cascade` rules are configured in `AppDbContext`. The controller checks and `UserDataService.DeleteAllAsync` come later (phases 2–5).
+**Status:** Partly done. 2026-10-22: the `Restrict` and `Cascade` rules are configured in `AppDbContext`. 2026-11-26: the wallet check in `WalletsController` (D-79). The category check comes in phase 4; `UserDataService.DeleteAllAsync` with the account-deletion page later.
 
 **In plain words.** If you try to delete a category or wallet that still has transactions, the app refuses and explains why, instead of quietly deleting all those transactions along with it.
 
@@ -712,7 +712,7 @@ if (app.Environment.IsDevelopment())
 ## 6. Web layer: controllers, views, forms
 
 ### D-50 · Aggregations are done in memory after filtering
-**Status:** Planned
+**Status:** In use since 2026-11-26 (wallet balances, D-79); reports follow the same rule
 
 **In plain words.** To calculate report totals, we first ask the database for just the relevant transactions (this user, this period), then add them up in C#.
 
@@ -728,7 +728,7 @@ if (app.Environment.IsDevelopment())
 ---
 
 ### D-51 · View models instead of binding entities directly
-**Status:** Planned
+**Status:** In use since 2026-11-26: `WalletFormViewModel` (D-79). A test checks that an extra `UserId` form field is ignored.
 
 **In plain words.** Forms don't write straight into database objects. Each form has its own small class listing exactly the fields the user is allowed to submit. This stops someone from sneaking extra fields into the request, for example setting `UserId` to another person's ID.
 
@@ -741,7 +741,7 @@ if (app.Environment.IsDevelopment())
 ---
 
 ### D-52 · Validation: data annotations + `ModelState`, client and server
-**Status:** Planned
+**Status:** In use since 2026-11-26 (wallet forms, D-79). The decimal-comma fix is still planned for phase 9.
 
 **In plain words.** Every form is checked twice:
 - in the browser, for instant feedback ("Amount is required"),
@@ -761,7 +761,7 @@ if (app.Environment.IsDevelopment())
 ---
 
 ### D-53 · Post/Redirect/Get and confirmation messages
-**Status:** Planned
+**Status:** Done 2026-11-26. `_Layout.cshtml` shows `TempData["Message"]` as `.alert-success` (a green box with a check mark, in the design's colours; the design itself has no success message).
 
 **In plain words.** After you save a form, the app sends you to a new page instead of showing the result directly. That way, refreshing the browser doesn't submit the form a second time and create a duplicate transaction.
 
@@ -772,7 +772,7 @@ if (app.Environment.IsDevelopment())
 ---
 
 ### D-54 · Deleting needs a confirmation page and a POST
-**Status:** Planned
+**Status:** In use since 2026-11-26 (wallets, D-79)
 
 **In plain words.** Clicking "Delete" first shows "Are you sure?" with the details. Only the confirm button actually deletes.
 
@@ -784,7 +784,7 @@ if (app.Environment.IsDevelopment())
 ---
 
 ### D-55 · Async database calls
-**Status:** Planned
+**Status:** In use since 2026-11-26 (`WalletsController`)
 
 **In plain words.** While waiting for the database, the server can serve other requests instead of standing idle.
 
@@ -793,7 +793,7 @@ if (app.Environment.IsDevelopment())
 ---
 
 ### D-56 · Controllers and site structure
-**Status:** Planned
+**Status:** In progress: `HomeController` and `WalletsController` (2026-11-26, D-79) exist
 
 | Controller | Actions | Notes |
 |---|---|---|
@@ -813,7 +813,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ## 7. Security
 
 ### D-60 · Every query is scoped to the logged-in user
-**Status:** Planned
+**Status:** In use since 2026-11-26 (`WalletsController`, D-79), with automated ownership tests (D-100)
 
 **In plain words.** This is the most important security rule in the app: **a user can only ever see or change their own data.** Every list, every edit, and every delete checks ownership. Typing someone else's transaction number into the address bar shows "Not found".
 
@@ -980,20 +980,29 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ## 11. Testing
 
 ### D-100 · Automated tests in a separate `PersonalFinanceManager.Tests` project
-**Status:** Planned (from phase 1, alongside every phase)
+**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 20 tests: 3 balance unit tests, 17 for the Wallets pages.
 
 **In plain words.** Some mistakes can't be seen by clicking around as one user. The most dangerous one is a page that shows another user's data. Automated tests are small programs that use the application the way a person would and check the result. They can be re-run in seconds after every change, so a bug that was fixed once stays fixed.
 
 **Technical detail.**
 - **Project.** `PersonalFinanceManager.Tests`, an xUnit test project referencing both `Data` and `Web`. It's added to the solution and run with `dotnet test`.
 - **Packages** (pinned like D-07):
-  - `xunit` and `xunit.runner.visualstudio`
-  - `Microsoft.NET.Test.Sdk`
-  - `Microsoft.AspNetCore.Mvc.Testing`, which provides `WebApplicationFactory`
+  - `xunit` 2.9.3 and `xunit.runner.visualstudio` 3.1.4
+  - `Microsoft.NET.Test.Sdk` 17.14.1
+  - `Microsoft.AspNetCore.Mvc.Testing` 10.0.12 (same version as the other ASP.NET Core packages), which provides `WebApplicationFactory`
+  - The `dotnet new xunit` template also adds `coverlet.collector` (code-coverage measurement); it was removed, since coverage isn't measured.
 - **How the app is started in tests.**
   - `WebApplicationFactory<Program>` starts the real web app in memory, with the real middleware, controllers, Identity and anti-forgery. Tests send it HTTP requests through an `HttpClient`.
-  - `Program` must be visible to the test project. This needs one line at the end of `Program.cs`: `public partial class Program { }`.
+  - ~~`Program` must be visible to the test project. This needs one line at the end of `Program.cs`: `public partial class Program { }`.~~ *Corrected 2026-11-26:* not needed on .NET 10. ASP.NET Core 10 makes the top-level `Program` class public itself, so `Program.cs` is unchanged.
   - The database is replaced by a **SQLite in-memory database** that is kept open for the duration of each test. That's the same database engine as production, so the decimal and foreign-key behaviour (D-40, D-37) is identical. It's just never written to disk, and every test starts clean.
+- **As built (2026-11-26).**
+  - `TestAppFactory` (a `WebApplicationFactory<Program>`) opens one `SqliteConnection("DataSource=:memory:")`, swaps it in for `finance.db`, and runs in the `Development` environment, so `Program.cs` applies the migrations to the empty database (D-46). Built-in categories exist as usual.
+  - **Gotcha: swapping the database.** Removing only `DbContextOptions<AppDbContext>` isn't enough on EF Core 9+: `AddDbContext` also registers an `IDbContextOptionsConfiguration<AppDbContext>` that would still add the `finance.db` connection. Both are removed before the new `AddDbContext`.
+  - xUnit creates a new test-class instance for every test, and `WalletsTests` creates a new factory in its constructor, so **every test gets its own app and its own empty database**. Starting the app takes a fraction of a second, so the whole suite runs in about 5 seconds.
+  - `TestClients` acts like a browser: `RegisterAsync` signs up through the real Sign up page (the client then holds the login cookie), and `PostFormAsync` first opens a page to read its anti-forgery token (D-61), then posts the form with it. Clients don't follow redirects, so tests can check *where* a request redirects to.
+  - Data the pages can't create yet (transactions, until phase 5) is added directly through `TestAppFactory.WithDb(...)`, which is also how tests check what a request changed.
+  - **The ownership tests were checked to work:** with the `UserId` condition temporarily removed from `FindOwnWalletAsync`, the "user B" tests failed as expected, then passed again with it restored.
+- **Wallets (phase 3) tests:** anonymous visitors are sent to Log in (4 URLs); a new user has the Cash wallet; Create saves and redirects; Create without a name shows the form again and saves nothing; Edit changes the wallet; Delete removes an empty wallet; Delete is refused while transactions exist; the list's balance counts income and expenses; and user B: doesn't see A's wallet in the list, gets 404 on A's Edit and Delete pages, can't edit or delete it with a hand-made POST, and can't create a wallet in A's name by adding a `UserId` field.
 - **What is tested (minimum set).**
 
 | Area | Test |
@@ -1070,7 +1079,7 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 ---
 
 ### D-73 · "Accounts" (money containers) are renamed to "Wallets"
-**Status:** Done. Decided 2026-10-22 and applied to the documentation the same day; applied to the code on 2026-10-22/23 (`Wallet.cs`, `WalletType.cs`, `Transaction.WalletId`), and in the database since the migration reset (D-45). `WalletsController` and `/Wallets` follow in phase 3.
+**Status:** Done. Decided 2026-10-22 and applied to the documentation the same day; applied to the code on 2026-10-22/23 (`Wallet.cs`, `WalletType.cs`, `Transaction.WalletId`), and in the database since the migration reset (D-45). `WalletsController` and `/Wallets` exist since 2026-11-26 (D-79).
 
 **In plain words.** The places where a user keeps money (cash, bank account, savings, card) are called **wallets**, not "accounts". The word "account" is already used for the user's login: Identity's Register, Login and "Manage account" pages. With both meanings, it was unclear whether "account" meant *who you are* or *where your money is*. Now each word has one meaning:
 - **user** (or "login account"): the person, stored in `AspNetUsers`
@@ -1238,6 +1247,48 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 
 ---
 
+### D-79 · Wallets pages (phase 3)
+**Status:** Done 2026-11-26
+
+**In plain words.** The Wallets section lets a user see all their wallets with their current balances and a grand total, add a new wallet, change one, and delete one. It looks like the design's *Accounts* board. A wallet that still has transactions can't be deleted; the page explains why instead.
+
+**Technical detail.**
+- **Controller:** `WalletsController` with `Index`, `Create` (GET + POST), `Edit` (GET + POST) and `Delete` (GET shows the confirmation, POST `DeleteConfirmed` deletes) (D-54, D-56).
+  - **Ownership (D-60).** Every action reads the user ID from the login cookie (`userManager.GetUserId(User)`) and only ever loads wallets with `w.UserId == userId`. Edit and Delete use the private helper `FindOwnWalletAsync(id)`, which returns `null` for a wallet that doesn't exist *and* for one that belongs to someone else; both give `NotFound()` (404).
+  - **Ownership is checked before validation** in the Edit POST, so another user's wallet is "not found" even when the submitted form is invalid.
+  - **Explicit filtering** (D-60), not global query filters. D-72's query-filter question stays open; the ownership tests below now guard against a forgotten `Where`.
+- **View models (D-51).**
+  - `WalletFormViewModel`: the fields the New and Edit forms may send (Name, Type, Starting balance, Description). It has **no `Id` and no `UserId`**: the ID comes from the URL (`/Wallets/Edit/5`) and the owner from the login cookie, so a form can't change either.
+  - `WalletListItemViewModel`: one wallet as displayed: Id, Name, Type, the calculated Balance and the number of transactions. Used by the list and the Delete page.
+- **Balance (D-31):** `Services/BalanceCalculator.CurrentBalance(wallet)` = starting balance + income − expenses, with income/expense taken from each transaction's category (D-35). The query loads the wallets with `.Include(w => w.Transactions).ThenInclude(t => t.Category)` and the sums are done in C# (D-50). The total panel adds up the wallets' balances.
+- **Starting balance may be negative** (`[Range(-1 000 000 000, 1 000 000 000)]`), e.g. a credit card that starts in debt. Transaction amounts stay positive (D-36); only the starting point can be below zero.
+- **Delete is blocked while transactions exist (D-37).**
+  - The GET page shows "This wallet can't be deleted yet. It still has N transactions…" and no delete button.
+  - The POST checks again with `AnyAsync(t => t.WalletId == id)` (the page could be stale or the request hand-made) and redirects back to the Delete page instead of deleting. The database's `Restrict` rule is the last safety net.
+  - Deleting the **last** wallet is allowed (D-30: the default Cash wallet is "like any other wallet"). Transactions will then need a new wallet first; phase 5 handles the empty case on the transaction form.
+- **Shared form:** `Views/Wallets/_WalletForm.cshtml` holds the four fields; `Create.cshtml` and `Edit.cshtml` add their own heading and buttons. One place to change a field.
+- **Confirmation messages (D-53):** after Create, Edit and Delete, `TempData["Message"]` ("Wallet created" / "Wallet saved" / "Wallet deleted") is shown once by `_Layout.cshtml`, above the page.
+- **Design (the *Accounts* and *Delete transaction* boards, plus the *Icon* component):**
+  - Page title row (`.page-head`), dark-green total panel with the wallet count, and a card grid (`.wallet-card`) ending in a dashed "New wallet" tile (`.newtile`).
+  - Each card: the wallet-type icon, name, type badge, current balance, and **Edit** / **Transactions** links. **Transactions** links to `/Transactions?walletId=…`, which gives 404 until phase 5 (same as the other not-yet-built links, D-77).
+  - Icons: `cash.svg`, `bank.svg`, `piggy.svg` (Savings) and `card.svg` in `wwwroot/images/icons/`, taken from the design's Icon component. `Models/WalletIcons.For(type)` picks the file, so the list and the Delete page share one mapping.
+  - The Delete page copies the *Delete transaction* board ("Are you sure?", the item in a green box, red **Delete** and **Keep it**). Its classes (`.confirm-*`) are generic, so Categories and Transactions reuse them.
+  - **Not in the design, added in its style:** the New/Edit form card (`.form-card`; the design has no board for the wallet form), the green success alert (`.alert-success`), and a quieter red-outline **Delete wallet** button on the Edit page (`.btn-danger-ghost`). The design's cards have no delete action, so Delete lives on the Edit page.
+  - **Type labels:** the badges show the enum names (Cash, Bank, Savings, Card). The design's sample data says "Current account", "Savings account", "Debit card"; those are example wording, and translated labels come with the Bulgarian UI (phase 9, D-91).
+  - The navbar's **Manage** item is highlighted on the Wallets, Categories and Profile pages (`.manage-menu.is-active`), matching the design's Nav with `active="manage"`.
+- **Checked:** 20 automated tests (D-100), and visually with headless Firefox screenshots of the list, the form with an error, Edit, Delete, and the list at 390 px.
+
+**Alternatives.**
+- *Binding the `Wallet` entity directly in the forms:* rejected by D-51 (over-posting of `UserId`). A test now proves an extra `UserId` field is ignored.
+- *A delete button on each card:* one click away from losing a wallet, and not in the design.
+- *Blocking deletion of the last wallet:* not needed; an empty wallet list is a valid state.
+
+**Trade-offs.**
+- The list loads every transaction of every wallet to calculate balances. For personal data volumes this is fast (D-31, D-50).
+- The Starting balance box shows the stored value as-is (e.g. `3860.5`, not `3860.50`), because a number input must use a dot and fixed formatting would follow the page's culture. Revisit with the decimal-comma fix in phase 9 (D-52).
+
+---
+
 ## 13. Glossary
 
 | Term | Meaning |
@@ -1266,6 +1317,8 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 | **Automated test** | Code that runs part of the application and checks the result, so bugs are caught by running `dotnet test` instead of by hand. |
 | **Scaffolding** | Copying a page that a library provides (e.g. Identity's Register page) into our project as editable source files. |
 | **Fallback policy** | The authorization rule applied to every page that doesn't declare its own. |
+| **Partial view** | A piece of a page in its own `.cshtml` file (name starts with `_`), included by other pages with `<partial name="..." />`, e.g. `_WalletForm`. |
+| **TempData** | A value kept for exactly one following request; used to show a message after a redirect. |
 
 ---
 
@@ -1290,3 +1343,4 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 | 2026-10-23 | Design pass 2 (**D-78**): the design's CSS added (`site.css`), Inter self-hosted (Latin + Cyrillic, with OFL licence), the six feature icons as SVG files, and navbar behaviour in `site.js`. Bootstrap removed from the layout. **D-62 corrected:** static files were behind the login rule; fixed with `MapStaticAssets().AllowAnonymous()`. |
 | 2026-10-23 | Docs review: statuses brought in line with the code. D-21/22/30/32/33/34 are in the database since the migration reset; D-73 is applied to code; D-39 is partly done; D-11 notes the primary constructor; D-74 notes that Login/Register got the custom design early. Section 12 renamed "Later decisions (D-70 onwards)". |
 | 2026-10-22 | Roadmap: a minimal report + one chart (phase 6) now comes right after transactions, so both must-haves exist early; later phases renumbered (README). |
+| 2026-11-26 | Phase 3 (Wallets) done: **D-79** added (list with balances and total, create, edit, delete blocked while transactions exist, the design's Accounts and Delete boards, four wallet-type icons). Test project created (**D-100** done, 20 tests; corrected: `public partial class Program` isn't needed on .NET 10; gotcha about `IDbContextOptionsConfiguration` documented). **D-31, D-53** done; **D-50, D-51, D-52, D-54, D-55, D-60** in use; **D-37, D-56** progressed; D-73 status updated. Glossary: partial view, TempData. |

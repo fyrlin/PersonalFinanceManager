@@ -1,0 +1,27 @@
+@* The fields shared by the New wallet and Edit wallet pages *@
+@using PersonalFinanceManager.Data
+@model WalletFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert-error" role="alert"></div>
+
+<div>
+    <label class="label" asp-for="Name"></label>
+    <input class="input" asp-for="Name" aria-required="true" />
+    <span class="msg-err" asp-validation-for="Name"></span>
+</div>
+<div>
+    <label class="label" asp-for="Type"></label>
+    <select class="input" asp-for="Type" asp-items="Html.GetEnumSelectList<WalletType>()"></select>
+    <span class="msg-err" asp-validation-for="Type"></span>
+</div>
+<div>
+    <label class="label" asp-for="InitialBalance"></label>
+    <input class="input" asp-for="InitialBalance" type="number" step="0.01" aria-describedby="initial-balance-help" />
+    <p class="help" id="initial-balance-help">How much was in this wallet when you added it, in euro. Can be negative, e.g. for a credit card.</p>
+    <span class="msg-err" asp-validation-for="InitialBalance"></span>
+</div>
+<div>
+    <label class="label" asp-for="Description"></label>
+    <textarea class="input" asp-for="Description" rows="3"></textarea>
+    <span class="msg-err" asp-validation-for="Description"></span>
+</div>
