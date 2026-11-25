@@ -1,0 +1,44 @@
+@* The fields shared by the New category and Edit category pages *@
+@using PersonalFinanceManager.Data
+@model CategoryFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert-error" role="alert"></div>
+
+<div>
+    <label class="label" asp-for="Name"></label>
+    <input class="input" asp-for="Name" aria-required="true" />
+    <span class="msg-err" asp-validation-for="Name"></span>
+</div>
+<div>
+    <label class="label" asp-for="Type"></label>
+    @if (Model.TypeLocked)
+    {
+        @* A disabled box isn't submitted, so the current type travels in a hidden field (D-35) *@
+        <input type="hidden" asp-for="Type" />
+        <input class="input" id="Type-locked" value="@Model.Type" disabled aria-describedby="type-help" />
+        <p class="help" id="type-help">Transactions use this category, so its type can't change.</p>
+    }
+    else
+    {
+        <select class="input" asp-for="Type" asp-items="Html.GetEnumSelectList<TransactionType>()"></select>
+    }
+    <span class="msg-err" asp-validation-for="Type"></span>
+</div>
+<fieldset class="icon-picker">
+    <legend class="label">Icon</legend>
+    <div class="icon-grid">
+        @foreach (var icon in CategoryIcons.All)
+        {
+            <label class="icon-option" title="@icon">
+                <input type="radio" asp-for="Icon" value="@icon" id="icon-@icon" />
+                <img src="~/images/icons/@(icon).svg" width="40" height="40" alt="@icon" />
+            </label>
+        }
+    </div>
+    <span class="msg-err" asp-validation-for="Icon"></span>
+</fieldset>
+<div>
+    <label class="label" asp-for="Description"></label>
+    <textarea class="input" asp-for="Description" rows="2"></textarea>
+    <span class="msg-err" asp-validation-for="Description"></span>
+</div>

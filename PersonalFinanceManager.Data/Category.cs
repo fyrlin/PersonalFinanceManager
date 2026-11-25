@@ -12,6 +12,10 @@ public class Category
     [MaxLength(200)]
     public string? Description { get; set; }
 
+    // Icon name: a file in wwwroot/images/icons, e.g. "apple" → apple.svg (D-82)
+    [MaxLength(30)]
+    public string Icon { get; set; } = "tag";
+
     // Decides whether its transactions count as income or expense (D-35)
     public TransactionType Type { get; set; }
 

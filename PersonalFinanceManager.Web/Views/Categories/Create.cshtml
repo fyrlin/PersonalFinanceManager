@@ -1,0 +1,25 @@
+@model CategoryFormViewModel
+@{
+    ViewData["Title"] = "New category";
+}
+
+<div class="page-head">
+    <div>
+        <p class="eyebrow">Manage · Categories</p>
+        <h1>New category</h1>
+    </div>
+</div>
+
+<section class="card form-card">
+    <form asp-action="Create" method="post" class="form-stack">
+        <partial name="_CategoryForm" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg">Create category</button>
+            <a class="btn btn-ghost btn-lg" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

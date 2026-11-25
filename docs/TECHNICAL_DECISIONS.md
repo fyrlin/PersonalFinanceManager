@@ -504,13 +504,14 @@ ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
 ---
 
 ### D-32 · `Category` table: built-in and custom categories in one table
-**Status:** Done 2026-10-22; in the database since the migration `20261023113140_InitialCreate` (D-45). The rules enforced in controllers (built-ins read-only, friendly duplicate check) come in phase 4.
+**Status:** Done 2026-10-22; in the database since the migration `20261023113140_InitialCreate` (D-45). The rules enforced in controllers (built-ins read-only, friendly duplicate check) are done since 2026-11-26 (D-82); the `Icon` column was added then too.
 
 | Field | Type | Rules |
 |---|---|---|
 | `Id` | int | primary key |
 | `Name` | string | required, max 50 |
 | `Description` | string? | max 200 |
+| `Icon` | string | required, max 30; an icon name such as `apple` (added 2026-11-26, D-82) |
 | `Type` | enum `TransactionType` | Income / Expense |
 | `UserId` | string?, FK → AspNetUsers | `null` = built-in, visible to everyone; otherwise owned by that user |
 
@@ -550,7 +551,7 @@ ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
 ---
 
 ### D-34 · `Transaction` table
-**Status:** Done 2026-10-22; in the database since the migration `20261023113140_InitialCreate` (D-45)
+**Status:** Done 2026-10-22; in the database since the migration `20261023113140_InitialCreate` (D-45). Used by the Transactions pages since 2026-11-26 (D-83).
 
 | Field | Type | Rules |
 |---|---|---|
@@ -570,7 +571,7 @@ ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
 ---
 
 ### D-35 · A transaction's type (income/expense) comes from its category
-**Status:** Planned
+**Status:** Done 2026-11-26: the type is locked while a category is in use (`CategoriesController`, D-82), the transaction form groups categories into Income and Expense, and the list's type filter uses `t.Category.Type` (D-83).
 
 **In plain words.** We don't ask "is this income or expense?" *and* "which category?" separately, because the answers could contradict each other (an "expense" filed under "Salary"). The category already knows whether it is income or expense, so the transaction simply inherits that.
 
@@ -584,7 +585,7 @@ ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
 ---
 
 ### D-36 · Amounts are always positive
-**Status:** Planned
+**Status:** Done 2026-11-26 (`TransactionFormViewModel`, D-83). The minimum is 0.01; the list adds `+` or `−` for display.
 
 **In plain words.** You enter "45.90" for a grocery purchase, not "−45.90". Whether it adds or subtracts is decided by the category type. This avoids confusion about signs and double negatives.
 
@@ -593,7 +594,7 @@ ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
 ---
 
 ### D-37 · Deleting is blocked while data depends on it (`DeleteBehavior.Restrict`)
-**Status:** Partly done. 2026-10-22: the `Restrict` and `Cascade` rules are configured in `AppDbContext`. 2026-11-26: the wallet check in `WalletsController` (D-79). The category check comes in phase 4; `UserDataService.DeleteAllAsync` with the account-deletion page later.
+**Status:** Partly done. 2026-10-22: the `Restrict` and `Cascade` rules are configured in `AppDbContext`. 2026-11-26: the wallet check in `WalletsController` (D-79) and the category check in `CategoriesController` (D-82). `UserDataService.DeleteAllAsync` comes with the account-deletion page later.
 
 **In plain words.** If you try to delete a category or wallet that still has transactions, the app refuses and explains why, instead of quietly deleting all those transactions along with it.
 
@@ -629,7 +630,7 @@ ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
 ---
 
 ### D-39 · Timestamps in UTC
-**Status:** Partly done 2026-10-23. `ApplicationUser.CreatedAt` is set to `DateTime.UtcNow` on the Register page. `Transaction.CreatedAt` follows in phase 5.
+**Status:** Done. `ApplicationUser.CreatedAt` is set to `DateTime.UtcNow` on the Register page (2026-10-23); `Transaction.CreatedAt` in `TransactionsController.Create` (2026-11-26, D-83).
 
 **In plain words.** "When was this record created" is stored in universal time (UTC), so it's correct regardless of time zone or daylight-saving changes. It's converted to local time only when displayed.
 
@@ -653,7 +654,7 @@ ApplicationUser 1 ──< Wallet 1 ──< Transaction >── 1 Category
 ---
 
 ### D-41 · Transaction date as `DateOnly`
-**Status:** Planned
+**Status:** Done 2026-11-26 (transaction form and the list's period filter, D-83)
 
 **In plain words.** A transaction happens on a *day*. Storing a full date and time would mean dealing with midnight, time zones, and "is 23:30 yesterday or today?" — so we store just the date.
 
@@ -793,7 +794,7 @@ if (app.Environment.IsDevelopment())
 ---
 
 ### D-56 · Controllers and site structure
-**Status:** In progress: `HomeController` and `WalletsController` (2026-11-26, D-79) exist
+**Status:** In progress: `HomeController`, `WalletsController` (D-79), `CategoriesController` (D-82) and `TransactionsController` (D-83) exist (2026-11-26)
 
 | Controller | Actions | Notes |
 |---|---|---|
@@ -813,7 +814,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ## 7. Security
 
 ### D-60 · Every query is scoped to the logged-in user
-**Status:** In use since 2026-11-26 (`WalletsController`, D-79), with automated ownership tests (D-100)
+**Status:** In use since 2026-11-26 (`WalletsController`, D-79; `CategoriesController`, D-82; `TransactionsController`, D-83), with automated ownership tests (D-100)
 
 **In plain words.** This is the most important security rule in the app: **a user can only ever see or change their own data.** Every list, every edit, and every delete checks ownership. Typing someone else's transaction number into the address bar shows "Not found".
 
@@ -872,7 +873,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ---
 
 ### D-63 · Output encoding (XSS protection)
-**Status:** Planned (automatic)
+**Status:** In use (automatic). 2026-11-26: Razor's encoder now lets letters of all alphabets through unencoded (`UnicodeRanges.All` in `Program.cs`, D-83); HTML's special characters are still encoded, and a test checks that `<script>` in a description is shown as text.
 
 **In plain words.** If someone types `<script>` into a transaction description, it's displayed as text, not run as code.
 
@@ -980,7 +981,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ## 11. Testing
 
 ### D-100 · Automated tests in a separate `PersonalFinanceManager.Tests` project
-**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 20 tests: 3 balance unit tests, 17 for the Wallets pages.
+**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 76 tests: 3 balance unit tests, 17 for the Wallets pages, 26 for the Categories pages, 28 for the Transactions pages, 2 for the home page.
 
 **In plain words.** Some mistakes can't be seen by clicking around as one user. The most dangerous one is a page that shows another user's data. Automated tests are small programs that use the application the way a person would and check the result. They can be re-run in seconds after every change, so a bug that was fixed once stays fixed.
 
@@ -1002,6 +1003,8 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
   - `TestClients` acts like a browser: `RegisterAsync` signs up through the real Sign up page (the client then holds the login cookie), and `PostFormAsync` first opens a page to read its anti-forgery token (D-61), then posts the form with it. Clients don't follow redirects, so tests can check *where* a request redirects to.
   - Data the pages can't create yet (transactions, until phase 5) is added directly through `TestAppFactory.WithDb(...)`, which is also how tests check what a request changed.
   - **The ownership tests were checked to work:** with the `UserId` condition temporarily removed from `FindOwnWalletAsync`, the "user B" tests failed as expected, then passed again with it restored.
+- **Transactions (phase 5) tests:** anonymous visitors are sent to Log in (4 URLs); a new user sees the empty state; Create saves (with a server-set `CreatedAt`) and the list shows it with date and signed amount; a transaction changes the wallet's balance; `?walletId=` preselects the wallet; bad amounts are refused (0, negative, empty, 3 decimals); a category is required; with no wallets the form asks for one; a description is shown as text, not run as code, with non-Latin letters intact; Edit changes every field incl. the wallet and shows the amount with 2 decimals; Delete removes it and unblocks deleting the wallet; each filter (wallet, type, period, category) and an empty result; newest-first order and 20 per page; and user B: doesn't see A's transactions (also not by filtering on A's wallet), gets 404 on A's Edit/Delete pages and POSTs, can't add into A's wallet, can't use A's category, and can't move their own transaction into A's wallet.
+- **Categories (phase 4) tests:** anonymous visitors are sent to Log in (4 URLs); the list shows the built-ins with their icons; Create saves an own category; `?type=Income` preselects Income; a name that exists for the type is refused (exact, different case, surrounding spaces); the same name with the other type is allowed; an icon outside the list is refused; built-ins give 404 on Edit/Delete pages and hand-made POSTs; Edit changes name, type and icon when unused; Edit refuses a type change but still renames while transactions use it; Delete removes an unused category and is refused while in use; and user B: doesn't see A's category, may reuse its name, gets 404 on its pages, can't edit or delete it, and can't create one in A's name.
 - **Wallets (phase 3) tests:** anonymous visitors are sent to Log in (4 URLs); a new user has the Cash wallet; Create saves and redirects; Create without a name shows the form again and saves nothing; Edit changes the wallet; Delete removes an empty wallet; Delete is refused while transactions exist; the list's balance counts income and expenses; and user B: doesn't see A's wallet in the list, gets 404 on A's Edit and Delete pages, can't edit or delete it with a hand-made POST, and can't create a wallet in A's name by adding a `UserId` field.
 - **What is tested (minimum set).**
 
@@ -1200,8 +1203,8 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 - The **EN | BG** switch is only markup. It is wired up with the Bulgarian translation (phase 9, D-91).
 - The main links are shown **only to logged-in users**; the design's Navbar board shows them always. Logged-out visitors would only be sent to the login page.
 - **Privacy page:** it is no longer linked from the layout, because the design's footer has no link. It still exists at `/Home/Privacy`.
-- **Category icons:** the design says custom categories have "an icon you like", but `Category` has no icon field. To be decided in phase 4 (Categories).
-- **Logged-in home page:** the home page still shows the landing content to logged-in users until the Dashboard exists (phase 8).
+- ~~**Category icons:** the design says custom categories have "an icon you like", but `Category` has no icon field. To be decided in phase 4 (Categories).~~ *Decided 2026-11-26:* an `Icon` column with a name from the design's fixed set of 23 icons (D-82).
+- **Logged-in home page:** the home page still shows the landing content to logged-in users until the Dashboard exists (phase 8). *Improved 2026-11-26:* logged-in users no longer see **Sign up** / **Log in** in the hero; they get **Add transaction** and **Transactions** instead (`SignInManager.IsSignedIn(User)` in `Views/Home/Index.cshtml`). Covered by `HomeTests`.
 - **The other 13 boards** (Dashboard, Transactions, Add/Delete transaction, Categories, Accounts, Profile, Reports, the Manage mega-menu, Design system, mobile view) are used when their pages are built.
 
 ---
@@ -1270,7 +1273,7 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 - **Confirmation messages (D-53):** after Create, Edit and Delete, `TempData["Message"]` ("Wallet created" / "Wallet saved" / "Wallet deleted") is shown once by `_Layout.cshtml`, above the page.
 - **Design (the *Accounts* and *Delete transaction* boards, plus the *Icon* component):**
   - Page title row (`.page-head`), dark-green total panel with the wallet count, and a card grid (`.wallet-card`) ending in a dashed "New wallet" tile (`.newtile`).
-  - Each card: the wallet-type icon, name, type badge, current balance, and **Edit** / **Transactions** links. **Transactions** links to `/Transactions?walletId=…`, which gives 404 until phase 5 (same as the other not-yet-built links, D-77).
+  - Each card: the wallet-type icon, name, type badge, current balance, and **Edit** / **Transactions** links. **Transactions** links to `/Transactions?walletId=…` (a 404 until phase 5; since 2026-11-26 it opens the list filtered to that wallet, D-83).
   - Icons: `cash.svg`, `bank.svg`, `piggy.svg` (Savings) and `card.svg` in `wwwroot/images/icons/`, taken from the design's Icon component. `Models/WalletIcons.For(type)` picks the file, so the list and the Delete page share one mapping.
   - The Delete page copies the *Delete transaction* board ("Are you sure?", the item in a green box, red **Delete** and **Keep it**). Its classes (`.confirm-*`) are generic, so Categories and Transactions reuse them.
   - **Not in the design, added in its style:** the New/Edit form card (`.form-card`; the design has no board for the wallet form), the green success alert (`.alert-success`), and a quieter red-outline **Delete wallet** button on the Edit page (`.btn-danger-ghost`). The design's cards have no delete action, so Delete lives on the Edit page.
@@ -1286,6 +1289,83 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 **Trade-offs.**
 - The list loads every transaction of every wallet to calculate balances. For personal data volumes this is fast (D-31, D-50).
 - The Starting balance box shows the stored value as-is (e.g. `3860.5`, not `3860.50`), because a number input must use a dot and fixed formatting would follow the page's culture. Revisit with the decimal-comma fix in phase 9 (D-52).
+
+---
+
+### D-82 · Categories pages and category icons (phase 4)
+**Status:** Done 2026-11-26. Migration `AddCategoryIcon`.
+
+**In plain words.** The Categories page shows the income and expense categories in two sections, each with an icon. The 12 built-in ones are marked "Built-in" and can't be changed. Users can add their own: a name, income or expense, an icon picked from the design's set, and an optional description. Their own categories can be edited and deleted, with two protections: a category that transactions use can't be deleted, and it can't switch between income and expense.
+
+**Technical detail.**
+- **Database: a new `Icon` column** on `Categories` (text, max 30, required). It stores an icon *name* such as `apple`; the picture is the file `wwwroot/images/icons/apple.svg`.
+  - Migration `AddCategoryIcon`: `AddColumn` plus 12 `UpdateData` calls that give the built-ins their icons (seed data, D-33). The column's default was edited by hand from `""` to `"tag"`, so any category that already exists gets a valid icon.
+  - Built-in icons, from the design's Categories board: Salary briefcase, Freelance laptop, Gifts gift, Other income coins, Food apple, Rent house, Utilities bolt, Transport bus, Health heart, Entertainment ticket, Shopping bag, Other tag.
+  - The entity's default (`= "tag"`) means a `Category` created in code always has an icon.
+- **Icons: a fixed set, no uploads.** The 23 icons of the design's Icon component are SVG files in `wwwroot/images/icons/` (the 12 not already there were extracted from the design file). `Models/CategoryIcons.All` lists them. The form shows them as a grid of radio buttons, and the server **rejects any name not in the list**. That check also stops a hand-made request from pointing `Icon` at another path.
+- **Controller:** `CategoriesController` with `Index`, `Create` (GET + POST), `Edit` (GET + POST), `Delete` (GET + POST `DeleteConfirmed`).
+  - **Index:** `UserId == null || UserId == userId` (D-32, D-60), built-ins first, then by name; the view splits them into Income and Expense.
+  - **Built-ins are read-only (D-32):** `FindOwnCategoryAsync(id)` only finds categories with `UserId == userId`. A built-in has `UserId = null`, so its Edit/Delete pages and POSTs give **404**, exactly like another user's category. The list shows a "Built-in" badge instead of Edit/Delete.
+  - **Create:** `/Categories/Create?type=Income` preselects the type; the "New category" tile in each section uses it. Without it, Expense is preselected (the more common kind).
+  - **Duplicate names (D-32):** the name is trimmed, then compared with every category the user can see with the same type (built-ins and their own), **ignoring upper/lower case**. A clash gives "There is already an expense category called "Food"." The comparison runs in C# (`StringComparison.CurrentCultureIgnoreCase`) because SQLite's case-insensitive matching only knows Latin letters, so Cyrillic names wouldn't be compared correctly. The same name with the *other* type is allowed (an expense "Gifts" and an income "Gifts"). Another user's category names don't count.
+  - **Type locked while in use (D-35):** when transactions use the category, Edit shows the type as a disabled box with "Transactions use this category, so its type can't change." A disabled box isn't submitted, so the current type travels in a hidden field. The server checks again and refuses a different type with an error message; the name, icon and description can still change.
+  - **Delete blocked while in use (D-37):** like wallets (D-79). The Delete page says how many transactions use it, and the POST checks again and redirects back.
+- **View models (D-51):** `CategoryFormViewModel` (Name, Type, Icon, Description, and `TypeLocked`, which the controller always sets itself) and `CategoryListItemViewModel`. No `Id`, no `UserId` in the form.
+- **Design (Categories board):** two sections with a coloured dot (green income, red expense), a grid of centred cards (icon, name, "Built-in" badge or Edit/Delete links), and a dashed "New category" tile per section. The form, Delete page and success messages reuse the Wallets pieces (D-79): `.form-card`, `.confirm-*`, `.alert-success`.
+  - **Not in the design, in its style:** the icon picker (`.icon-picker`, `.icon-option`; the selected icon gets a green border) and a style for disabled inputs (`.input:disabled`).
+  - The design's sample categories (Interest, Housing, Leisure…) differ from the seed list (D-33); the seed list stays, and only the icons were taken from the board.
+- **Checked:** 26 new automated tests (D-100), and headless Firefox screenshots of the list, the form with a duplicate-name error, and Edit with the type locked.
+
+**Alternatives.**
+- *Users upload their own icon images:* file storage, size/type checks and security work, for little gain.
+- *Icons in a separate table:* would allow adding icons without a code change, but the set comes from the design and changes rarely.
+- *Store the icon on the built-ins only, and give custom categories a fixed icon:* the design explicitly offers "an icon you like".
+- *Case-sensitive duplicate check:* "Food" and "food" side by side would look like a mistake.
+
+**Trade-offs.**
+- Adding a new icon means adding an SVG file and one entry in `CategoryIcons.All`.
+- The database's unique index (`UserId, Name, Type`, D-32) is case-sensitive, so the case-insensitive rule lives only in the controller.
+
+---
+
+### D-83 · Transactions pages (phase 5)
+**Status:** Done 2026-11-26
+
+**In plain words.** The Transactions page lists every income and expense, newest first, 20 per page, with filters for period, wallet, category and type. Users add, edit and delete transactions. Each one has an amount, a date, a wallet, a category (which decides income or expense) and an optional description. Wallet balances follow automatically, because they are calculated from the transactions (D-31).
+
+**Technical detail.**
+- **Controller:** `TransactionsController` with `Index` (list + filters + pages), `Create` (GET + POST), `Edit` (GET + POST), `Delete` (GET + POST `DeleteConfirmed`).
+- **Ownership (D-60).** A transaction has no `UserId` of its own; it belongs to whoever owns its wallet. Every query starts from `Transactions.Where(t => t.Wallet.UserId == userId)`; `FindOwnTransactionAsync(id)` returns `null` (→ 404) for someone else's transaction.
+  - **The submitted `WalletId` and `CategoryId` are checked too**, on Create *and* Edit: the wallet must be the user's, the category built-in or the user's. Otherwise the form comes back with "Choose one of your wallets." / "Choose one of your categories." and nothing is saved. Without this, a hand-made form could put a transaction into another user's wallet, or move one there.
+- **Filters (D-56):** query-string parameters `from`, `to`, `walletId`, `categoryId`, `type`, `page`, so a filtered list can be bookmarked or linked to (the wallet cards' **Transactions** link uses `?walletId=…`). All are optional and combine with AND.
+  - Dates: `from`/`to` both included (D-41). Type: `t.Category.Type` (D-35).
+  - A filter with another user's wallet or category simply finds nothing, because the ownership condition is always there.
+  - **Applied as soon as a filter changes** (the design has no Apply button): `site.js` submits the form on `change`, and first disables empty fields so the address stays short (`/Transactions?Type=Expense`). It re-enables them on `pageshow`, in case the Back button restores the page from the browser's cache. Without JavaScript, an **Apply** button appears (`<noscript>`).
+- **Paging:** 20 per page, newest date first, and for the same date the most recently added first (`ThenByDescending(t => t.Id)`). "Showing 21–25 of 25 transactions", Previous/Next links that keep the filters. An out-of-range `page` is clamped to the first/last page. Counting and paging run in SQL (`Count`, `Skip`, `Take`); this is safe with SQLite because they don't compare decimals (D-40, D-50).
+- **Reading only what's shown:** the list uses one projection (`ToListItem`, an `Expression`), so EF reads just the needed columns (date, description, amount, category name/icon/type, wallet name) in one SQL query with joins, and the same projection serves the Delete page.
+- **Form (`TransactionFormViewModel`, D-51):** Amount, Date, WalletId, CategoryId, Description. No `Id`, no `CreatedAt`.
+  - **Amount (D-36):** `decimal?`, so the box starts empty instead of showing 0. Required, `[Range(0.01, 1 000 000 000)]`, "Enter an amount greater than 0." (the design's wording), and the controller adds "Use at most 2 decimal places." for e.g. 12.345 (D-40). The box is `type="text"` with `inputmode="decimal"` (a number keyboard on phones), **not** `type="number"`: a number input only accepts a dot, which would break Bulgarian amounts like `45,90` later (D-52). It always shows two decimals (`asp-format="{0:0.00}"`).
+  - **Date:** `DateOnly`, rendered as `<input type="date">` (D-41); a new transaction starts with today's date.
+  - **Wallet:** preselected from `?walletId=` when it's the user's own, otherwise the first wallet. With no wallets at all (possible after deleting them, D-79), the page says "You need a wallet before you can add a transaction." with a **New wallet** button instead of the form.
+  - **Category:** a dropdown grouped into **Income** and **Expense** (`<optgroup>`, D-35), built-in and own categories together, starting at "Choose a category" (required: "Choose a category so this shows up in your reports.").
+  - **Description:** optional, max 200 (D-34). The design's help text says 120; 200 is kept to match the database column.
+  - The dropdown lists are marked `[BindNever, ValidateNever]`: they're filled by the controller, never read from the form.
+  - `CreatedAt = DateTime.UtcNow` is set by the server on Create (D-39) and never changed by Edit.
+- **Display:** income `+320.00 €` in green, expenses `−54.80 €` in red with a real minus sign (U+2212); dates as `21 Oct 2026`; the description, or the category name when there is none.
+- **Unicode output.** `Program.cs` sets `WebEncoderOptions` to `UnicodeRanges.All`. Razor's default encoder turns every non-Latin character into a code (`€` → `&#x20AC;`, and every Cyrillic letter likewise). Browsers show them correctly either way, but pages become larger and harder to read and test, and the Bulgarian UI (D-91) would be all codes. `<`, `>`, `&`, `"` and `'` are still encoded, so XSS protection (D-63) is unchanged; a test proves `<script>` in a description is shown as text.
+- **Design (Transactions, Transactions empty state, Add transaction, Delete transaction boards):** filter bar with a segmented All/Income/Expense control (`.seg`), the list as a CSS-grid table (`.tgrid`) that scrolls sideways on narrow screens, the "No transactions yet" card with its illustration, the narrow form page with a back link and the big amount box with a € sign (`.amount-group`), and the Delete page (reusing `.confirm-*`).
+  - **Not in the design, in its style:** "No transactions match these filters" (the empty card reworded, with **Reset filters**), the no-wallet notice, and the disabled look of Previous/Next.
+- **Checked:** 28 new automated tests (D-100), and headless Firefox screenshots of the empty state, the list, a filtered list, the form with errors, Delete, the updated wallet balances, and the list at 390 px.
+
+**Alternatives.**
+- *A `UserId` column on `Transaction`:* faster ownership checks without a join, but the same fact would be stored twice and could disagree with the wallet's owner. The join is cheap.
+- *Filters sent with POST:* not bookmarkable, and refreshing would ask to resend the form.
+- *Showing the current month by default* (as the design's example does): hides older transactions until the user changes the dates. The list shows everything, newest first, and the period filter narrows it.
+- *Infinite scrolling instead of pages:* needs more JavaScript, and "page 2" can't be linked to.
+
+**Trade-offs.**
+- The filters apply on every change, so choosing a period means two page loads (From, then To). It's fast, and matches the design's lack of an Apply button.
+- On narrow screens the table scrolls sideways (as in the design) instead of turning into cards.
 
 ---
 
@@ -1344,3 +1424,6 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 | 2026-10-23 | Docs review: statuses brought in line with the code. D-21/22/30/32/33/34 are in the database since the migration reset; D-73 is applied to code; D-39 is partly done; D-11 notes the primary constructor; D-74 notes that Login/Register got the custom design early. Section 12 renamed "Later decisions (D-70 onwards)". |
 | 2026-10-22 | Roadmap: a minimal report + one chart (phase 6) now comes right after transactions, so both must-haves exist early; later phases renumbered (README). |
 | 2026-11-26 | Phase 3 (Wallets) done: **D-79** added (list with balances and total, create, edit, delete blocked while transactions exist, the design's Accounts and Delete boards, four wallet-type icons). Test project created (**D-100** done, 20 tests; corrected: `public partial class Program` isn't needed on .NET 10; gotcha about `IDbContextOptionsConfiguration` documented). **D-31, D-53** done; **D-50, D-51, D-52, D-54, D-55, D-60** in use; **D-37, D-56** progressed; D-73 status updated. Glossary: partial view, TempData. |
+| 2026-11-26 | Phase 4 (Categories) done: **D-82** added (`Icon` column + migration `AddCategoryIcon`, the design's 23 icons, list/create/edit/delete, built-ins read-only, case-insensitive duplicate names, type locked and delete blocked while in use). **D-32** rules done; **D-35** partly done; **D-37** category check done; D-56, D-60, D-100 (now 46 tests) and the D-77 icon gap updated. |
+| 2026-11-26 | Phase 5 (Transactions) done: **D-83** added (list with filters and pages, add/edit/delete, wallet and category ownership checks on every save, grouped category dropdown, text amount box, empty states, Unicode output). **D-35, D-36, D-39, D-41** done; D-34, D-56, D-60, D-63, D-79 and D-100 (now 74 tests) updated. |
+| 2026-11-26 | Home page: logged-in users see **Add transaction** / **Transactions** instead of **Sign up** / **Log in** (D-77 known gap, until the Dashboard in phase 8). `HomeTests` added (D-100, now 76 tests). |

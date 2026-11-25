@@ -1,0 +1,35 @@
+@model TransactionFormViewModel
+@{
+    ViewData["Title"] = "Add transaction";
+}
+
+<div class="narrow-page">
+    <a class="back-link" asp-action="Index">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2.5 L4.5 7 L9 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        Transactions
+    </a>
+    <h1 class="narrow-title">Add transaction</h1>
+
+    @if (Model.Wallets.Count == 0)
+    {
+        @* Every transaction needs a wallet; possible if the user deleted all of them (D-79) *@
+        <section class="card form-card">
+            <p class="no-wallet">You need a wallet before you can add a transaction.</p>
+            <a class="btn btn-primary btn-lg" asp-controller="Wallets" asp-action="Create">New wallet</a>
+        </section>
+    }
+    else
+    {
+        <form asp-action="Create" method="post" class="card tx-form form-stack">
+            <partial name="_TransactionForm" />
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg">Save transaction</button>
+                <a class="btn btn-ghost btn-lg" asp-action="Index">Cancel</a>
+            </div>
+        </form>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

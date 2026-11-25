@@ -92,9 +92,11 @@ namespace PersonalFinanceManager.Data.Migrations
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
                     b.Property<string>("LoginProvider")
+                        .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ProviderKey")
+                        .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ProviderDisplayName")
@@ -132,9 +134,11 @@ namespace PersonalFinanceManager.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("LoginProvider")
+                        .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
+                        .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Value")
@@ -235,6 +239,11 @@ namespace PersonalFinanceManager.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -257,72 +266,84 @@ namespace PersonalFinanceManager.Data.Migrations
                         new
                         {
                             Id = 1,
+                            Icon = "briefcase",
                             Name = "Salary",
                             Type = 0
                         },
                         new
                         {
                             Id = 2,
+                            Icon = "laptop",
                             Name = "Freelance",
                             Type = 0
                         },
                         new
                         {
                             Id = 3,
+                            Icon = "gift",
                             Name = "Gifts",
                             Type = 0
                         },
                         new
                         {
                             Id = 4,
+                            Icon = "coins",
                             Name = "Other income",
                             Type = 0
                         },
                         new
                         {
                             Id = 5,
+                            Icon = "apple",
                             Name = "Food",
                             Type = 1
                         },
                         new
                         {
                             Id = 6,
+                            Icon = "house",
                             Name = "Rent",
                             Type = 1
                         },
                         new
                         {
                             Id = 7,
+                            Icon = "bolt",
                             Name = "Utilities",
                             Type = 1
                         },
                         new
                         {
                             Id = 8,
+                            Icon = "bus",
                             Name = "Transport",
                             Type = 1
                         },
                         new
                         {
                             Id = 9,
+                            Icon = "heart",
                             Name = "Health",
                             Type = 1
                         },
                         new
                         {
                             Id = 10,
+                            Icon = "ticket",
                             Name = "Entertainment",
                             Type = 1
                         },
                         new
                         {
                             Id = 11,
+                            Icon = "bag",
                             Name = "Shopping",
                             Type = 1
                         },
                         new
                         {
                             Id = 12,
+                            Icon = "tag",
                             Name = "Other",
                             Type = 1
                         });

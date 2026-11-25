@@ -1,0 +1,50 @@
+@model CategoryListItemViewModel
+@{
+    ViewData["Title"] = "Delete category";
+    var canDelete = Model.TransactionCount == 0;
+}
+
+<div class="confirm-page">
+    <section class="card confirm-card" role="alertdialog" aria-labelledby="del-h" aria-describedby="del-d">
+        <div class="confirm-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 26 26"><path d="M4.5 7 H21.5 M10 7 V4.5 H16 V7 M6.5 7 L7.5 21 a1.5 1.5 0 0 0 1.5 1.4 H17 a1.5 1.5 0 0 0 1.5 -1.4 L19.5 7 M11 11.5 V18 M15 11.5 V18" fill="none" stroke="#B84A33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </div>
+
+        @if (canDelete)
+        {
+            <h1 id="del-h">Are you sure?</h1>
+            <p id="del-d">This category will be removed. This can't be undone.</p>
+        }
+        else
+        {
+            @* Deleting is blocked while transactions use this category (D-37) *@
+            <h1 id="del-h">This category can't be deleted yet</h1>
+            <p id="del-d">
+                @Model.TransactionCount @(Model.TransactionCount == 1 ? "transaction uses" : "transactions use") it.
+                Move them to another category or delete them first.
+            </p>
+        }
+
+        <div class="confirm-item">
+            <img src="~/images/icons/@(Model.Icon).svg" width="44" height="44" alt="" />
+            <div class="confirm-item-text">
+                <div class="confirm-item-title">@Model.Name</div>
+                <div class="confirm-item-meta">@Model.Type</div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            @if (canDelete)
+            {
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-danger btn-lg">Delete category</button>
+                </form>
+                <a class="btn btn-ghost btn-lg" asp-action="Index">Keep it</a>
+            }
+            else
+            {
+                <a class="btn btn-primary btn-lg" asp-action="Index">Back to categories</a>
+            }
+        </div>
+    </section>
+</div>
