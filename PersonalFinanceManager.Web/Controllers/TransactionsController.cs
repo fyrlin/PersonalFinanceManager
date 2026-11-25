@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -50,7 +49,7 @@ public class TransactionsController(AppDbContext context, UserManager<Applicatio
                 .ThenByDescending(t => t.Id)   // same day: the one added last comes first
                 .Skip((page - 1) * PageSize)
                 .Take(PageSize)
-                .Select(ToListItem)
+                .Select(TransactionListItemViewModel.FromTransaction)
                 .ToListAsync(),
             Page = page,
             PageSize = PageSize,
@@ -158,7 +157,7 @@ public class TransactionsController(AppDbContext context, UserManager<Applicatio
         var userId = userManager.GetUserId(User);
         var item = await context.Transactions
             .Where(t => t.Id == id && t.Wallet.UserId == userId)
-            .Select(ToListItem)
+            .Select(TransactionListItemViewModel.FromTransaction)
             .FirstOrDefaultAsync();
         if (item == null)
             return NotFound();
@@ -240,18 +239,4 @@ public class TransactionsController(AppDbContext context, UserManager<Applicatio
             .Select(c => new SelectListItem(c.Name, c.Id.ToString(), c.Id == selectedId) { Group = groups[c.Type] })
             .ToList();
     }
-
-    // Used inside database queries, so EF turns it into SQL that reads only these columns
-    private static readonly Expression<Func<Transaction, TransactionListItemViewModel>> ToListItem = t =>
-        new TransactionListItemViewModel
-        {
-            Id = t.Id,
-            Date = t.Date,
-            Description = t.Description,
-            CategoryName = t.Category.Name,
-            CategoryIcon = t.Category.Icon,
-            Type = t.Category.Type,
-            WalletName = t.Wallet.Name,
-            Amount = t.Amount
-        };
 }

@@ -2,7 +2,7 @@
 
 A web application for keeping track of your personal money: what comes in, what goes out, where it goes, and how that changes over time. Think of it as a notes app built specifically for finances — you record your transactions, sort them into categories, and the application turns them into reports and charts.
 
-> **Status:** early development. Registration, login, wallets, categories, transactions, and reports with three charts work, with their final design, and automated tests check them. The dashboard, the profile page and the Bulgarian translation are next. Each feature below is marked with its current status.
+> **Status:** early development. Registration, login, the dashboard, wallets, categories, transactions, and reports with charts all work, with their final design, and automated tests check them. The profile page, demo data and the Bulgarian translation are next. Each feature below is marked with its current status.
 > For the reasoning behind every technical choice, see [`docs/TECHNICAL_DECISIONS.md`](docs/TECHNICAL_DECISIONS.md).
 
 ---
@@ -35,7 +35,7 @@ Personal Finance Manager answers these by letting you:
 | **Categories** | Built-in income and expense categories (read-only), plus your own custom ones, each with an icon. A category in use can't be deleted or switch between income and expense. | Done |
 | **Reports** | Pick a period (this month, last month, this year, or any two dates) and a wallet, and see total income, total expenses, net result, a breakdown per category with percentages, a month-by-month summary, and the balance at the end of each month. | Done |
 | **Charts** | Expenses by category (doughnut), income vs. expenses per month (bars), and balance over time (line). Every chart has a table with the same numbers next to it, and the colours stay distinguishable for colour-blind users. | Done |
-| **Dashboard** | After logging in: this month's numbers, total balance, latest transactions, and a quick chart. | Planned |
+| **Dashboard** | After logging in: total balance, this month's income, expenses and net, an expenses chart, and the 5 latest transactions. | Done |
 | **Languages** | English first; Bulgarian to follow. | Planned |
 
 ### Built-in categories
@@ -135,6 +135,7 @@ PersonalFinanceManager/
 │   ├── Program.cs                      Application startup and configuration
 │   ├── Controllers/                    Handle requests, one per section of the site
 │   ├── Views/                          Razor pages (HTML) for each controller
+│   │   ├── Home/                       Landing page (visitors) and Dashboard (logged-in users)
 │   │   ├── Wallets/                    List, New, Edit, Delete (+ _WalletForm, shared by New and Edit)
 │   │   ├── Categories/                 List, New, Edit, Delete (+ _CategoryForm with the icon picker)
 │   │   ├── Transactions/               List with filters, Add, Edit, Delete (+ _TransactionForm)
@@ -146,14 +147,14 @@ PersonalFinanceManager/
 │   └── wwwroot/                        Static files, served as-is to the browser
 │       ├── css/site.css                The design's styles
 │       ├── js/site.js                  Navbar behaviour (menus, mobile burger), filters that apply on change
-│       ├── js/reports.js               Draws the Reports page's three charts with Chart.js
+│       ├── js/reports.js               Draws the charts (Reports page and Dashboard) with Chart.js
 │       ├── fonts/                      Inter font + its licence
 │       ├── images/icons/               The design's 23 icons (SVG): features, wallet types, categories
 │       └── lib/                        Third-party libraries (Chart.js, jQuery, validation, Bootstrap — unused)
 └── PersonalFinanceManager.Tests/       Automated tests (xUnit)
     ├── TestAppFactory.cs               Starts the app in memory with an in-memory database
     ├── TestClients.cs                  Browser-like helpers: sign up, submit forms
-    ├── HomeTests.cs                    Home page: visitor vs. logged-in buttons
+    ├── HomeTests.cs                    Landing page for visitors, Dashboard for users
     ├── StatusPageTests.cs              Our "Page not found" page and its status codes
     ├── ReportsTests.cs                 The Reports page: totals, filters, privacy, safe chart data
     ├── ReportCalculatorTests.cs        Report arithmetic: totals, percentages, chart slices
@@ -170,7 +171,7 @@ PersonalFinanceManager/
 
 | Page | Address | Who can see it |
 |---|---|---|
-| Home / Dashboard | `/` | Everyone (dashboard only when logged in) |
+| Home / Dashboard | `/` | Everyone: visitors see the landing page, logged-in users their Dashboard |
 | Sign up, Log in, Log out | `/Identity/Account/Register`, `/Login`, `/Logout` | Everyone |
 | Manage account (email, password) | `/Identity/Account/Manage` | Logged-in users (Microsoft's default design for now) |
 | Privacy | `/Home/Privacy` | Everyone (placeholder text; not linked from the menu yet) |
@@ -194,7 +195,7 @@ PersonalFinanceManager/
 | 5 | Transactions | Done: list with filters (period, wallet, category, type) and pages, add, edit, delete, the design's Transactions, empty-state, Add and Delete boards, 28 automated tests |
 | 6 | First report and first chart: period totals, a per-category table, and the expenses doughnut | Done: also all four periods (incl. custom dates), the wallet filter and percentages, which were planned for phase 7; 23 automated tests |
 | 7 | Full reports: ~~all periods and filters, percentages~~ (done in phase 6), monthly summary | Done: income vs. expenses per month (bars + table) |
-| 8 | All charts and the dashboard | In progress: all charts done (balance over time, line + table); the dashboard is left |
+| 8 | All charts and the dashboard | Done: balance over time (line + table) and the Dashboard |
 | 9 | Demo data, Bulgarian translation, custom design for the remaining account pages (Manage account etc.; Log in and Sign up are already done), removal of the development-only scaffolding packages, final polish | Planned |
 
 Every phase adds automated tests for what it builds, most importantly checks that no user can see or change another user's data.

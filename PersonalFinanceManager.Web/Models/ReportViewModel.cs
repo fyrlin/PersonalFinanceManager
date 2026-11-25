@@ -53,8 +53,10 @@ public class ReportViewModel
     // True when the smallest categories were joined into an "Everything else" slice (always the last one)
     public bool HasRestSlice => Slices.Count < Report.ExpensesByCategory.Count;
 
-    public string ColorOfSlice(int i) =>
-        HasRestSlice && i == Slices.Count - 1 ? RestColor : SliceColors[i];
+    public string ColorOfSlice(int i) => SliceColor(i, HasRestSlice && i == Slices.Count - 1);
+
+    // Slice i's colour, also used by the Dashboard's doughnut, so both charts colour the same way
+    public static string SliceColor(int i, bool isRestSlice) => isRestSlice ? RestColor : SliceColors[i];
 
     // Table row i (biggest first): rows that went into "Everything else" get its grey
     public string ColorOfRow(int i) =>

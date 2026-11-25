@@ -794,7 +794,7 @@ if (app.Environment.IsDevelopment())
 ---
 
 ### D-56 · Controllers and site structure
-**Status:** In progress: `HomeController`, `WalletsController` (D-79), `CategoriesController` (D-82), `TransactionsController` (D-83) and `ReportsController` (D-85) exist (2026-11-26); `ProfileController` remains
+**Status:** In progress: `HomeController`, `WalletsController` (D-79), `CategoriesController` (D-82), `TransactionsController` (D-83) and `ReportsController` (D-85) exist, and `HomeController.Index` shows the Dashboard to logged-in users (D-87) (2026-11-26); `ProfileController` remains
 
 | Controller | Actions | Notes |
 |---|---|---|
@@ -981,7 +981,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ## 11. Testing
 
 ### D-100 · Automated tests in a separate `PersonalFinanceManager.Tests` project
-**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 119 tests: 3 balance unit tests, 17 for the Wallets pages, 26 for the Categories pages, 28 for the Transactions pages, 2 for the home page, 6 for the error page, and for reports 15 calculator, 9 period and 13 page tests.
+**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 124 tests: 3 balance unit tests, 17 for the Wallets pages, 26 for the Categories pages, 28 for the Transactions pages, 7 for the home page and Dashboard, 6 for the error page, and for reports 15 calculator, 9 period and 13 page tests.
 
 **In plain words.** Some mistakes can't be seen by clicking around as one user. The most dangerous one is a page that shows another user's data. Automated tests are small programs that use the application the way a person would and check the result. They can be re-run in seconds after every change, so a bug that was fixed once stays fixed.
 
@@ -1205,7 +1205,7 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 - The main links are shown **only to logged-in users**; the design's Navbar board shows them always. Logged-out visitors would only be sent to the login page.
 - **Privacy page:** it is no longer linked from the layout, because the design's footer has no link. It still exists at `/Home/Privacy`.
 - ~~**Category icons:** the design says custom categories have "an icon you like", but `Category` has no icon field. To be decided in phase 4 (Categories).~~ *Decided 2026-11-26:* an `Icon` column with a name from the design's fixed set of 23 icons (D-82).
-- **Logged-in home page:** the home page still shows the landing content to logged-in users until the Dashboard exists (phase 8). *Improved 2026-11-26:* logged-in users no longer see **Sign up** / **Log in** in the hero; they get **Add transaction** and **Transactions** instead (`SignInManager.IsSignedIn(User)` in `Views/Home/Index.cshtml`). Covered by `HomeTests`.
+- **Logged-in home page:** the home page still shows the landing content to logged-in users until the Dashboard exists (phase 8). *Improved 2026-11-26:* logged-in users no longer see **Sign up** / **Log in** in the hero; they get **Add transaction** and **Transactions** instead (`SignInManager.IsSignedIn(User)` in `Views/Home/Index.cshtml`). Covered by `HomeTests`. *Done 2026-11-26:* logged-in users now get the Dashboard at `/` (D-87), and the temporary buttons were removed again.
 - **The other 13 boards** (Dashboard, Transactions, Add/Delete transaction, Categories, Accounts, Profile, Reports, the Manage mega-menu, Design system, mobile view) are used when their pages are built.
 
 ---
@@ -1471,6 +1471,37 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 
 ---
 
+### D-87 · Dashboard: the logged-in home page (rest of phase 8)
+**Status:** Done 2026-11-26
+
+**In plain words.** After logging in, the home page (`/`) is your Dashboard: the total balance across all wallets, this month's income, expenses and net result, a doughnut of this month's expenses with a legend, and your five latest transactions. Every card links to the page with the details. Visitors who aren't logged in still see the landing page at the same address.
+
+**Technical detail.**
+- **Same address, two pages:** `HomeController.Index` returns the landing page (`Index.cshtml`) for visitors and `Dashboard.cshtml` for logged-in users (`User.Identity.IsAuthenticated`). `HomeController` stays `[AllowAnonymous]` (D-62) and now asks for `AppDbContext` and `UserManager` like the other controllers. The navbar's **Dashboard** link already pointed to `/` (D-77).
+  - The landing page's temporary logged-in buttons (Add transaction / Transactions instead of Sign up / Log in) were removed again: logged-in users never see the landing page now.
+- **Data (D-60: only the user's own):**
+  - One query loads the user's wallets with their transactions and categories. From it come the **total balance** (each wallet's `BalanceCalculator.CurrentBalance`, D-31, summed), the **wallet count**, and **this month's** transactions (filtered in C#, D-50). This month = `ReportPeriod.Resolve(ThisMonth, …)` (D-85).
+  - `ReportCalculator.Build` gives this month's income, expenses, net and expenses by category; `ChartSlices` gives the doughnut (at most 7 slices, D-85).
+  - A second, small query gets the **5 latest transactions** (newest date first, then newest added), using the shared `TransactionListItemViewModel.FromTransaction` projection, which moved there from `TransactionsController` so the Transactions list, the Delete page and the Dashboard share one definition.
+- **Cards (Dashboard board):**
+  - **Total balance** (dark green, "Across 2 wallets") → Wallets.
+  - **This month's income** ("2 transactions") → the Transactions list filtered to this month and Income.
+  - **This month's expenses** ("Across 6 categories") → the same list filtered to Expense.
+  - **Net** ("Income minus expenses") → Reports.
+  - The hover arrow (`.lift`) is white on the dark card (`.lift-dark`).
+- **Expenses by category:** the same doughnut as on Reports, drawn by the same `reports.js` from the same kind of JSON block, with the same colours (`ReportViewModel.SliceColor`, now shared). The design shows a **legend with amounts** instead of a table; it lists every slice with its amount, so the chart still has a text version (D-81). The canvas has an `aria-label` with every slice's percentage.
+- **Latest transactions:** icon, description (or category name), "21 Nov · Food · Card", and the signed amount in green or red. Each row opens that transaction's Edit page; **View all** opens the Transactions list.
+- **Empty states:** "No expenses yet this month." instead of the chart (Chart.js isn't even loaded then), and "No transactions yet." with an **Add your first one** button instead of the list.
+- **Checked:** 7 home-page tests (D-100), replacing the 2 earlier ones: the landing page for visitors; the Dashboard (highlighted in the navbar, no Sign up/Log in) for users; this month's numbers and the total balance, with a transaction from last month counted in the balance but not in this month; the 5 newest transactions in order; empty states for a new user; another user's wallets and transactions never shown; the cards' links. Headless Firefox screenshots at 1280 px and 390 px.
+
+**Alternatives.**
+- *A separate `/Dashboard` address with a redirect from `/` after login:* one more address and redirect, for no benefit; the navbar already treats `/` as the Dashboard.
+- *Reusing the Reports page's table instead of the legend:* the design's legend is more compact for a dashboard; the Reports page keeps the full table.
+
+**Trade-offs.** Loading every transaction of every wallet for the total balance grows with the history; at personal-finance volumes this is fast (D-31, D-50).
+
+---
+
 ## 13. Glossary
 
 | Term | Meaning |
@@ -1533,3 +1564,4 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 | 2026-11-26 | Phase 6 (first report + chart) done: **D-85** added (Reports page with period buttons incl. custom dates, wallet filter, totals, expenses by category with percentages, Chart.js 4.6.1 doughnut, colours validated for colour blindness). D-80 and D-81 partly done (with as-built notes); D-56 and D-100 (now 105 tests) updated. |
 | 2026-11-26 | Phase 7 + the chart part of phase 8 done: **D-86** added (income vs. expenses per month as striped/solid grouped bars + table, balance over time as a line + table, 6-month window, one query for the whole page). D-80 and D-81 done; D-85 and D-100 (now 114 tests) updated. |
 | 2026-11-26 | **D-86 changed:** the monthly cards start at the month of the first transaction instead of always showing 6 months (a new user saw months of 0 € and an unchanged starting balance as if it were history). Zero is shown without a sign; single-month charts centred; D-100 now 119 tests. |
+| 2026-11-26 | Phase 8 done: **D-87** added (the Dashboard as the logged-in home page: total balance, this month's income/expenses/net, expenses doughnut with legend, 5 latest transactions). The row projection moved to `TransactionListItemViewModel.FromTransaction`. D-56, D-77 note and D-100 (now 124 tests) updated. |

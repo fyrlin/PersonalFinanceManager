@@ -1,8 +1,9 @@
+using System.Linq.Expressions;
 using PersonalFinanceManager.Data;
 
 namespace PersonalFinanceManager.Web.Models;
 
-// One transaction as shown in the list and on the Delete page
+// One transaction as shown in the list, on the Delete page and on the Dashboard
 public class TransactionListItemViewModel
 {
     public int Id { get; set; }
@@ -19,4 +20,19 @@ public class TransactionListItemViewModel
 
     // "+320.00 €" for income, "−54.80 €" (a real minus sign) for expenses (D-36)
     public string SignedAmount => (Type == TransactionType.Income ? "+" : "−") + Amount.ToString("N2") + " €";
+
+    // Used inside database queries (Transactions list, Delete page, Dashboard), so EF turns it into
+    // SQL that reads only these columns
+    public static readonly Expression<Func<Transaction, TransactionListItemViewModel>> FromTransaction = t =>
+        new TransactionListItemViewModel
+        {
+            Id = t.Id,
+            Date = t.Date,
+            Description = t.Description,
+            CategoryName = t.Category.Name,
+            CategoryIcon = t.Category.Icon,
+            Type = t.Category.Type,
+            WalletName = t.Wallet.Name,
+            Amount = t.Amount
+        };
 }
