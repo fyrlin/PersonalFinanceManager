@@ -16,12 +16,18 @@ public class TestAppFactory : WebApplicationFactory<Program>
     // so one connection stays open for the factory's whole life
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
 
+    // Whether Program.cs adds the demo user and data at startup
+    public bool DemoData { get; init; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         _connection.Open();
 
         // Development: Program.cs then applies the migrations to the new database (D-46)
         builder.UseEnvironment("Development");
+
+        // Tests start from an empty database, without the demo user (D-47); DemoDataTests switch it back on
+        builder.UseSetting("DemoData:Enabled", DemoData ? "true" : "false");
 
         builder.ConfigureServices(services =>
         {

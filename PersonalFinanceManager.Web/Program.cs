@@ -42,6 +42,10 @@ if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
     scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
+
+    // A demo user with sample data, for presenting (D-47); switched on in appsettings.Development.json
+    if (app.Configuration.GetValue<bool>("DemoData:Enabled"))
+        await DemoDataSeeder.SeedAsync(scope.ServiceProvider);
 }
 
 // Configure the HTTP request pipeline.

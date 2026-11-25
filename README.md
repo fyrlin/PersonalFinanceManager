@@ -102,7 +102,17 @@ dotnet run --project PersonalFinanceManager.Web
 
 Then open the URL printed in the terminal (by default `http://localhost:5065` or `https://localhost:7153`).
 
-The database is a single file, `finance.db`, created next to the web project. In Development the app creates it and applies any new migrations automatically when it starts, so there's no separate database command. It is not committed to Git — every developer has their own local copy. Deleting it and starting the app again gives you a fresh, empty database (with the 12 built-in categories).
+### Demo login
+
+When the app runs in Development (the default with `dotnet run` and in Rider), it creates a demo user with about seven months of realistic data, so the Dashboard, reports and charts have something to show:
+
+| Email | Password |
+|---|---|
+| `demo@example.com` | `Demo-pass-123` |
+
+This happens once, on a database that doesn't have the demo user yet. To get a fresh demo, delete `finance.db` and start the app again. To turn it off, set `"DemoData": { "Enabled": false }` in `PersonalFinanceManager.Web/appsettings.Development.json`.
+
+The database is a single file, `finance.db`, created next to the web project. In Development the app creates it and applies any new migrations automatically when it starts, so there's no separate database command. It is not committed to Git — every developer has their own local copy. Deleting it and starting the app again gives you a fresh database (with the 12 built-in categories and the demo user).
 
 To update the database by hand instead (for example, outside Development):
 
@@ -148,7 +158,7 @@ PersonalFinanceManager/
 │   │                                   and Manage/ (password, email, personal data, delete account)
 │   ├── Models/                         View models used by the pages
 │   ├── Services/                       Logic that doesn't depend on a page (BalanceCalculator, ReportCalculator, ReportPeriod,
-│   │                                   UserDataService: delete or export a user's data)
+│   │                                   UserDataService: delete or export a user's data, DemoDataSeeder)
 │   └── wwwroot/                        Static files, served as-is to the browser
 │       ├── css/site.css                The design's styles
 │       ├── js/site.js                  Navbar behaviour (menus, mobile burger), filters that apply on change
@@ -163,6 +173,7 @@ PersonalFinanceManager/
     ├── StatusPageTests.cs              Our "Page not found" page and its status codes
     ├── ProfileTests.cs                 The Profile page: own details only, email can't be changed
     ├── AccountTests.cs                 Password, email, data download, account deletion
+    ├── DemoDataTests.cs                The demo user and sample data
     ├── ReportsTests.cs                 The Reports page: totals, filters, privacy, safe chart data
     ├── ReportCalculatorTests.cs        Report arithmetic: totals, percentages, chart slices
     ├── ReportPeriodTests.cs            Period buttons → dates (month ends, New Year, leap years)
@@ -203,7 +214,7 @@ PersonalFinanceManager/
 | 6 | First report and first chart: period totals, a per-category table, and the expenses doughnut | Done: also all four periods (incl. custom dates), the wallet filter and percentages, which were planned for phase 7; 23 automated tests |
 | 7 | Full reports: ~~all periods and filters, percentages~~ (done in phase 6), monthly summary | Done: income vs. expenses per month (bars + table) |
 | 8 | All charts and the dashboard | Done: balance over time (line + table) and the Dashboard |
-| 9 | Demo data, Bulgarian translation, custom design for the remaining account pages (Manage account etc.; Log in and Sign up are already done), removal of the development-only scaffolding packages, final polish | In progress: wallets remember when they were added (better balance history), Profile page, account pages redesigned (with working account deletion and data download) |
+| 9 | Demo data, Bulgarian translation, custom design for the remaining account pages (Manage account etc.; Log in and Sign up are already done), removal of the development-only scaffolding packages, final polish | In progress: wallets remember when they were added (better balance history), Profile page, account pages redesigned (with working account deletion and data download), demo data |
 
 Every phase adds automated tests for what it builds, most importantly checks that no user can see or change another user's data.
 

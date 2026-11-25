@@ -699,7 +699,7 @@ if (app.Environment.IsDevelopment())
 ---
 
 ### D-47 · Demo data seeder (Development only)
-**Status:** Planned (phase 9; was phase 8 before the 2026-10-22 roadmap change)
+**Status:** Done 2026-11-26 (see "As built" below)
 
 **In plain words.** For testing and presenting, the app can fill itself with a demo user and a few months of realistic transactions, so the reports and charts have something to show.
 
@@ -708,6 +708,15 @@ if (app.Environment.IsDevelopment())
 - It does nothing if the demo user already exists.
 - It creates the user through `UserManager<ApplicationUser>.CreateAsync` (so the password is hashed properly), then adds wallets and transactions.
 - The demo credentials are documented in the README.
+
+**As built (2026-11-26).**
+- **Demo login:** `demo@example.com` / `Demo-pass-123` (constants in `DemoDataSeeder`; `example.com` is a domain reserved for examples, so it can never be a real person's address). The user is "Maria Ivanova", the design's sample person, with a workplace and preferred bank filled in.
+- **Switch:** `"DemoData": { "Enabled": true }` in `appsettings.Development.json`; `Program.cs` calls `DemoDataSeeder.SeedAsync` right after `Migrate()` when it's on. Outside Development it never runs. The automated tests turn it off (`TestAppFactory` sets `DemoData:Enabled` to false), so every test still starts with an empty database; `DemoDataTests` turns it on.
+- **What it creates:** 4 wallets (Cash, Bank, Savings, Card, with starting balances), added on the 1st of the month six months ago (`Wallet.CreatedAt`, D-88); 2 own categories (Interest, Subscriptions) next to the built-ins; and about 110 transactions from that month up to today: a monthly salary, freelance invoices every other month, savings interest, a birthday gift, rent, utilities, internet, two streaming subscriptions, a transport pass, weekly groceries, lunches, cinema or concerts, shopping and pharmacy visits. Eight expense categories in a month, so the doughnut also shows its "Everything else" slice (D-85).
+- **Always the same data:** amounts come from `new Random(42)`, a fixed seed, so every fresh database gets the same numbers (useful when presenting and when comparing screenshots). Transactions dated after today are skipped.
+- **Only once:** if the demo user already exists, nothing happens. To start over, delete `finance.db` and start the app.
+- The demo user is an ordinary user: it logs in through the normal Log in page, and other users never see its data (tested).
+- **Checked:** 4 tests in `DemoDataTests`: the demo user can log in and sees a Dashboard with 4 wallets; the data spans seven months with nothing in the future and 2 own categories; seeding again adds nothing; another user sees none of it. Also a real start-up on a fresh database file, logging in with the demo login, with screenshots of the Dashboard and Reports.
 
 ---
 
@@ -982,7 +991,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ## 11. Testing
 
 ### D-100 · Automated tests in a separate `PersonalFinanceManager.Tests` project
-**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 145 tests: 3 balance unit tests, 17 for the Wallets pages, 26 for the Categories pages, 28 for the Transactions pages, 7 for the home page and Dashboard, 6 for the error page, 7 for the Profile page, 12 for the account pages, and for reports 17 calculator, 9 period and 14 page tests.
+**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 149 tests: 3 balance unit tests, 17 for the Wallets pages, 26 for the Categories pages, 28 for the Transactions pages, 7 for the home page and Dashboard, 6 for the error page, 7 for the Profile page, 12 for the account pages, 4 for the demo data, and for reports 17 calculator, 9 period and 14 page tests.
 
 **In plain words.** Some mistakes can't be seen by clicking around as one user. The most dangerous one is a page that shows another user's data. Automated tests are small programs that use the application the way a person would and check the result. They can be re-run in seconds after every change, so a bug that was fixed once stays fixed.
 
@@ -1636,3 +1645,4 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 | 2026-11-26 | **D-88** added: `Wallet.CreatedAt` (migration `AddWalletCreatedAt`, existing wallets back-filled); the Reports history counts each wallet's starting balance from when it was added and starts when tracking began (replaces D-86's first-transaction rule, and fixes its trade-off). D-30 table and D-100 (now 127 tests) updated. |
 | 2026-11-26 | **D-89** added: the Profile page (full name, workplace, preferred bank; email read-only; links to Identity's password/email/data pages). Phase 2 complete. D-56 (all controllers built) and D-100 (now 134 tests) updated. |
 | 2026-11-26 | **D-90** added: account pages scaffolded and redesigned (tabs, site layout), email change with password instead of email confirmation, data download incl. wallets/categories/transactions, and account deletion through `UserDataService.DeleteAllAsync` (D-37 done; Microsoft's plain delete failed on the foreign keys). D-74 done, D-100 now 145 tests. |
+| 2026-11-26 | **D-47** done: `DemoDataSeeder` (Development only, switched by `DemoData:Enabled`, off in tests): demo login `demo@example.com` / `Demo-pass-123`, 4 wallets, 2 own categories, ~110 transactions over seven months, fixed random seed. D-100 now 149 tests. |
