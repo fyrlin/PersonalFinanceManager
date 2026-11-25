@@ -1,0 +1,33 @@
+@using Microsoft.AspNetCore.Identity
+@using PersonalFinanceManager.Data
+@inject SignInManager<ApplicationUser> SignInManager
+@model StatusPageViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+@* Not in the design: built from the "No transactions yet" card (D-84) *@
+<section class="card empty-state status-page" aria-labelledby="status-h">
+    <div class="empty-art" aria-hidden="true">
+        <span class="empty-circle"></span>
+        <span class="status-code">@Model.Code</span>
+        <img class="empty-coins" src="~/images/icons/coins.svg" width="58" height="58" alt="" />
+        <img class="empty-piggy" src="~/images/icons/piggy.svg" width="52" height="52" alt="" />
+        <span class="empty-dot empty-dot-1"></span>
+        <span class="empty-dot empty-dot-2"></span>
+    </div>
+    <p class="eyebrow">Error @Model.Code</p>
+    <h1 id="status-h">@Model.Title</h1>
+    <p>@Model.Message</p>
+    @if (Model.RequestId != null)
+    {
+        <p class="status-request">Request ID: <code>@Model.RequestId</code></p>
+    }
+    <div class="form-actions">
+        <a class="btn btn-primary btn-lg" asp-area="" asp-controller="Home" asp-action="Index">Go to the home page</a>
+        @if (SignInManager.IsSignedIn(User))
+        {
+            <a class="btn btn-ghost btn-lg" asp-area="" asp-controller="Transactions" asp-action="Index">Transactions</a>
+        }
+    </div>
+</section>

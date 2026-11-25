@@ -31,8 +31,10 @@
         @if (SignInManager.IsSignedIn(User))
         {
             var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+            // Only the home page itself counts as Dashboard, not the error pages that HomeController also shows
+            var isHomePage = controller == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index";
             <nav class="pfm-links" aria-label="Main">
-                <a class="pfm-link" href="/" aria-current="@(controller == "Home" ? "page" : null)">Dashboard</a>
+                <a class="pfm-link" href="/" aria-current="@(isHomePage ? "page" : null)">Dashboard</a>
                 <a class="pfm-link" href="/Transactions" aria-current="@(controller == "Transactions" ? "page" : null)">Transactions</a>
                 <a class="pfm-link" href="/Reports" aria-current="@(controller == "Reports" ? "page" : null)">Reports</a>
 

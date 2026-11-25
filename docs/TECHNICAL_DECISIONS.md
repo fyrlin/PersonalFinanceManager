@@ -850,7 +850,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ### D-62 · Login required everywhere except public pages
 **Status:** Done 2026-10-23 (approach changed 2026-10-22, see D-72). `HomeController` carries `[AllowAnonymous]`.
 
-**Note.** The fallback policy also applies to URLs that match no page. For example, `/Privacy` (the real address is `/Home/Privacy`) redirects a logged-out visitor to Login instead of showing 404. Once logged in, the same URL gives 404. This is harmless, and it means the app doesn't reveal which addresses exist.
+**Note.** The fallback policy also applies to URLs that match no page. For example, `/Privacy` (the real address is `/Home/Privacy`) redirects a logged-out visitor to Login instead of showing 404. Once logged in, the same URL gives 404 (since 2026-11-26 with our own "Page not found" page, D-84). This is harmless, and it means the app doesn't reveal which addresses exist.
 
 **Gotcha: scaffolded Identity pages.** Microsoft's built-in Identity pages are marked `[AllowAnonymous]`, but the **scaffolded copies are not**. Under the fallback policy, a scaffolded Register or Login page therefore redirects to Login, so nobody could register. Every scaffolded page that must be public needs `[AllowAnonymous]` added to its `PageModel` class. Register got it on 2026-10-23; Login, ForgotPassword and similar pages need it when they're scaffolded in phase 9 (D-74).
 
@@ -981,7 +981,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ## 11. Testing
 
 ### D-100 · Automated tests in a separate `PersonalFinanceManager.Tests` project
-**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 76 tests: 3 balance unit tests, 17 for the Wallets pages, 26 for the Categories pages, 28 for the Transactions pages, 2 for the home page.
+**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 82 tests: 3 balance unit tests, 17 for the Wallets pages, 26 for the Categories pages, 28 for the Transactions pages, 2 for the home page, 6 for the error page.
 
 **In plain words.** Some mistakes can't be seen by clicking around as one user. The most dangerous one is a page that shows another user's data. Automated tests are small programs that use the application the way a person would and check the result. They can be re-run in seconds after every change, so a bug that was fixed once stays fixed.
 
@@ -1369,6 +1369,31 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 
 ---
 
+### D-84 · Our own error pages ("Page not found" and others)
+**Status:** Done 2026-11-26
+
+**In plain words.** When a page doesn't exist (a mistyped address, a link to a page that isn't built yet such as Profile, or a record that isn't yours), the app shows its own "Page not found" page, with the navbar and the site's look, instead of the browser's plain error screen. Other errors get the same kind of page with a fitting message.
+
+**Technical detail.**
+- **How it's connected:** `app.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}")` in `Program.cs`. When a request ends with an error status and **no content** (e.g. `return NotFound()` in a controller, or an address no page answers), this middleware runs the request again internally at `/Home/HttpStatus?code=404`. The browser never sees a redirect: the address bar keeps the address the user asked for.
+- **`HomeController.HttpStatus(int code)`** shows `Views/Shared/StatusPage.cshtml` and sets `Response.StatusCode = code`, so the response **stays a 404** (not 200). That matters for browsers, search engines and the tests.
+  - `[IgnoreAntiforgeryToken]`: the re-run keeps the original method, so a form POST to a missing page arrives here as a POST. Without the attribute, the global anti-forgery filter (D-61) would answer 400 instead of showing the page.
+  - `[AllowAnonymous]` comes from `HomeController` (D-62).
+- **Messages** (`StatusPageViewModel.For(code)`): 404 "Page not found"; 400 "That didn't work" (e.g. an expired form); 403 "No access"; anything else "Something went wrong".
+- **Unexpected errors (exceptions):** outside Development, `UseExceptionHandler("/Home/Error")` shows the same page with "Something went wrong", status 500, and the request ID (to find the error in the server log). In Development, ASP.NET's detailed error page is shown instead, as before. The template's `Error.cshtml` and `ErrorViewModel` (with its developer-oriented text) were removed.
+- **Someone else's record looks exactly like a missing one:** both return `NotFound()` (D-60), so both get the same page and status. A test checks this.
+- **Navbar:** the error page is rendered by `HomeController`, so `_Layout.cshtml` now marks **Dashboard** as current only for `Home/Index`, not for every Home action.
+- **Logged-out visitors** asking for an unknown address are still sent to Log in first (fallback policy, D-62); after logging in they see this page.
+- **Design:** not in the design. Built from the "No transactions yet" card (D-83): the green circle shows the code (404), with the coins and piggy icons; **Go to the home page**, plus **Transactions** when logged in.
+
+**Alternatives.**
+- *`UseStatusCodePagesWithRedirects`:* sends the browser to a separate error address. The address bar then changes and the final status is 200, which hides the error from browsers and tools.
+- *A catch-all route (`{*path}`) for unknown addresses:* only covers addresses with no page, not `NotFound()` from controllers.
+
+**Trade-offs.** A missing CSS or image file also gets this HTML page as its (404) response; browsers ignore it for files, so nothing visible changes.
+
+---
+
 ## 13. Glossary
 
 | Term | Meaning |
@@ -1427,3 +1452,4 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 | 2026-11-26 | Phase 4 (Categories) done: **D-82** added (`Icon` column + migration `AddCategoryIcon`, the design's 23 icons, list/create/edit/delete, built-ins read-only, case-insensitive duplicate names, type locked and delete blocked while in use). **D-32** rules done; **D-35** partly done; **D-37** category check done; D-56, D-60, D-100 (now 46 tests) and the D-77 icon gap updated. |
 | 2026-11-26 | Phase 5 (Transactions) done: **D-83** added (list with filters and pages, add/edit/delete, wallet and category ownership checks on every save, grouped category dropdown, text amount box, empty states, Unicode output). **D-35, D-36, D-39, D-41** done; D-34, D-56, D-60, D-63, D-79 and D-100 (now 74 tests) updated. |
 | 2026-11-26 | Home page: logged-in users see **Add transaction** / **Transactions** instead of **Sign up** / **Log in** (D-77 known gap, until the Dashboard in phase 8). `HomeTests` added (D-100, now 76 tests). |
+| 2026-11-26 | **D-84** added: our own error page ("Page not found" etc.) via `UseStatusCodePagesWithReExecute` + `HomeController.HttpStatus`, keeping the real status code; the template's `Error.cshtml`/`ErrorViewModel` replaced by `StatusPage.cshtml`/`StatusPageViewModel`; Dashboard highlighted only on the home page. D-62 note and D-100 (now 82 tests) updated. |

@@ -48,6 +48,10 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// An empty error response (e.g. 404 for an unknown address or someone else's record) is
+// replaced by our own page, HomeController.HttpStatus; the browser keeps the address it asked for (D-84)
+app.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}");
+
 app.UseHttpsRedirection();
 app.UseRouting();
 

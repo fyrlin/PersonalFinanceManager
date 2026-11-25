@@ -299,6 +299,14 @@ textarea.input{height:auto;padding:12px 14px;resize:vertical}
 .empty-dot-1{left:8px;top:22px;width:14px;height:14px}
 .empty-dot-2{left:176px;top:110px;width:10px;height:10px}
 
+/* Error pages: "Page not found" etc. (D-84), the empty-state card with the code as its picture */
+.status-page{margin-top:24px}
+.status-page h1{margin:0 0 8px;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.03em}
+.status-page .eyebrow{margin:0 0 8px;color:#0B6E4F}
+.status-code{left:20px;top:10px;width:160px;height:160px;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:800;letter-spacing:-.04em;color:#0B6E4F;font-variant-numeric:tabular-nums}
+.status-page .status-request{font-size:13px;color:#4A5B53}
+.status-page .form-actions{justify-content:center}
+
 /* Add / Edit transaction: a narrow centred page with a back link */
 .narrow-page{max-width:640px;margin:0 auto}
 .back-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px;font-weight:600;text-decoration:none}

@@ -152,6 +152,7 @@ PersonalFinanceManager/
     ├── TestAppFactory.cs               Starts the app in memory with an in-memory database
     ├── TestClients.cs                  Browser-like helpers: sign up, submit forms
     ├── HomeTests.cs                    Home page: visitor vs. logged-in buttons
+    ├── StatusPageTests.cs              Our "Page not found" page and its status codes
     ├── WalletsTests.cs                 Wallet pages, incl. "other users can't see or change it"
     ├── CategoriesTests.cs              Category pages, incl. built-ins read-only and the in-use rules
     ├── TransactionsTests.cs            Transaction pages, filters, paging, and the ownership checks
@@ -168,6 +169,7 @@ PersonalFinanceManager/
 | Sign up, Log in, Log out | `/Identity/Account/Register`, `/Login`, `/Logout` | Everyone |
 | Manage account (email, password) | `/Identity/Account/Manage` | Logged-in users (Microsoft's default design for now) |
 | Privacy | `/Home/Privacy` | Everyone (placeholder text; not linked from the menu yet) |
+| Error pages | any address that doesn't exist, e.g. "Page not found" | Everyone (logged-out visitors are asked to log in first) |
 | Profile | `/Profile` | Logged-in users |
 | Wallets | `/Wallets` | Logged-in users |
 | Categories | `/Categories` | Logged-in users |
