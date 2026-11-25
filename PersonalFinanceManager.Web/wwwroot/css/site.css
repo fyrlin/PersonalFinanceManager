@@ -324,6 +324,46 @@ textarea.input{height:auto;padding:12px 14px;resize:vertical}
 .amount-group .suffix{padding:0 20px;font-size:28px;font-weight:700;color:#4A5B53}
 @media (max-width:640px){.narrow-title{font-size:32px}.tx-form{padding:24px}.filters{padding:16px}}
 
+/* ---------- Reports (Reports board) ---------- */
+.report-eyebrow{margin:0 0 8px}
+.report-title{margin:0 0 24px;font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-.035em}
+.report-controls{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid #6F887C;border-radius:999px;background:#fff;color:#10231C;font-size:14px;font-weight:600;text-decoration:none;transition:background .15s ease}
+.chip:hover{background:#EAF7F0;color:#10231C}
+.chip[aria-current="true"]{background:#0B6E4F;border-color:#0B6E4F;color:#fff}
+.report-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:0}
+.report-filters .input{height:44px;padding:0 12px;font-size:14px;min-width:170px}
+
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:20px;margin-bottom:24px}
+.summary-card{padding:24px;display:flex;flex-direction:column;gap:10px}
+.summary-amount{font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.03em}
+.summary-net{background:#EAF7F0;border-color:#CFE6D9}
+.summary-net .eyebrow{color:#0B6E4F}
+.pos{color:#0B6E4F;font-weight:700}.neg{color:#B84A33;font-weight:700}
+
+.report-section{padding:28px;margin-bottom:24px}
+.report-section h2{margin:0 0 20px;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.report-split{display:flex;flex-wrap:wrap;gap:32px;align-items:center}
+.chart-box{flex:1 1 260px;display:flex;justify-content:center}
+.chart-box canvas{max-width:240px;max-height:240px}
+.table-box{flex:1.4 1 360px;min-width:0;overflow-x:auto}
+.report-empty{margin:0;font-size:15px;color:#3F5148}
+@media (max-width:640px){.report-title{font-size:32px}.report-section{padding:20px}}
+
+/* Report tables */
+.t{width:100%;border-collapse:collapse;font-size:14px}
+.t th{padding:10px 12px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4A5B53;border-bottom:1px solid #E1EAE4;background:#F6FBF8}
+.t td{padding:10px 12px;border-bottom:1px solid #E8F0EB}
+.t .r{text-align:right;font-variant-numeric:tabular-nums}
+.t tfoot td{font-weight:800;border-bottom:0;background:#F6FBF8}
+.t tbody tr:hover{background:#F3FAF6}
+.sw{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px;vertical-align:-1px}
+.t td:first-child{white-space:nowrap}   /* keeps the colour dot next to its name; the table scrolls if needed */
+
+/* Read by screen readers, not shown (e.g. table captions) */
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
 /* Dashed "New …" tile at the end of a card grid */
 .newtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:240px;padding:24px;border:2px dashed #7FA695;border-radius:12px;background:#fff;color:#0B6E4F;text-decoration:none;transition:background .15s ease,border-color .15s ease}
 .newtile:hover{background:#EAF7F0;border-color:#0B6E4F;color:#0B6E4F}

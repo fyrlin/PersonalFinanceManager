@@ -2,7 +2,7 @@
 
 A web application for keeping track of your personal money: what comes in, what goes out, where it goes, and how that changes over time. Think of it as a notes app built specifically for finances — you record your transactions, sort them into categories, and the application turns them into reports and charts.
 
-> **Status:** early development. The database, registration, login, wallets, categories and transactions work, with their final design, and automated tests check them. Reports and charts are next. Each feature below is marked with its current status.
+> **Status:** early development. Registration, login, wallets, categories, transactions and a first Reports page with a chart work, with their final design, and automated tests check them. More charts, the dashboard and the Bulgarian translation are next. Each feature below is marked with its current status.
 > For the reasoning behind every technical choice, see [`docs/TECHNICAL_DECISIONS.md`](docs/TECHNICAL_DECISIONS.md).
 
 ---
@@ -33,8 +33,8 @@ Personal Finance Manager answers these by letting you:
 | **Wallets** | Keep separate balances for each place your money sits: cash, bank accounts, savings, and cards. Each shows its current balance, plus a total across all wallets. A wallet that still has transactions can't be deleted. | Done |
 | **Transactions** | Add, edit, and delete income and expenses with date, amount, wallet, category, and description. Filter by period, wallet, category, and type; 20 per page, newest first. | Done |
 | **Categories** | Built-in income and expense categories (read-only), plus your own custom ones, each with an icon. A category in use can't be deleted or switch between income and expense. | Done |
-| **Reports** | Pick a period and see total income, total expenses, net result, a breakdown per category (with percentages), and a month-by-month summary. | Planned |
-| **Charts** | Expenses by category, income vs. expenses per month, and balance over time. | Planned |
+| **Reports** | Pick a period (this month, last month, this year, or any two dates) and a wallet, and see total income, total expenses, net result, and a breakdown per category with percentages. A month-by-month summary is still to come. | Partly done |
+| **Charts** | Expenses by category (doughnut, done), income vs. expenses per month, and balance over time. Every chart has a table with the same numbers next to it. | Partly done |
 | **Dashboard** | After logging in: this month's numbers, total balance, latest transactions, and a quick chart. | Planned |
 | **Languages** | English first; Bulgarian to follow. | Planned |
 
@@ -75,7 +75,7 @@ These are deliberately **not** part of the current scope, but the design leaves 
 | Database | SQLite, accessed through Entity Framework Core 10 |
 | Authentication | ASP.NET Core Identity |
 | UI | Razor views with the project's own CSS (from the design), Inter font (self-hosted) |
-| Charts | Chart.js |
+| Charts | Chart.js 4.6.1, served from the project itself (no internet needed) |
 | Tests | xUnit, with the app run in memory via `WebApplicationFactory` and an in-memory SQLite database |
 | Currency | Euro (EUR) |
 
@@ -138,21 +138,26 @@ PersonalFinanceManager/
 │   │   ├── Wallets/                    List, New, Edit, Delete (+ _WalletForm, shared by New and Edit)
 │   │   ├── Categories/                 List, New, Edit, Delete (+ _CategoryForm with the icon picker)
 │   │   ├── Transactions/               List with filters, Add, Edit, Delete (+ _TransactionForm)
+│   │   ├── Reports/                    The Reports page (totals, expenses by category, doughnut)
 │   │   └── Shared/                     Layout (navbar, footer) and shared pieces
 │   ├── Areas/Identity/Pages/Account/   Our copies of the Log in and Sign up pages
 │   ├── Models/                         View models used by the pages
-│   ├── Services/                       Calculations that don't depend on a page (BalanceCalculator)
+│   ├── Services/                       Calculations that don't depend on a page (BalanceCalculator, ReportCalculator, ReportPeriod)
 │   └── wwwroot/                        Static files, served as-is to the browser
 │       ├── css/site.css                The design's styles
 │       ├── js/site.js                  Navbar behaviour (menus, mobile burger), filters that apply on change
+│       ├── js/reports.js               Draws the Reports page's chart with Chart.js
 │       ├── fonts/                      Inter font + its licence
 │       ├── images/icons/               The design's 23 icons (SVG): features, wallet types, categories
-│       └── lib/                        Third-party libraries (jQuery, validation, Bootstrap — unused)
+│       └── lib/                        Third-party libraries (Chart.js, jQuery, validation, Bootstrap — unused)
 └── PersonalFinanceManager.Tests/       Automated tests (xUnit)
     ├── TestAppFactory.cs               Starts the app in memory with an in-memory database
     ├── TestClients.cs                  Browser-like helpers: sign up, submit forms
     ├── HomeTests.cs                    Home page: visitor vs. logged-in buttons
     ├── StatusPageTests.cs              Our "Page not found" page and its status codes
+    ├── ReportsTests.cs                 The Reports page: totals, filters, privacy, safe chart data
+    ├── ReportCalculatorTests.cs        Report arithmetic: totals, percentages, chart slices
+    ├── ReportPeriodTests.cs            Period buttons → dates (month ends, New Year, leap years)
     ├── WalletsTests.cs                 Wallet pages, incl. "other users can't see or change it"
     ├── CategoriesTests.cs              Category pages, incl. built-ins read-only and the in-use rules
     ├── TransactionsTests.cs            Transaction pages, filters, paging, and the ownership checks
@@ -187,8 +192,8 @@ PersonalFinanceManager/
 | 3 | Wallets | Done: list with balances and total, create, edit, delete (blocked while transactions exist), the design's Accounts board, 20 automated tests |
 | 4 | Categories | Done: built-in + own categories with icons, create, edit (type locked while in use), delete (blocked while in use), the design's Categories board, 26 automated tests |
 | 5 | Transactions | Done: list with filters (period, wallet, category, type) and pages, add, edit, delete, the design's Transactions, empty-state, Add and Delete boards, 28 automated tests |
-| 6 | First report and first chart: period totals, a per-category table, and the expenses doughnut | Planned |
-| 7 | Full reports: all periods and filters, percentages, monthly summary | Planned |
+| 6 | First report and first chart: period totals, a per-category table, and the expenses doughnut | Done: also all four periods (incl. custom dates), the wallet filter and percentages, which were planned for phase 7; 23 automated tests |
+| 7 | Full reports: ~~all periods and filters, percentages~~ (done in phase 6), monthly summary | Planned |
 | 8 | All charts and the dashboard | Planned |
 | 9 | Demo data, Bulgarian translation, custom design for the remaining account pages (Manage account etc.; Log in and Sign up are already done), removal of the development-only scaffolding packages, final polish | Planned |
 

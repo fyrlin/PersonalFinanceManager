@@ -794,7 +794,7 @@ if (app.Environment.IsDevelopment())
 ---
 
 ### D-56 · Controllers and site structure
-**Status:** In progress: `HomeController`, `WalletsController` (D-79), `CategoriesController` (D-82) and `TransactionsController` (D-83) exist (2026-11-26)
+**Status:** In progress: `HomeController`, `WalletsController` (D-79), `CategoriesController` (D-82), `TransactionsController` (D-83) and `ReportsController` (D-85) exist (2026-11-26); `ProfileController` remains
 
 | Controller | Actions | Notes |
 |---|---|---|
@@ -887,7 +887,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ## 8. Reports and charts
 
 ### D-80 · Reports page design
-**Status:** Planned
+**Status:** Partly done 2026-11-26 (D-85): the periods, the wallet filter, the totals and the per-category table with percentages. The month-by-month summary comes in phase 7.
 
 **In plain words.** You choose a period (and optionally one wallet). The page shows:
 - total income, total expenses, and the difference,
@@ -903,7 +903,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ---
 
 ### D-81 · Chart.js, served locally, data embedded in the page
-**Status:** Planned
+**Status:** Partly done 2026-11-26 (D-85): Chart.js 4.6.1 is in `wwwroot/lib/chart.js/`, and the expenses doughnut with its table is on the Reports page. The bar and line charts come in phases 7–8. *As built:* the data goes into a `<script type="application/json">` block read by `wwwroot/js/reports.js`, rather than a `var data = …` line inside the view, and the doughnut has at most 7 slices (6 + "Everything else").
 
 **In plain words.** Charts are drawn by Chart.js, a widely used, free charting library. Its file is stored in the project itself rather than loaded from the internet, so the app also works offline (useful for a presentation) and doesn't send visitors' data to a third party.
 
@@ -981,7 +981,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
 ## 11. Testing
 
 ### D-100 · Automated tests in a separate `PersonalFinanceManager.Tests` project
-**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 82 tests: 3 balance unit tests, 17 for the Wallets pages, 26 for the Categories pages, 28 for the Transactions pages, 2 for the home page, 6 for the error page.
+**Status:** Done 2026-11-26 (project created with phase 3; every later phase adds its tests). 105 tests: 3 balance unit tests, 17 for the Wallets pages, 26 for the Categories pages, 28 for the Transactions pages, 2 for the home page, 6 for the error page, and for reports 7 calculator, 9 period and 7 page tests.
 
 **In plain words.** Some mistakes can't be seen by clicking around as one user. The most dangerous one is a page that shows another user's data. Automated tests are small programs that use the application the way a person would and check the result. They can be re-run in seconds after every change, so a bug that was fixed once stays fixed.
 
@@ -1003,6 +1003,7 @@ Identity's pages (`/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage`) 
   - `TestClients` acts like a browser: `RegisterAsync` signs up through the real Sign up page (the client then holds the login cookie), and `PostFormAsync` first opens a page to read its anti-forgery token (D-61), then posts the form with it. Clients don't follow redirects, so tests can check *where* a request redirects to.
   - Data the pages can't create yet (transactions, until phase 5) is added directly through `TestAppFactory.WithDb(...)`, which is also how tests check what a request changed.
   - **The ownership tests were checked to work:** with the `UserId` condition temporarily removed from `FindOwnWalletAsync`, the "user B" tests failed as expected, then passed again with it restored.
+- **Reports (phase 6) tests:** calculator: totals, grouping and order, percentages and rounding, no expenses → 0 %, no transactions, ≤ 7 slices kept, more joined into "Everything else"; periods: this month (default), last month (also across New Year), February in a leap year, this year, custom, reversed custom dates, custom without dates, unknown period; page: login required, totals and table for a custom period (excluding other months), no expenses → message and no chart script, wallet filter, another user's transactions never counted (also via their wallet ID), a `</script>` category name stays escaped in the chart data, and the period buttons keep the chosen wallet.
 - **Transactions (phase 5) tests:** anonymous visitors are sent to Log in (4 URLs); a new user sees the empty state; Create saves (with a server-set `CreatedAt`) and the list shows it with date and signed amount; a transaction changes the wallet's balance; `?walletId=` preselects the wallet; bad amounts are refused (0, negative, empty, 3 decimals); a category is required; with no wallets the form asks for one; a description is shown as text, not run as code, with non-Latin letters intact; Edit changes every field incl. the wallet and shows the amount with 2 decimals; Delete removes it and unblocks deleting the wallet; each filter (wallet, type, period, category) and an empty result; newest-first order and 20 per page; and user B: doesn't see A's transactions (also not by filtering on A's wallet), gets 404 on A's Edit/Delete pages and POSTs, can't add into A's wallet, can't use A's category, and can't move their own transaction into A's wallet.
 - **Categories (phase 4) tests:** anonymous visitors are sent to Log in (4 URLs); the list shows the built-ins with their icons; Create saves an own category; `?type=Income` preselects Income; a name that exists for the type is refused (exact, different case, surrounding spaces); the same name with the other type is allowed; an icon outside the list is refused; built-ins give 404 on Edit/Delete pages and hand-made POSTs; Edit changes name, type and icon when unused; Edit refuses a type change but still renames while transactions use it; Delete removes an unused category and is refused while in use; and user B: doesn't see A's category, may reuse its name, gets 404 on its pages, can't edit or delete it, and can't create one in A's name.
 - **Wallets (phase 3) tests:** anonymous visitors are sent to Log in (4 URLs); a new user has the Cash wallet; Create saves and redirects; Create without a name shows the form again and saves nothing; Edit changes the wallet; Delete removes an empty wallet; Delete is refused while transactions exist; the list's balance counts income and expenses; and user B: doesn't see A's wallet in the list, gets 404 on A's Edit and Delete pages, can't edit or delete it with a hand-made POST, and can't create a wallet in A's name by adding a `UserId` field.
@@ -1394,6 +1395,46 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 
 ---
 
+### D-85 · First Reports page: totals, expenses by category, doughnut (phase 6)
+**Status:** Done 2026-11-26
+
+**In plain words.** The Reports page shows, for a chosen period and optionally one wallet: total income, total expenses, the net result, and where the money went, as a doughnut chart next to a table with each category's amount and percentage. The period buttons are This month (the default), Last month, This year and Custom (any two dates). This covers both must-have features, reports and charts, in a first version; the month-by-month comparison and the balance line chart come next (phases 7–8).
+
+**Technical detail.**
+- **Controller:** `ReportsController.Index(period, from, to, walletId)`. All four are query-string parameters, so a report can be bookmarked (D-80).
+  - One database query: the user's transactions (`t.Wallet.UserId == userId`, D-60) in the period, optionally one wallet, with their categories. The sums are then done in C# (D-50). Asking for another user's wallet simply finds nothing.
+- **`Services/ReportPeriod.Resolve(key, from, to, today)`** turns the button into dates: this month = 1st to last day (leap years included); last month = the whole previous month (in January: December of the year before); this year = 1 Jan to 31 Dec; custom = the two dates (missing → this month, reversed → swapped). Unknown values mean this month. `today` is a parameter, not read from the clock inside, so tests can use fixed dates.
+- **`Services/ReportCalculator`** (pure arithmetic, unit-tested, D-100):
+  - `Build(transactions)` → income, expenses, net, and the expenses grouped by category, biggest first.
+  - **Percentages:** category ÷ all expenses × 100, rounded to 1 decimal (halves up). No expenses → 0 %, never a division by zero (D-80). Because each is rounded, they may add up to 99.9 or 100.1; the table's total row says 100 %.
+  - `ChartSlices(rows)`: **at most 7 slices**. With more categories, the 6 biggest keep their slice and the rest are joined into a grey "Everything else". The table still lists every category; its rows that went into "Everything else" get the same grey dot.
+- **Chart.js 4.6.1** (MIT), served from `wwwroot/lib/chart.js/dist/chart.umd.min.js`, with its licence in `wwwroot/lib/chart.js/LICENSE.md` (D-81).
+  - Taken from the official npm package; its SHA-1 checksum was compared with the one npm publishes. 4.6.1 rather than the newest 4.6.2, which was only three days old at the time.
+  - Loaded only on the Reports page, and only when there is something to draw.
+- **Data into the chart (D-81):** the view writes the slices as JSON into `<script type="application/json" id="expense-chart-data">` with `Json.Serialize`, and `wwwroot/js/reports.js` reads it and draws the chart. No extra request, and no JavaScript mixed into the view. `Json.Serialize` escapes `<`, `>` and `&` (as `<`…), so a category called `</script>` can't end the tag early; a test checks this (D-63).
+  - The tooltips show the amount and percentage **already formatted by the server** ("412.60 € · 22.5%"), so they match the table exactly.
+- **Chart look:** a doughnut with the ring thickness of the design (66 % hole), a 2px white gap between slices, no legend (the table, with a colour dot per row, is the legend), a dark tooltip, a short animation, and **no animation for users whose system asks for reduced motion** (`prefers-reduced-motion`).
+  - The canvas has `role="img"` and an `aria-label` listing every slice with its percentage; the table has a caption for screen readers.
+- **Colours:** the design's 7 category colours, assigned biggest-first (`ReportViewModel.SliceColors`); grey `#9DB0A6` for "Everything else" only.
+  - **Checked with a colour-palette validator** (OKLab colour distance), not by eye: neighbouring colours stay distinguishable for protanopia, deuteranopia and tritanopia (worst pair ΔE 14.1; target ≥ 8) and for normal vision (worst ΔE 18.7).
+  - Four colours (light green, light blue, yellow, pink) have less than 3:1 contrast against white. Telling them apart doesn't depend on that contrast, but the validator's rule for that case is that every number must also be readable as text, and the table provides that. The validator also flags some of the design's colours as outside its preferred lightness/saturation band; that's a style rule of the validator's reference palette, and the design's colours were kept.
+- **Empty period:** "No expenses in this period." instead of the chart and table; the totals still show (e.g. income only).
+- **Signs:** income `+`, expenses `−` (a real minus sign); the net is green when ≥ 0, red when below. In the HTML, ASP.NET always writes `+` as `&#x2B;`; browsers show it as `+`.
+- **Design (Reports board):** the period label as eyebrow ("October 2026"), the period chips, the wallet dropdown, the three summary cards (the Net card tinted green), and the "Expenses by category" card with chart and table. The board's "Income vs. expenses" and "Balance over time" cards come in phases 7–8.
+  - **Not in the design:** the From/To boxes that appear when Custom is chosen (they reload the report on change, like the transaction filters, D-83).
+- **Checked:** 23 new automated tests (D-100): 7 for the calculator, 9 for the periods, 7 for the page. Also headless Firefox screenshots of the report at 1280 px and 390 px, with the chart drawn.
+
+**Alternatives.**
+- *Summing in SQL with `GroupBy`:* SQLite stores decimals as text and can't add them reliably (D-40, D-50).
+- *Colours fixed per category* (Food always green, …) instead of biggest-first: steadier between periods, but custom categories would need colours too, and two categories could end up with similar colours side by side. Biggest-first is how the design does it, and the table always shows which is which.
+- *Chart.js from a CDN:* simpler, but needs internet and tells a third party who visits (D-81).
+
+**Trade-offs.**
+- A category's colour can change between periods, because colours follow the order of size.
+- Very small slices are hard to hover; the table has the exact numbers.
+
+---
+
 ## 13. Glossary
 
 | Term | Meaning |
@@ -1453,3 +1494,4 @@ Switching to automatic per-user filtering (D-60) and "login required by default"
 | 2026-11-26 | Phase 5 (Transactions) done: **D-83** added (list with filters and pages, add/edit/delete, wallet and category ownership checks on every save, grouped category dropdown, text amount box, empty states, Unicode output). **D-35, D-36, D-39, D-41** done; D-34, D-56, D-60, D-63, D-79 and D-100 (now 74 tests) updated. |
 | 2026-11-26 | Home page: logged-in users see **Add transaction** / **Transactions** instead of **Sign up** / **Log in** (D-77 known gap, until the Dashboard in phase 8). `HomeTests` added (D-100, now 76 tests). |
 | 2026-11-26 | **D-84** added: our own error page ("Page not found" etc.) via `UseStatusCodePagesWithReExecute` + `HomeController.HttpStatus`, keeping the real status code; the template's `Error.cshtml`/`ErrorViewModel` replaced by `StatusPage.cshtml`/`StatusPageViewModel`; Dashboard highlighted only on the home page. D-62 note and D-100 (now 82 tests) updated. |
+| 2026-11-26 | Phase 6 (first report + chart) done: **D-85** added (Reports page with period buttons incl. custom dates, wallet filter, totals, expenses by category with percentages, Chart.js 4.6.1 doughnut, colours validated for colour blindness). D-80 and D-81 partly done (with as-built notes); D-56 and D-100 (now 105 tests) updated. |
