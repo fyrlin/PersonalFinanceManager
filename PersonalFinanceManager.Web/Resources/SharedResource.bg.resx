@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bulgarian texts of the app (D-91). Each "name" is the English text used in the code; "value" is
+     what Bulgarian users see. English needs no file: the key itself is the English text.
+     A test (TranslationTests) checks that every text in the code has an entry here. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="(optional)" xml:space="preserve"><value>(по желание)</value></data>
+  <data name="A file with your profile, wallets, categories and every transaction (JSON format, readable by other programs)." xml:space="preserve"><value>Файл с вашия профил, портфейли, категории и всички транзакции (във формат JSON, който може да се чете от други програми).</value></data>
+  <data name="Account locked" xml:space="preserve"><value>Профилът е заключен</value></data>
+  <data name="Account locked for a moment" xml:space="preserve"><value>Профилът е временно заключен</value></data>
+  <data name="Account pages" xml:space="preserve"><value>Страници на профила</value></data>
+  <data name="Across {0} categories" xml:space="preserve"><value>В {0} категории</value></data>
+  <data name="Across {0} category" xml:space="preserve"><value>В {0} категория</value></data>
+  <data name="Across {0} wallet" xml:space="preserve"><value>В {0} портфейл</value></data>
+  <data name="Across {0} wallets" xml:space="preserve"><value>В {0} портфейла</value></data>
+  <data name="Actions" xml:space="preserve"><value>Действия</value></data>
+  <data name="Add transaction" xml:space="preserve"><value>Добави транзакция</value></data>
+  <data name="Add your first income or expense and it will show up here, ready to sort and filter." xml:space="preserve"><value>Добавете първия си приход или разход и той ще се появи тук, готов за сортиране и филтриране.</value></data>
+  <data name="Add your first one" xml:space="preserve"><value>Добавете първата</value></data>
+  <data name="All" xml:space="preserve"><value>Всички</value></data>
+  <data name="All categories" xml:space="preserve"><value>Всички категории</value></data>
+  <data name="All wallets" xml:space="preserve"><value>Всички портфейли</value></data>
+  <data name="Already have an account?" xml:space="preserve"><value>Вече имате профил?</value></data>
+  <data name="Amount" xml:space="preserve"><value>Сума</value></data>
+  <data name="An account with the email {0} already exists." xml:space="preserve"><value>Вече има профил с имейл {0}.</value></data>
+  <data name="An unexpected error happened on our side. Please try again in a moment." xml:space="preserve"><value>Възникна неочаквана грешка при нас. Моля, опитайте отново след малко.</value></data>
+  <data name="Another account already uses this email." xml:space="preserve"><value>Друг профил вече използва този имейл.</value></data>
+  <data name="Apply" xml:space="preserve"><value>Приложи</value></data>
+  <data name="Are you sure?" xml:space="preserve"><value>Сигурни ли сте?</value></data>
+  <data name="At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a symbol." xml:space="preserve"><value>Поне 8 знака, с главна буква, малка буква, цифра и символ.</value></data>
+  <data name="Back to categories" xml:space="preserve"><value>Обратно към категориите</value></data>
+  <data name="Back to Log in" xml:space="preserve"><value>Обратно към вход</value></data>
+  <data name="Back to wallets" xml:space="preserve"><value>Обратно към портфейлите</value></data>
+  <data name="Balance" xml:space="preserve"><value>Наличност</value></data>
+  <data name="Balance over time" xml:space="preserve"><value>Наличност във времето</value></data>
+  <data name="Bank" xml:space="preserve"><value>Банка</value></data>
+  <data name="Built-in" xml:space="preserve"><value>Вградена</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Отказ</value></data>
+  <data name="Card" xml:space="preserve"><value>Карта</value></data>
+  <data name="Cash" xml:space="preserve"><value>В брой</value></data>
+  <data name="Categories" xml:space="preserve"><value>Категории</value></data>
+  <data name="Category" xml:space="preserve"><value>Категория</value></data>
+  <data name="Category created" xml:space="preserve"><value>Категорията е създадена</value></data>
+  <data name="Category deleted" xml:space="preserve"><value>Категорията е изтрита</value></data>
+  <data name="Category saved" xml:space="preserve"><value>Категорията е запазена</value></data>
+  <data name="Change" xml:space="preserve"><value>Промяна</value></data>
+  <data name="Change email" xml:space="preserve"><value>Смяна на имейл</value></data>
+  <data name="Change password" xml:space="preserve"><value>Смяна на парола</value></data>
+  <data name="Charts" xml:space="preserve"><value>Графики</value></data>
+  <data name="Check your Reports at the end of each month" xml:space="preserve"><value>Преглеждайте отчетите си в края на всеки месец</value></data>
+  <data name="Choose a category" xml:space="preserve"><value>Изберете категория</value></data>
+  <data name="Choose a category so this shows up in your reports." xml:space="preserve"><value>Изберете категория, за да се вижда в отчетите ви.</value></data>
+  <data name="Choose a wallet." xml:space="preserve"><value>Изберете портфейл.</value></data>
+  <data name="Choose one of your categories." xml:space="preserve"><value>Изберете една от вашите категории.</value></data>
+  <data name="Choose one of your wallets." xml:space="preserve"><value>Изберете един от вашите портфейли.</value></data>
+  <data name="Close menu" xml:space="preserve"><value>Затвори менюто</value></data>
+  <data name="Confirm new password" xml:space="preserve"><value>Повторете новата парола</value></data>
+  <data name="Confirm password" xml:space="preserve"><value>Повторете паролата</value></data>
+  <data name="Create a category for bills that repeat every month" xml:space="preserve"><value>Създайте категория за сметките, които се повтарят всеки месец</value></data>
+  <data name="Create account" xml:space="preserve"><value>Създай профил</value></data>
+  <data name="Create an account" xml:space="preserve"><value>Създайте профил</value></data>
+  <data name="Create category" xml:space="preserve"><value>Създай категория</value></data>
+  <data name="Create wallet" xml:space="preserve"><value>Създай портфейл</value></data>
+  <data name="Current balance" xml:space="preserve"><value>Текуща наличност</value></data>
+  <data name="Current email" xml:space="preserve"><value>Текущ имейл</value></data>
+  <data name="Current password" xml:space="preserve"><value>Текуща парола</value></data>
+  <data name="Custom" xml:space="preserve"><value>Избран период</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>Табло</value></data>
+  <data name="Date" xml:space="preserve"><value>Дата</value></data>
+  <data name="Delete" xml:space="preserve"><value>Изтрий</value></data>
+  <data name="Delete account" xml:space="preserve"><value>Изтриване на профила</value></data>
+  <data name="Delete category" xml:space="preserve"><value>Изтрий категорията</value></data>
+  <data name="Delete my account" xml:space="preserve"><value>Изтрий профила ми</value></data>
+  <data name="Delete them or move them to another wallet first." xml:space="preserve"><value>Първо ги изтрийте или ги преместете в друг портфейл.</value></data>
+  <data name="Delete transaction" xml:space="preserve"><value>Изтрий транзакцията</value></data>
+  <data name="Delete wallet" xml:space="preserve"><value>Изтрий портфейла</value></data>
+  <data name="Delete your account" xml:space="preserve"><value>Изтриване на профила</value></data>
+  <data name="Delete {0}" xml:space="preserve"><value>Изтрий {0}</value></data>
+  <data name="Description" xml:space="preserve"><value>Описание</value></data>
+  <data name="Doughnut chart of expenses:" xml:space="preserve"><value>Кръгова диаграма на разходите:</value></data>
+  <data name="Doughnut chart of {0} expenses:" xml:space="preserve"><value>Кръгова диаграма на разходите за {0}:</value></data>
+  <data name="Doughnut, bar and line charts that always come with the numbers behind them." xml:space="preserve"><value>Кръгови, стълбови и линейни графики, винаги заедно с числата зад тях.</value></data>
+  <data name="Download" xml:space="preserve"><value>Изтегли</value></data>
+  <data name="Download or delete your data" xml:space="preserve"><value>Изтегляне или изтриване на данните ви</value></data>
+  <data name="Download your data" xml:space="preserve"><value>Изтегляне на данните ви</value></data>
+  <data name="Edit" xml:space="preserve"><value>Редактирай</value></data>
+  <data name="Edit category" xml:space="preserve"><value>Редактиране на категория</value></data>
+  <data name="Edit transaction" xml:space="preserve"><value>Редактиране на транзакция</value></data>
+  <data name="Edit wallet" xml:space="preserve"><value>Редактиране на портфейл</value></data>
+  <data name="Edit {0}" xml:space="preserve"><value>Редактирай {0}</value></data>
+  <data name="Email" xml:space="preserve"><value>Имейл</value></data>
+  <data name="End of" xml:space="preserve"><value>Край на</value></data>
+  <data name="End of month, all wallets" xml:space="preserve"><value>Край на месеца, всички портфейли</value></data>
+  <data name="End of month, this wallet" xml:space="preserve"><value>Край на месеца, този портфейл</value></data>
+  <data name="End of {0}" xml:space="preserve"><value>Край на {0}</value></data>
+  <data name="Enter a valid email address." xml:space="preserve"><value>Въведете валиден имейл адрес.</value></data>
+  <data name="Enter an amount greater than 0." xml:space="preserve"><value>Въведете сума, по-голяма от 0.</value></data>
+  <data name="Entertainment" xml:space="preserve"><value>Развлечения</value></data>
+  <data name="Error {0}" xml:space="preserve"><value>Грешка {0}</value></data>
+  <data name="Everything else" xml:space="preserve"><value>Всичко останало</value></data>
+  <data name="Everything you enter is stored only for your own account; other users can't see it." xml:space="preserve"><value>Всичко, което въвеждате, се пази само за вашия профил; другите потребители не могат да го видят.</value></data>
+  <data name="Everything you need, nothing you don't" xml:space="preserve"><value>Всичко нужно, нищо излишно</value></data>
+  <data name="Expense" xml:space="preserve"><value>Разход</value></data>
+  <data name="Expenses" xml:space="preserve"><value>Разходи</value></data>
+  <data name="Expenses by category" xml:space="preserve"><value>Разходи по категории</value></data>
+  <data name="Filter transactions" xml:space="preserve"><value>Филтриране на транзакциите</value></data>
+  <data name="Food" xml:space="preserve"><value>Храна</value></data>
+  <data name="Freelance" xml:space="preserve"><value>Хонорари</value></data>
+  <data name="From" xml:space="preserve"><value>От</value></data>
+  <data name="Full name" xml:space="preserve"><value>Име и фамилия</value></data>
+  <data name="Gifts" xml:space="preserve"><value>Подаръци</value></data>
+  <data name="Go to the home page" xml:space="preserve"><value>Към началната страница</value></data>
+  <data name="Grouped bar chart of income and expenses per month, {0}:" xml:space="preserve"><value>Стълбова диаграма на приходите и разходите по месеци, {0}:</value></data>
+  <data name="Health" xml:space="preserve"><value>Здраве</value></data>
+  <data name="Home" xml:space="preserve"><value>Начало</value></data>
+  <data name="How much was in this wallet when you added it, in euro. Can be negative, e.g. for a credit card." xml:space="preserve"><value>Колко пари е имало в портфейла, когато сте го добавили, в евро. Може да е отрицателно, например за кредитна карта.</value></data>
+  <data name="Icon" xml:space="preserve"><value>Икона</value></data>
+  <data name="Income" xml:space="preserve"><value>Приход</value></data>
+  <data name="Income (total)" xml:space="preserve"><value>Приходи</value></data>
+  <data name="Income minus expenses" xml:space="preserve"><value>Приходи минус разходи</value></data>
+  <data name="Income vs. expenses" xml:space="preserve"><value>Приходи и разходи</value></data>
+  <data name="Income, expenses and net per month" xml:space="preserve"><value>Приходи, разходи и резултат по месеци</value></data>
+  <data name="It still has {0} transaction." xml:space="preserve"><value>В него все още има {0} транзакция.</value></data>
+  <data name="It still has {0} transactions." xml:space="preserve"><value>В него все още има {0} транзакции.</value></data>
+  <data name="Keep cash and savings in separate wallets" xml:space="preserve"><value>Дръжте парите в брой и спестяванията в отделни портфейли</value></data>
+  <data name="Keep Cash, Bank, Savings and Card side by side, each with its own balance." xml:space="preserve"><value>Пари в брой, банка, спестявания и карта едно до друго, всяко със своя наличност.</value></data>
+  <data name="Keep it" xml:space="preserve"><value>Запази</value></data>
+  <data name="Know where your money goes" xml:space="preserve"><value>Знайте къде отиват парите ви</value></data>
+  <data name="Language" xml:space="preserve"><value>Език</value></data>
+  <data name="Last month" xml:space="preserve"><value>Миналия месец</value></data>
+  <data name="Latest transactions" xml:space="preserve"><value>Последни транзакции</value></data>
+  <data name="Line chart of the total balance at the end of each month, from {0} € at the end of {1} to {2} € at the end of {3}." xml:space="preserve"><value>Линейна графика на общата наличност в края на всеки месец, от {0} € в края на {1} до {2} € в края на {3}.</value></data>
+  <data name="Log in" xml:space="preserve"><value>Вход</value></data>
+  <data name="Log in again" xml:space="preserve"><value>Влезте отново</value></data>
+  <data name="Log income and expenses in seconds, with a date, a wallet and a short note." xml:space="preserve"><value>Записвайте приходи и разходи за секунди, с дата, портфейл и кратка бележка.</value></data>
+  <data name="Log out" xml:space="preserve"><value>Изход</value></data>
+  <data name="Log out?" xml:space="preserve"><value>Изход от профила?</value></data>
+  <data name="Login and security" xml:space="preserve"><value>Вход и сигурност</value></data>
+  <data name="Main" xml:space="preserve"><value>Основно меню</value></data>
+  <data name="Manage" xml:space="preserve"><value>Управление</value></data>
+  <data name="Month" xml:space="preserve"><value>Месец</value></data>
+  <data name="Move them to another category or delete them first." xml:space="preserve"><value>Първо ги преместете в друга категория или ги изтрийте.</value></data>
+  <data name="Multiple wallets" xml:space="preserve"><value>Няколко портфейла</value></data>
+  <data name="Name" xml:space="preserve"><value>Име</value></data>
+  <data name="Net" xml:space="preserve"><value>Резултат</value></data>
+  <data name="New category" xml:space="preserve"><value>Нова категория</value></data>
+  <data name="New email" xml:space="preserve"><value>Нов имейл</value></data>
+  <data name="New here?" xml:space="preserve"><value>Нови сте тук?</value></data>
+  <data name="New password" xml:space="preserve"><value>Нова парола</value></data>
+  <data name="New wallet" xml:space="preserve"><value>Нов портфейл</value></data>
+  <data name="Next" xml:space="preserve"><value>Следваща</value></data>
+  <data name="No access" xml:space="preserve"><value>Нямате достъп</value></data>
+  <data name="No balance history for these months yet." xml:space="preserve"><value>Все още няма история на наличността за тези месеци.</value></data>
+  <data name="No card numbers, IBANs or banking passwords are asked for or stored." xml:space="preserve"><value>Не се изискват и не се пазят номера на карти, IBAN или банкови пароли.</value></data>
+  <data name="No expenses in this period." xml:space="preserve"><value>Няма разходи за този период.</value></data>
+  <data name="No expenses yet this month." xml:space="preserve"><value>Все още няма разходи този месец.</value></data>
+  <data name="No transactions in these months." xml:space="preserve"><value>Няма транзакции през тези месеци.</value></data>
+  <data name="No transactions match these filters" xml:space="preserve"><value>Няма транзакции, отговарящи на тези филтри</value></data>
+  <data name="No transactions yet" xml:space="preserve"><value>Все още няма транзакции</value></data>
+  <data name="No transactions yet." xml:space="preserve"><value>Все още няма транзакции.</value></data>
+  <data name="Open menu" xml:space="preserve"><value>Отвори менюто</value></data>
+  <data name="Other" xml:space="preserve"><value>Други</value></data>
+  <data name="Other income" xml:space="preserve"><value>Други приходи</value></data>
+  <data name="Page not found" xml:space="preserve"><value>Страницата не е намерена</value></data>
+  <data name="Password" xml:space="preserve"><value>Парола</value></data>
+  <data name="Passwords are stored hashed, never in readable form." xml:space="preserve"><value>Паролите се пазят хеширани, никога в четим вид.</value></data>
+  <data name="Passwords must be at least {0} characters." xml:space="preserve"><value>Паролата трябва да е поне {0} знака.</value></data>
+  <data name="Passwords must have at least one digit ('0'-'9')." xml:space="preserve"><value>Паролата трябва да съдържа поне една цифра ('0'–'9').</value></data>
+  <data name="Passwords must have at least one lowercase letter ('a'-'z')." xml:space="preserve"><value>Паролата трябва да съдържа поне една малка латинска буква ('a'–'z').</value></data>
+  <data name="Passwords must have at least one symbol, such as - or !." xml:space="preserve"><value>Паролата трябва да съдържа поне един символ, например - или !.</value></data>
+  <data name="Passwords must have at least one uppercase letter ('A'-'Z')." xml:space="preserve"><value>Паролата трябва да съдържа поне една главна латинска буква ('A'–'Z').</value></data>
+  <data name="Period" xml:space="preserve"><value>Период</value></data>
+  <data name="Personal data" xml:space="preserve"><value>Лични данни</value></data>
+  <data name="Personal Finance Manager, home" xml:space="preserve"><value>Personal Finance Manager, начало</value></data>
+  <data name="Personal finance, kept simple" xml:space="preserve"><value>Личните финанси, просто</value></data>
+  <data name="Pick an icon from the list." xml:space="preserve"><value>Изберете икона от списъка.</value></data>
+  <data name="Pick an icon." xml:space="preserve"><value>Изберете икона.</value></data>
+  <data name="Preferred bank" xml:space="preserve"><value>Предпочитана банка</value></data>
+  <data name="Previous" xml:space="preserve"><value>Предишна</value></data>
+  <data name="Privacy" xml:space="preserve"><value>Поверителност</value></data>
+  <data name="Private &amp; secure" xml:space="preserve"><value>Лично и сигурно</value></data>
+  <data name="Profile" xml:space="preserve"><value>Профил</value></data>
+  <data name="Profile saved" xml:space="preserve"><value>Профилът е запазен</value></data>
+  <data name="Quick actions" xml:space="preserve"><value>Бързи действия</value></data>
+  <data name="Quick tips" xml:space="preserve"><value>Бързи съвети</value></data>
+  <data name="Record what comes in and goes out, sort it your own way, and see the whole picture in simple reports." xml:space="preserve"><value>Записвайте какво влиза и излиза, подреждайте го по свой начин и вижте цялата картина в прости отчети.</value></data>
+  <data name="Remember me" xml:space="preserve"><value>Запомни ме</value></data>
+  <data name="Removes your account and all your wallets, categories and transactions for good. This can't be undone." xml:space="preserve"><value>Премахва завинаги профила ви и всичките ви портфейли, категории и транзакции. Това не може да бъде отменено.</value></data>
+  <data name="Rent" xml:space="preserve"><value>Наем</value></data>
+  <data name="Reports" xml:space="preserve"><value>Отчети</value></data>
+  <data name="Request ID:" xml:space="preserve"><value>Номер на заявката:</value></data>
+  <data name="Reset" xml:space="preserve"><value>Изчисти</value></data>
+  <data name="Reset filters" xml:space="preserve"><value>Изчисти филтрите</value></data>
+  <data name="Salary" xml:space="preserve"><value>Заплата</value></data>
+  <data name="Save changes" xml:space="preserve"><value>Запази промените</value></data>
+  <data name="Save transaction" xml:space="preserve"><value>Запази транзакцията</value></data>
+  <data name="Savings" xml:space="preserve"><value>Спестявания</value></data>
+  <data name="See any month or year at a glance: income, expenses and what is left." xml:space="preserve"><value>Вижте всеки месец или година с един поглед: приходи, разходи и какво остава.</value></data>
+  <data name="See you next time." xml:space="preserve"><value>До нови срещи.</value></data>
+  <data name="Share" xml:space="preserve"><value>Дял</value></data>
+  <data name="Shopping" xml:space="preserve"><value>Пазаруване</value></data>
+  <data name="Showing {0}–{1} of {2} transaction" xml:space="preserve"><value>Показани {0}–{1} от {2} транзакция</value></data>
+  <data name="Showing {0}–{1} of {2} transactions" xml:space="preserve"><value>Показани {0}–{1} от {2} транзакции</value></data>
+  <data name="Sign up" xml:space="preserve"><value>Регистрация</value></data>
+  <data name="Something went wrong" xml:space="preserve"><value>Нещо се обърка</value></data>
+  <data name="Start for free in a minute" xml:space="preserve"><value>Започнете безплатно за минута</value></data>
+  <data name="Start with the built-in ones, then add your own with an icon you like." xml:space="preserve"><value>Започнете с вградените, после добавете свои с икона по ваш избор.</value></data>
+  <data name="Starting balance" xml:space="preserve"><value>Начална наличност</value></data>
+  <data name="Summary" xml:space="preserve"><value>Обобщение</value></data>
+  <data name="That didn't work" xml:space="preserve"><value>Не се получи</value></data>
+  <data name="That email and password don't match. Please try again." xml:space="preserve"><value>Имейлът и паролата не съвпадат. Моля, опитайте отново.</value></data>
+  <data name="That password isn't right." xml:space="preserve"><value>Паролата не е вярна.</value></data>
+  <data name="The field must be a number." xml:space="preserve"><value>Полето трябва да е число.</value></data>
+  <data name="The new password and confirmation password do not match." xml:space="preserve"><value>Новата парола и повторението ѝ не съвпадат.</value></data>
+  <data name="The passwords don't match." xml:space="preserve"><value>Паролите не съвпадат.</value></data>
+  <data name="The request couldn't be processed. If you were sending a form, it may have expired: go back, refresh the page and try again." xml:space="preserve"><value>Заявката не можа да бъде обработена. Ако сте изпращали формуляр, той може да е изтекъл: върнете се, презаредете страницата и опитайте отново.</value></data>
+  <data name="The type can't be changed while transactions use this category." xml:space="preserve"><value>Видът не може да се променя, докато транзакции използват тази категория.</value></data>
+  <data name="The value '{0}' is not valid for {1}." xml:space="preserve"><value>Стойността „{0}“ не е валидна за „{1}“.</value></data>
+  <data name="The value '{0}' is not valid." xml:space="preserve"><value>Стойността „{0}“ не е валидна.</value></data>
+  <data name="The {0} field is required." xml:space="preserve"><value>Полето „{0}“ е задължително.</value></data>
+  <data name="The {0} must be at least {2} and at max {1} characters long." xml:space="preserve"><value>„{0}“ трябва да е между {2} и {1} знака.</value></data>
+  <data name="There is already an expense category called &quot;{0}&quot;." xml:space="preserve"><value>Вече има разходна категория „{0}“.</value></data>
+  <data name="There is already an income category called &quot;{0}&quot;." xml:space="preserve"><value>Вече има приходна категория „{0}“.</value></data>
+  <data name="There were too many wrong passwords in a row, so this account is locked for 5 minutes to keep it safe. Please try again after that." xml:space="preserve"><value>Въведени бяха твърде много грешни пароли подред, затова профилът е заключен за 5 минути за ваша сигурност. Моля, опитайте отново след това.</value></data>
+  <data name="This category can't be deleted yet" xml:space="preserve"><value>Тази категория още не може да бъде изтрита</value></data>
+  <data name="This category will be removed. This can't be undone." xml:space="preserve"><value>Тази категория ще бъде премахната. Това не може да бъде отменено.</value></data>
+  <data name="This is also what you log in with." xml:space="preserve"><value>С него и влизате в профила си.</value></data>
+  <data name="This month" xml:space="preserve"><value>Този месец</value></data>
+  <data name="This month at a glance" xml:space="preserve"><value>Този месец с един поглед</value></data>
+  <data name="This month's expenses" xml:space="preserve"><value>Разходи този месец</value></data>
+  <data name="This month's income" xml:space="preserve"><value>Приходи този месец</value></data>
+  <data name="This transaction will be removed from your records and from your reports. This can't be undone." xml:space="preserve"><value>Тази транзакция ще бъде премахната от записите и отчетите ви. Това не може да бъде отменено.</value></data>
+  <data name="This wallet can't be deleted yet" xml:space="preserve"><value>Този портфейл още не може да бъде изтрит</value></data>
+  <data name="This wallet will be removed. This can't be undone." xml:space="preserve"><value>Този портфейл ще бъде премахнат. Това не може да бъде отменено.</value></data>
+  <data name="This year" xml:space="preserve"><value>Тази година</value></data>
+  <data name="To" xml:space="preserve"><value>До</value></data>
+  <data name="Total" xml:space="preserve"><value>Общо</value></data>
+  <data name="Total across all wallets" xml:space="preserve"><value>Общо във всички портфейли</value></data>
+  <data name="Total balance" xml:space="preserve"><value>Обща наличност</value></data>
+  <data name="Total balance at the end of each month" xml:space="preserve"><value>Обща наличност в края на всеки месец</value></data>
+  <data name="Track transactions" xml:space="preserve"><value>Следете транзакциите си</value></data>
+  <data name="Transaction deleted" xml:space="preserve"><value>Транзакцията е изтрита</value></data>
+  <data name="Transaction list" xml:space="preserve"><value>Списък с транзакции</value></data>
+  <data name="Transaction saved" xml:space="preserve"><value>Транзакцията е запазена</value></data>
+  <data name="Transactions" xml:space="preserve"><value>Транзакции</value></data>
+  <data name="Transactions use this category, so its type can't change." xml:space="preserve"><value>Транзакции използват тази категория, затова видът ѝ не може да се променя.</value></data>
+  <data name="Transport" xml:space="preserve"><value>Транспорт</value></data>
+  <data name="Try a longer period, or another wallet or category." xml:space="preserve"><value>Опитайте с по-дълъг период или с друг портфейл или категория.</value></data>
+  <data name="Type" xml:space="preserve"><value>Вид</value></data>
+  <data name="Up to 200 characters." xml:space="preserve"><value>До 200 знака.</value></data>
+  <data name="Update password" xml:space="preserve"><value>Смени паролата</value></data>
+  <data name="Use at most 2 decimal places." xml:space="preserve"><value>Използвайте най-много 2 знака след десетичната запетая.</value></data>
+  <data name="Utilities" xml:space="preserve"><value>Сметки за дома</value></data>
+  <data name="View all" xml:space="preserve"><value>Виж всички</value></data>
+  <data name="View {0} transactions" xml:space="preserve"><value>Виж транзакциите в {0}</value></data>
+  <data name="Wallet" xml:space="preserve"><value>Портфейл</value></data>
+  <data name="Wallet created" xml:space="preserve"><value>Портфейлът е създаден</value></data>
+  <data name="Wallet deleted" xml:space="preserve"><value>Портфейлът е изтрит</value></data>
+  <data name="Wallet saved" xml:space="preserve"><value>Портфейлът е запазен</value></data>
+  <data name="Wallets" xml:space="preserve"><value>Портфейли</value></data>
+  <data name="We couldn't find this page. The address may be mistyped, or the page doesn't exist (yet)." xml:space="preserve"><value>Не открихме тази страница. Адресът може да е сгрешен или страницата (все още) не съществува.</value></data>
+  <data name="Welcome back" xml:space="preserve"><value>Добре дошли отново</value></data>
+  <data name="What you get" xml:space="preserve"><value>Какво получавате</value></data>
+  <data name="Workplace" xml:space="preserve"><value>Месторабота</value></data>
+  <data name="You can download all your data, or delete your account with all its data, at any time from your Profile." xml:space="preserve"><value>Можете по всяко време да изтеглите всичките си данни или да изтриете профила си с всичките му данни от страницата „Профил“.</value></data>
+  <data name="You don't have permission to open this page." xml:space="preserve"><value>Нямате права да отворите тази страница.</value></data>
+  <data name="You need a wallet before you can add a transaction." xml:space="preserve"><value>Нужен ви е портфейл, преди да добавите транзакция.</value></data>
+  <data name="You're logged out" xml:space="preserve"><value>Излязохте от профила си</value></data>
+  <data name="Your account" xml:space="preserve"><value>Вашият профил</value></data>
+  <data name="Your account, wallets, categories and transactions will be deleted for good. This can't be undone. You can download your data first." xml:space="preserve"><value>Профилът ви, портфейлите, категориите и транзакциите ще бъдат изтрити завинаги. Това не може да бъде отменено. Можете първо да изтеглите данните си.</value></data>
+  <data name="Your email has been changed. Use the new one to log in." xml:space="preserve"><value>Имейлът ви е сменен. Използвайте новия, за да влизате.</value></data>
+  <data name="Your email is unchanged." xml:space="preserve"><value>Имейлът ви не е променен.</value></data>
+  <data name="Your email is your login, so it can't be changed here." xml:space="preserve"><value>Имейлът е вашето потребителско име, затова не може да се сменя тук.</value></data>
+  <data name="Your own categories" xml:space="preserve"><value>Ваши собствени категории</value></data>
+  <data name="Your password" xml:space="preserve"><value>Вашата парола</value></data>
+  <data name="Your password has been changed." xml:space="preserve"><value>Паролата ви е сменена.</value></data>
+  <data name="Your records stay yours, behind your own login." xml:space="preserve"><value>Записите ви остават ваши, зад вашия собствен вход.</value></data>
+  <data name="{0} can be at most {1} characters long." xml:space="preserve"><value>„{0}“ може да е най-много {1} знака.</value></data>
+  <data name="{0} must be a number." xml:space="preserve"><value>„{0}“ трябва да е число.</value></data>
+  <data name="{0} must be between {1} and {2}." xml:space="preserve"><value>„{0}“ трябва да е между {1} и {2}.</value></data>
+  <data name="{0} transaction" xml:space="preserve"><value>{0} транзакция</value></data>
+  <data name="{0} transaction uses it." xml:space="preserve"><value>{0} транзакция я използва.</value></data>
+  <data name="{0} transactions" xml:space="preserve"><value>{0} транзакции</value></data>
+  <data name="{0} transactions use it." xml:space="preserve"><value>{0} транзакции я използват.</value></data>
+  <data name="{0} wallet" xml:space="preserve"><value>{0} портфейл</value></data>
+  <data name="{0} wallets" xml:space="preserve"><value>{0} портфейла</value></data>
+  <data name="{0}: income {1} €, expenses {2} €" xml:space="preserve"><value>{0}: приходи {1} €, разходи {2} €</value></data>
+</root>

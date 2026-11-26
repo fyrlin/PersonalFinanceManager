@@ -4,9 +4,9 @@
     var active = ViewData["ActivePage"] as string;
     string? Current(string page) => active == page ? "true" : null;
 }
-<nav class="chips account-tabs" aria-label="Account pages">
-    <a class="chip" asp-area="" asp-controller="Profile" asp-action="Index">Profile</a>
-    <a class="chip" aria-current="@Current(ManageNavPages.ChangePassword)" asp-page="./ChangePassword">Password</a>
-    <a class="chip" aria-current="@Current(ManageNavPages.Email)" asp-page="./Email">Email</a>
-    <a class="chip" aria-current="@Current(ManageNavPages.PersonalData)" asp-page="./PersonalData">Personal data</a>
+<nav class="chips account-tabs" aria-label="@L["Account pages"]">
+    <a class="chip" asp-area="" asp-controller="Profile" asp-action="Index">@L["Profile"]</a>
+    <a class="chip" aria-current="@Current(ManageNavPages.ChangePassword)" asp-page="./ChangePassword">@L["Password"]</a>
+    <a class="chip" aria-current="@Current(ManageNavPages.Email)" asp-page="./Email">@L["Email"]</a>
+    <a class="chip" aria-current="@Current(ManageNavPages.PersonalData)" asp-page="./PersonalData">@L["Personal data"]</a>
 </nav>

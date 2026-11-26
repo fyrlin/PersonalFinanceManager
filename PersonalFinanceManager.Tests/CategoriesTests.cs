@@ -226,7 +226,7 @@ public class CategoriesTests : IDisposable
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal($"/Categories/Delete/{id}", response.Headers.Location!.OriginalString);
         Assert.True(_factory.WithDb(db => db.Categories.Any(c => c.Id == id)));
-        Assert.Contains("can't be deleted yet", await client.GetStringAsync($"/Categories/Delete/{id}"));
+        Assert.Contains("can&#x27;t be deleted yet", await client.GetStringAsync($"/Categories/Delete/{id}"));
     }
 
     // ---------- Ownership: user B can never see or change user A's categories (D-60) ----------

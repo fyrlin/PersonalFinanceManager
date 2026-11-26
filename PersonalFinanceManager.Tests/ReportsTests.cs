@@ -176,7 +176,7 @@ public class ReportsTests : IDisposable
         var html = await client.GetStringAsync(October);
 
         Assert.Contains("No transactions in these months.", html);
-        Assert.Contains("No transactions yet, so there is no history to show.", html);
+        Assert.Contains("No balance history for these months yet.", html);
         Assert.DoesNotContain("id=\"balance-chart\"", html);
     }
 

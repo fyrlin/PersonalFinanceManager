@@ -3,6 +3,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 using PersonalFinanceManager.Data;
+using Microsoft.Extensions.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -15,11 +16,14 @@ namespace PersonalFinanceManager.Web.Areas.Identity.Pages.Account.Manage
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly IStringLocalizer<SharedResource> _localizer;
 
-        public EmailModel(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager)
+        public EmailModel(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager,
+            IStringLocalizer<SharedResource> localizer)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _localizer = localizer;
         }
 
         public string Email { get; set; }
@@ -32,13 +36,13 @@ namespace PersonalFinanceManager.Web.Areas.Identity.Pages.Account.Manage
 
         public class InputModel
         {
-            [Required]
-            [EmailAddress]
+            [Required(ErrorMessage = "The {0} field is required.")]
+            [EmailAddress(ErrorMessage = "Enter a valid email address.")]
             [Display(Name = "New email")]
             public string NewEmail { get; set; }
 
             // Asked again, so someone at an unlocked computer can't take over the account
-            [Required]
+            [Required(ErrorMessage = "The {0} field is required.")]
             [DataType(DataType.Password)]
             [Display(Name = "Current password")]
             public string Password { get; set; }
@@ -66,7 +70,7 @@ namespace PersonalFinanceManager.Web.Areas.Identity.Pages.Account.Manage
 
             if (!await _userManager.CheckPasswordAsync(user, Input.Password))
             {
-                ModelState.AddModelError("Input.Password", "That password isn't right.");
+                ModelState.AddModelError("Input.Password", _localizer["That password isn't right."]);
                 return Page();
             }
 
@@ -81,7 +85,7 @@ namespace PersonalFinanceManager.Web.Areas.Identity.Pages.Account.Manage
             var nameResult = await _userManager.SetUserNameAsync(user, newEmail);
             if (!nameResult.Succeeded)
             {
-                ModelState.AddModelError("Input.NewEmail", "Another account already uses this email.");
+                ModelState.AddModelError("Input.NewEmail", _localizer["Another account already uses this email."]);
                 return Page();
             }
             await _userManager.SetEmailAsync(user, newEmail);

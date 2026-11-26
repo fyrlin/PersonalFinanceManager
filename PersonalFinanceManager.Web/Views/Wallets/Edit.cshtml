@@ -1,13 +1,13 @@
 @model WalletFormViewModel
 @{
-    ViewData["Title"] = "Edit wallet";
+    ViewData["Title"] = L["Edit wallet"];
     var id = ViewContext.RouteData.Values["id"];
 }
 
 <div class="page-head">
     <div>
-        <p class="eyebrow">Manage · Wallets</p>
-        <h1>Edit wallet</h1>
+        <p class="eyebrow">@L["Manage"] · @L["Wallets"]</p>
+        <h1>@L["Edit wallet"]</h1>
     </div>
 </div>
 
@@ -15,9 +15,9 @@
     <form asp-action="Edit" asp-route-id="@id" method="post" class="form-stack">
         <partial name="_WalletForm" />
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary btn-lg">Save changes</button>
-            <a class="btn btn-ghost btn-lg" asp-action="Index">Cancel</a>
-            <a class="btn btn-danger-ghost btn-lg" asp-action="Delete" asp-route-id="@id">Delete wallet</a>
+            <button type="submit" class="btn btn-primary btn-lg">@L["Save changes"]</button>
+            <a class="btn btn-ghost btn-lg" asp-action="Index">@L["Cancel"]</a>
+            <a class="btn btn-danger-ghost btn-lg" asp-action="Delete" asp-route-id="@id">@L["Delete wallet"]</a>
         </div>
     </form>
 </section>

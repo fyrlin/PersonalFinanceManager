@@ -196,7 +196,7 @@ public class AccountTests : IDisposable
         var logout = await client.GetStringAsync("/Identity/Account/Logout");
 
         Assert.Contains("Account locked for a moment", lockout);
-        Assert.Contains("You're logged out", logout);
+        Assert.Contains("You&#x27;re logged out", logout);
         Assert.Contains("auth-card", logout);
     }
 }

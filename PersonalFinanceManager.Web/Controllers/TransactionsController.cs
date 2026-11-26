@@ -2,12 +2,14 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using PersonalFinanceManager.Data;
 using PersonalFinanceManager.Web.Models;
 
 namespace PersonalFinanceManager.Web.Controllers;
 
-public class TransactionsController(AppDbContext context, UserManager<ApplicationUser> userManager) : Controller
+public class TransactionsController(AppDbContext context, UserManager<ApplicationUser> userManager,
+    IStringLocalizer<SharedResource> L) : Controller
 {
     public const int PageSize = 20;
 
@@ -192,17 +194,17 @@ public class TransactionsController(AppDbContext context, UserManager<Applicatio
         var userId = userManager.GetUserId(User);
 
         if (form.Amount is decimal amount && decimal.Round(amount, 2) != amount)
-            ModelState.AddModelError(nameof(form.Amount), "Use at most 2 decimal places.");
+            ModelState.AddModelError(nameof(form.Amount), L["Use at most 2 decimal places."]);
 
         // The submitted IDs could be anyone's: a hand-made form could file the transaction
         // into another user's wallet or category (D-60)
         if (form.WalletId != null &&
             !await context.Wallets.AnyAsync(w => w.Id == form.WalletId && w.UserId == userId))
-            ModelState.AddModelError(nameof(form.WalletId), "Choose one of your wallets.");
+            ModelState.AddModelError(nameof(form.WalletId), L["Choose one of your wallets."]);
 
         if (form.CategoryId != null &&
             !await context.Categories.AnyAsync(c => c.Id == form.CategoryId && (c.UserId == null || c.UserId == userId)))
-            ModelState.AddModelError(nameof(form.CategoryId), "Choose one of your categories.");
+            ModelState.AddModelError(nameof(form.CategoryId), L["Choose one of your categories."]);
     }
 
     private async Task FillOptionsAsync(TransactionFormViewModel form)
@@ -222,16 +224,19 @@ public class TransactionsController(AppDbContext context, UserManager<Applicatio
     // Built-in + own categories, in an Income and an Expense group (<optgroup>, D-35)
     private async Task<List<SelectListItem>> CategoryOptionsAsync(string? userId, int? selectedId)
     {
-        var categories = await context.Categories
-            .Where(c => c.UserId == null || c.UserId == userId)
-            .OrderBy(c => c.Name)
-            .Select(c => new { c.Id, c.Name, c.Type })
-            .ToListAsync();
+        // Built-in names in the page's language (D-91), sorted as shown
+        var categories = (await context.Categories
+                .Where(c => c.UserId == null || c.UserId == userId)
+                .Select(c => new { c.Id, c.Name, c.Type, IsBuiltIn = c.UserId == null })
+                .ToListAsync())
+            .Select(c => new { c.Id, Name = L.CategoryName(c.Name, c.IsBuiltIn), c.Type })
+            .OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
 
         var groups = new Dictionary<TransactionType, SelectListGroup>
         {
-            [TransactionType.Income] = new() { Name = "Income" },
-            [TransactionType.Expense] = new() { Name = "Expense" }
+            [TransactionType.Income] = new() { Name = L["Income"] },
+            [TransactionType.Expense] = new() { Name = L["Expense"] }
         };
 
         return categories

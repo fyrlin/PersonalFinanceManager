@@ -2,8 +2,9 @@ using PersonalFinanceManager.Data;
 
 namespace PersonalFinanceManager.Web.Services;
 
-// One category's part of the expenses: "Food: 412.60 €, 22.5 %"
-public record CategoryShare(string Name, string Icon, decimal Amount, decimal Percent);
+// One category's part of the expenses: "Food: 412.60 €, 22.5 %". IsBuiltIn: the name is a built-in
+// category's (or "Everything else") and is translated when shown (D-91)
+public record CategoryShare(string Name, string Icon, decimal Amount, decimal Percent, bool IsBuiltIn = false);
 
 // Totals for a set of transactions, and the expenses split by category
 public record CategoryReport(decimal Income, decimal Expenses, List<CategoryShare> ExpensesByCategory)
@@ -42,7 +43,8 @@ public static class ReportCalculator
                 g.First().Category.Name,
                 g.First().Category.Icon,
                 g.Sum(t => t.Amount),
-                Percent(g.Sum(t => t.Amount), expenseTotal)))
+                Percent(g.Sum(t => t.Amount), expenseTotal),
+                g.First().Category.UserId == null))
             .OrderByDescending(s => s.Amount)
             .ThenBy(s => s.Name)
             .ToList();
@@ -136,7 +138,7 @@ public static class ReportCalculator
         var total = rows.Sum(r => r.Amount);
 
         return rows.Take(MaxSlices - 1)
-            .Append(new CategoryShare(RestLabel, "tag", restAmount, Percent(restAmount, total)))
+            .Append(new CategoryShare(RestLabel, "tag", restAmount, Percent(restAmount, total), IsBuiltIn: true))
             .ToList();
     }
 }

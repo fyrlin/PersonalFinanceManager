@@ -7,7 +7,7 @@
     <label class="label" asp-for="Amount"></label>
     @* Text box, not type="number": the browser then accepts the decimal separator of the page's language (D-52) *@
     <div class="amount-group">
-        <input asp-for="Amount" type="text" inputmode="decimal" asp-format="{0:0.00}" placeholder="0.00" autocomplete="off" aria-required="true" />
+        <input asp-for="Amount" type="text" inputmode="decimal" asp-format="{0:0.00}" placeholder="@(0m.ToString("0.00"))" autocomplete="off" aria-required="true" />
         <span class="suffix" aria-hidden="true">€</span>
     </div>
     <span class="msg-err" asp-validation-for="Amount"></span>
@@ -30,14 +30,14 @@
     <label class="label" asp-for="CategoryId"></label>
     @* Grouped into Income and Expense: the category decides which one the transaction is (D-35) *@
     <select class="input" asp-for="CategoryId" asp-items="Model.Categories">
-        <option value="">Choose a category</option>
+        <option value="">@L["Choose a category"]</option>
     </select>
     <span class="msg-err" asp-validation-for="CategoryId"></span>
 </div>
 
 <div>
-    <label class="label" asp-for="Description">Description <span class="label-note">(optional)</span></label>
+    <label class="label" asp-for="Description">@L["Description"] <span class="label-note">@L["(optional)"]</span></label>
     <input class="input" asp-for="Description" maxlength="200" aria-describedby="desc-help" />
-    <p class="help" id="desc-help">Up to 200 characters.</p>
+    <p class="help" id="desc-help">@L["Up to 200 characters."]</p>
     <span class="msg-err" asp-validation-for="Description"></span>
 </div>

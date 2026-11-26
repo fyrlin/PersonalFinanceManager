@@ -1,13 +1,13 @@
 @model CategoryFormViewModel
 @{
-    ViewData["Title"] = "Edit category";
+    ViewData["Title"] = L["Edit category"];
     var id = ViewContext.RouteData.Values["id"];
 }
 
 <div class="page-head">
     <div>
-        <p class="eyebrow">Manage · Categories</p>
-        <h1>Edit category</h1>
+        <p class="eyebrow">@L["Manage"] · @L["Categories"]</p>
+        <h1>@L["Edit category"]</h1>
     </div>
 </div>
 
@@ -15,9 +15,9 @@
     <form asp-action="Edit" asp-route-id="@id" method="post" class="form-stack">
         <partial name="_CategoryForm" />
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary btn-lg">Save changes</button>
-            <a class="btn btn-ghost btn-lg" asp-action="Index">Cancel</a>
-            <a class="btn btn-danger-ghost btn-lg" asp-action="Delete" asp-route-id="@id">Delete category</a>
+            <button type="submit" class="btn btn-primary btn-lg">@L["Save changes"]</button>
+            <a class="btn btn-ghost btn-lg" asp-action="Index">@L["Cancel"]</a>
+            <a class="btn btn-danger-ghost btn-lg" asp-action="Delete" asp-route-id="@id">@L["Delete category"]</a>
         </div>
     </form>
 </section>

@@ -87,8 +87,8 @@
             data: {
                 labels: data.labels,
                 datasets: [
-                    { label: 'Income', data: data.income, backgroundColor: data.incomeColor, texts: data.incomeText },
-                    { label: 'Expenses', data: data.expenses, backgroundColor: stripes(data.expenseColor, data.expenseStripeColor), texts: data.expensesText }
+                    { label: data.incomeLabel, data: data.income, backgroundColor: data.incomeColor, texts: data.incomeText },
+                    { label: data.expensesLabel, data: data.expenses, backgroundColor: stripes(data.expenseColor, data.expenseStripeColor), texts: data.expensesText }
                 ]
             },
             options: {

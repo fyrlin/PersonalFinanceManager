@@ -3,7 +3,7 @@
 @inject SignInManager<ApplicationUser> SignInManager
 @model StatusPageViewModel
 @{
-    ViewData["Title"] = Model.Title;
+    ViewData["Title"] = L[Model.Title];
 }
 
 @* Not in the design: built from the "No transactions yet" card (D-84) *@
@@ -16,18 +16,19 @@
         <span class="empty-dot empty-dot-1"></span>
         <span class="empty-dot empty-dot-2"></span>
     </div>
-    <p class="eyebrow">Error @Model.Code</p>
-    <h1 id="status-h">@Model.Title</h1>
-    <p>@Model.Message</p>
+    <p class="eyebrow">@L["Error {0}", Model.Code]</p>
+    @* Title and message are English keys from StatusPageViewModel, translated here (D-91) *@
+    <h1 id="status-h">@L[Model.Title]</h1>
+    <p>@L[Model.Message]</p>
     @if (Model.RequestId != null)
     {
-        <p class="status-request">Request ID: <code>@Model.RequestId</code></p>
+        <p class="status-request">@L["Request ID:"] <code>@Model.RequestId</code></p>
     }
     <div class="form-actions">
-        <a class="btn btn-primary btn-lg" asp-area="" asp-controller="Home" asp-action="Index">Go to the home page</a>
+        <a class="btn btn-primary btn-lg" asp-area="" asp-controller="Home" asp-action="Index">@L["Go to the home page"]</a>
         @if (SignInManager.IsSignedIn(User))
         {
-            <a class="btn btn-ghost btn-lg" asp-area="" asp-controller="Transactions" asp-action="Index">Transactions</a>
+            <a class="btn btn-ghost btn-lg" asp-area="" asp-controller="Transactions" asp-action="Index">@L["Transactions"]</a>
         }
     </div>
 </section>

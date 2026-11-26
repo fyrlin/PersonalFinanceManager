@@ -1,22 +1,22 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using PersonalFinanceManager.Data;
 using PersonalFinanceManager.Web.Models;
 
 namespace PersonalFinanceManager.Web.Controllers;
 
-public class CategoriesController(AppDbContext context, UserManager<ApplicationUser> userManager) : Controller
+public class CategoriesController(AppDbContext context, UserManager<ApplicationUser> userManager,
+    IStringLocalizer<SharedResource> L) : Controller
 {
     public async Task<IActionResult> Index()
     {
         var userId = userManager.GetUserId(User);
 
         // Built-in categories (no owner) + the user's own ones, never anyone else's (D-32, D-60)
-        var model = await context.Categories
+        var categories = await context.Categories
             .Where(c => c.UserId == null || c.UserId == userId)
-            .OrderBy(c => c.UserId == null ? 0 : 1)   // built-ins first, like the design
-            .ThenBy(c => c.Name)
             .Select(c => new CategoryListItemViewModel
             {
                 Id = c.Id,
@@ -26,6 +26,13 @@ public class CategoriesController(AppDbContext context, UserManager<ApplicationU
                 IsBuiltIn = c.UserId == null
             })
             .ToListAsync();
+
+        // Built-ins first, like the design; then alphabetically by the name as shown, which for
+        // built-ins depends on the language (D-91), so the sorting happens here and not in SQL
+        var model = categories
+            .OrderBy(c => c.IsBuiltIn ? 0 : 1)
+            .ThenBy(c => L.CategoryName(c.Name, c.IsBuiltIn), StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
 
         return View(model);
     }
@@ -84,7 +91,7 @@ public class CategoriesController(AppDbContext context, UserManager<ApplicationU
         // Changing the type would turn all its transactions from income into expense or back (D-35)
         form.TypeLocked = await IsInUseAsync(id);
         if (form.TypeLocked && form.Type != category.Type)
-            ModelState.AddModelError(nameof(form.Type), "The type can't be changed while transactions use this category.");
+            ModelState.AddModelError(nameof(form.Type), L["The type can't be changed while transactions use this category."]);
 
         await ValidateAsync(form, exceptId: id);
         if (!ModelState.IsValid)
@@ -152,18 +159,23 @@ public class CategoriesController(AppDbContext context, UserManager<ApplicationU
         form.Name = form.Name.Trim();
 
         if (!CategoryIcons.All.Contains(form.Icon))
-            ModelState.AddModelError(nameof(form.Icon), "Pick an icon from the list.");
+            ModelState.AddModelError(nameof(form.Icon), L["Pick an icon from the list."]);
 
         var userId = userManager.GetUserId(User);
-        var sameTypeNames = await context.Categories
+        var sameType = await context.Categories
             .Where(c => (c.UserId == null || c.UserId == userId) && c.Type == form.Type && c.Id != exceptId)
-            .Select(c => c.Name)
+            .Select(c => new { c.Name, IsBuiltIn = c.UserId == null })
             .ToListAsync();
+
+        // A built-in counts under its stored English name and under the name the user sees
+        // (in Bulgarian, "Храна" clashes with the built-in Food, D-91)
+        var takenNames = sameType.Select(c => c.Name).Concat(sameType.Where(c => c.IsBuiltIn).Select(c => L[c.Name].Value));
 
         // Compared in C#, ignoring upper/lower case: "food" clashes with "Food", "храна" with "Храна"
         // (SQLite's own case-insensitive comparison only knows Latin letters)
-        if (sameTypeNames.Any(n => string.Equals(n, form.Name, StringComparison.CurrentCultureIgnoreCase)))
-            ModelState.AddModelError(nameof(form.Name),
-                $"There is already an {form.Type.ToString().ToLower()} category called \"{form.Name}\".");
+        if (takenNames.Any(n => string.Equals(n, form.Name, StringComparison.CurrentCultureIgnoreCase)))
+            ModelState.AddModelError(nameof(form.Name), form.Type == TransactionType.Income
+                ? L["There is already an income category called \"{0}\".", form.Name]
+                : L["There is already an expense category called \"{0}\".", form.Name]);
     }
 }

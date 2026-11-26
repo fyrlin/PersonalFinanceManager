@@ -19,6 +19,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
 using PersonalFinanceManager.Data;
+using Microsoft.Extensions.Localization;
 
 namespace PersonalFinanceManager.Web.Areas.Identity.Pages.Account
 {
@@ -32,6 +33,7 @@ namespace PersonalFinanceManager.Web.Areas.Identity.Pages.Account
         private readonly ILogger<RegisterModel> _logger;
         private readonly IEmailSender _emailSender;
         private readonly AppDbContext _context;
+        private readonly IStringLocalizer<SharedResource> _localizer;
 
         public RegisterModel(
             UserManager<ApplicationUser> userManager,
@@ -39,7 +41,8 @@ namespace PersonalFinanceManager.Web.Areas.Identity.Pages.Account
             SignInManager<ApplicationUser> signInManager,
             ILogger<RegisterModel> logger,
             IEmailSender emailSender,
-            AppDbContext context)
+            AppDbContext context,
+            IStringLocalizer<SharedResource> localizer)
         {
             _userManager = userManager;
             _userStore = userStore;
@@ -48,6 +51,7 @@ namespace PersonalFinanceManager.Web.Areas.Identity.Pages.Account
             _logger = logger;
             _emailSender = emailSender;
             _context = context;
+            _localizer = localizer;
         }
 
         /// <summary>
@@ -79,13 +83,13 @@ namespace PersonalFinanceManager.Web.Areas.Identity.Pages.Account
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
-            [Required]
-            [EmailAddress]
+            [Required(ErrorMessage = "The {0} field is required.")]
+            [EmailAddress(ErrorMessage = "Enter a valid email address.")]
             [Display(Name = "Email")]
             public string Email { get; set; }
             
-            [Required]
-            [StringLength(100)]
+            [Required(ErrorMessage = "The {0} field is required.")]
+            [StringLength(100, ErrorMessage = "{0} can be at most {1} characters long.")]
             [Display(Name = "Full name")]
             public string FullName { get; set; }
 
@@ -93,7 +97,7 @@ namespace PersonalFinanceManager.Web.Areas.Identity.Pages.Account
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
-            [Required]
+            [Required(ErrorMessage = "The {0} field is required.")]
             [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 8)]
             [DataType(DataType.Password)]
             [Display(Name = "Password")]
@@ -136,7 +140,7 @@ namespace PersonalFinanceManager.Web.Areas.Identity.Pages.Account
                     _context.Wallets.Add(new Wallet
                     {
                         UserId = user.Id,
-                        Name = "Cash",
+                        Name = _localizer["Cash"],   // in the language the user signed up in (D-91)
                         Type = WalletType.Cash,
                         InitialBalance = 0,
                         CreatedAt = user.CreatedAt

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Default (English) texts for the few keys that aren't plain English (D-91): where one English word
+     needs two different Bulgarian words, the second use gets its own key, and this file gives its
+     English text. All other keys are their own English text and need no entry here. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <!-- "Income" as a total (report cards, table columns); "Income" alone is the type of a transaction or category -->
+  <data name="Income (total)" xml:space="preserve"><value>Income</value></data>
+</root>

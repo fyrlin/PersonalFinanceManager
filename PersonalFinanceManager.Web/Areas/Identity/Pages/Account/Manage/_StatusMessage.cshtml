@@ -5,5 +5,6 @@
 @if (!string.IsNullOrEmpty(Model))
 {
     var isError = Model.StartsWith("Error");
-    <p class="@(isError ? "alert-error" : "alert-success")" role="@(isError ? "alert" : "status")">@Model</p>
+    @* The pages store the English text; translated here (D-91) *@
+    <p class="@(isError ? "alert-error" : "alert-success")" role="@(isError ? "alert" : "status")">@L[Model]</p>
 }

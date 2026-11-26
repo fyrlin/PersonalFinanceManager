@@ -1,71 +1,70 @@
 @using PersonalFinanceManager.Data
 @model DashboardViewModel
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = L["Dashboard"];
     var report = Model.Report;
     var from = Model.Month.From.ToString("yyyy-MM-dd");
     var to = Model.Month.To.ToString("yyyy-MM-dd");
 
     // "+2,970.00 €" / "−1,837.05 €" (a real minus sign) / "0.00 €"
     string Signed(decimal amount) => (amount < 0 ? "−" : amount > 0 ? "+" : "") + Math.Abs(amount).ToString("N2") + " €";
-    string Plural(int n, string one, string many) => $"{n} {(n == 1 ? one : many)}";
 
     // The doughnut is drawn by wwwroot/js/reports.js, the same script as on the Reports page (D-85)
     var chartData = new
     {
-        labels = Model.Slices.Select(s => s.Name),
+        labels = Model.Slices.Select(s => L.CategoryName(s.Name, s.IsBuiltIn)),
         values = Model.Slices.Select(s => s.Amount),
         colors = Model.Slices.Select((_, i) => Model.ColorOfSlice(i)),
         tooltips = Model.Slices.Select(s => $"{s.Amount:N2} € · {s.Percent:0.0}%")
     };
-    var chartLabel = $"Doughnut chart of {Model.Month.Label} expenses: " +
-        string.Join(", ", Model.Slices.Select(s => $"{s.Name} {s.Percent:0.0}%"));
+    var chartLabel = L["Doughnut chart of {0} expenses:", Model.Month.Label] + " " +
+        string.Join(", ", Model.Slices.Select(s => $"{L.CategoryName(s.Name, s.IsBuiltIn)} {s.Percent:0.0}%"));
 }
 
 <div class="page-head">
     <div>
         <p class="eyebrow">@Model.Month.Label</p>
-        <h1>Dashboard</h1>
+        <h1>@L["Dashboard"]</h1>
     </div>
     <a class="btn btn-primary btn-lg" asp-controller="Transactions" asp-action="Create">
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5 V12.5 M1.5 7 H12.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
-        Add transaction
+        @L["Add transaction"]
     </a>
 </div>
 
 @* Each card links to the page with the details behind its number *@
-<section class="dash-cards" aria-label="This month at a glance">
+<section class="dash-cards" aria-label="@L["This month at a glance"]">
     <a class="card lift lift-dark dash-card dash-card-total" asp-controller="Wallets" asp-action="Index">
-        <span class="eyebrow">Total balance</span>
+        <span class="eyebrow">@L["Total balance"]</span>
         <span class="num dash-amount">@Model.TotalBalance.ToString("N2") €</span>
-        <span class="dash-pill">Across @Plural(Model.WalletCount, "wallet", "wallets")</span>
+        <span class="dash-pill">@L.Count(Model.WalletCount, "Across {0} wallet", "Across {0} wallets")</span>
     </a>
     <a class="card lift dash-card" asp-controller="Transactions" asp-action="Index" asp-route-from="@from" asp-route-to="@to" asp-route-type="Income">
-        <span class="eyebrow">This month's income</span>
+        <span class="eyebrow">@L["This month's income"]</span>
         <span class="num dash-amount pos">@Signed(report.Income)</span>
-        <span class="dash-note">@Plural(Model.IncomeCount, "transaction", "transactions")</span>
+        <span class="dash-note">@L.Count(Model.IncomeCount, "{0} transaction", "{0} transactions")</span>
     </a>
     <a class="card lift dash-card" asp-controller="Transactions" asp-action="Index" asp-route-from="@from" asp-route-to="@to" asp-route-type="Expense">
-        <span class="eyebrow">This month's expenses</span>
+        <span class="eyebrow">@L["This month's expenses"]</span>
         <span class="num dash-amount neg">@Signed(-report.Expenses)</span>
-        <span class="dash-note">Across @Plural(report.ExpensesByCategory.Count, "category", "categories")</span>
+        <span class="dash-note">@L.Count(report.ExpensesByCategory.Count, "Across {0} category", "Across {0} categories")</span>
     </a>
     <a class="card lift dash-card" asp-controller="Reports" asp-action="Index">
-        <span class="eyebrow">Net</span>
+        <span class="eyebrow">@L["Net"]</span>
         <span class="num dash-amount @(report.Net < 0 ? "neg" : "pos")">@Signed(report.Net)</span>
-        <span class="dash-note">Income minus expenses</span>
+        <span class="dash-note">@L["Income minus expenses"]</span>
     </a>
 </section>
 
 <div class="dash-split">
     <section class="card dash-panel dash-panel-chart" aria-labelledby="cat-h">
         <div class="dash-panel-head">
-            <h2 id="cat-h">Expenses by category</h2>
+            <h2 id="cat-h">@L["Expenses by category"]</h2>
             <span class="eyebrow">@Model.Month.From.ToString("MMMM")</span>
         </div>
         @if (Model.Slices.Count == 0)
         {
-            <p class="report-empty">No expenses yet this month.</p>
+            <p class="report-empty">@L["No expenses yet this month."]</p>
         }
         else
         {
@@ -79,7 +78,7 @@
                     var slice = Model.Slices[i];
                     <li>
                         <span class="sw" style="background:@Model.ColorOfSlice(i)" aria-hidden="true"></span>
-                        <span class="dash-legend-name">@slice.Name</span>
+                        <span class="dash-legend-name">@L.CategoryName(slice.Name, slice.IsBuiltIn)</span>
                         <span class="num dash-legend-amount">@slice.Amount.ToString("N2") €</span>
                     </li>
                 }
@@ -90,14 +89,14 @@
 
     <section class="card dash-panel dash-panel-latest" aria-labelledby="latest-h">
         <div class="dash-panel-head dash-panel-head-padded">
-            <h2 id="latest-h">Latest transactions</h2>
-            <a class="dash-view-all" asp-controller="Transactions" asp-action="Index">View all</a>
+            <h2 id="latest-h">@L["Latest transactions"]</h2>
+            <a class="dash-view-all" asp-controller="Transactions" asp-action="Index">@L["View all"]</a>
         </div>
         @if (Model.Latest.Count == 0)
         {
             <div class="dash-latest-empty">
-                <p class="report-empty">No transactions yet.</p>
-                <a class="btn btn-primary" asp-controller="Transactions" asp-action="Create">Add your first one</a>
+                <p class="report-empty">@L["No transactions yet."]</p>
+                <a class="btn btn-primary" asp-controller="Transactions" asp-action="Create">@L["Add your first one"]</a>
             </div>
         }
         else
@@ -108,8 +107,8 @@
                     <a class="dash-row" asp-controller="Transactions" asp-action="Edit" asp-route-id="@t.Id">
                         <img src="~/images/icons/@(t.CategoryIcon).svg" width="40" height="40" alt="" />
                         <span class="dash-row-text">
-                            <span class="dash-row-title">@t.Title</span>
-                            <span class="dash-row-meta">@t.Date.ToString("d MMM") · @t.CategoryName · @t.WalletName</span>
+                            <span class="dash-row-title">@t.Title(L)</span>
+                            <span class="dash-row-meta">@t.Date.ToString("d MMM") · @t.CategoryNameIn(L) · @t.WalletName</span>
                         </span>
                         <span class="amt @(t.Type == TransactionType.Income ? "amt-in" : "amt-out")">@t.SignedAmount</span>
                     </a>

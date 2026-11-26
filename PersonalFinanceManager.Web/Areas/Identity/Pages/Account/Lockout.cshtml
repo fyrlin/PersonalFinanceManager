@@ -1,7 +1,7 @@
 @page
 @model LockoutModel
 @{
-    ViewData["Title"] = "Account locked";
+    ViewData["Title"] = L["Account locked"];
 }
 
 @* After 5 wrong passwords in a row, the account is locked for 5 minutes (D-76) *@
@@ -10,8 +10,8 @@
         <div class="confirm-icon" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 26 26"><rect x="6" y="11" width="14" height="10" rx="2" fill="none" stroke="#B84A33" stroke-width="2"></rect><path d="M9 11 V8 a4 4 0 0 1 8 0 V11" fill="none" stroke="#B84A33" stroke-width="2" stroke-linecap="round"></path></svg>
         </div>
-        <h1 id="lockout-h">Account locked for a moment</h1>
-        <p class="auth-text">There were too many wrong passwords in a row, so this account is locked for 5 minutes to keep it safe. Please try again after that.</p>
-        <a class="btn btn-ghost btn-block" asp-area="Identity" asp-page="/Account/Login">Back to Log in</a>
+        <h1 id="lockout-h">@L["Account locked for a moment"]</h1>
+        <p class="auth-text">@L["There were too many wrong passwords in a row, so this account is locked for 5 minutes to keep it safe. Please try again after that."]</p>
+        <a class="btn btn-ghost btn-block" asp-area="Identity" asp-page="/Account/Login">@L["Back to Log in"]</a>
     </section>
 </div>

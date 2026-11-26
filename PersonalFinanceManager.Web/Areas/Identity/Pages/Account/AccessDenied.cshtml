@@ -1,13 +1,13 @@
 @page
 @model AccessDeniedModel
 @{
-    ViewData["Title"] = "No access";
+    ViewData["Title"] = L["No access"];
 }
 
 <div class="auth-page">
     <section class="card auth-card" aria-labelledby="denied-h">
-        <h1 id="denied-h">No access</h1>
-        <p class="auth-text">You don't have permission to open this page.</p>
-        <a class="btn btn-primary btn-block" asp-area="" asp-controller="Home" asp-action="Index">Go to the home page</a>
+        <h1 id="denied-h">@L["No access"]</h1>
+        <p class="auth-text">@L["You don't have permission to open this page."]</p>
+        <a class="btn btn-primary btn-block" asp-area="" asp-controller="Home" asp-action="Index">@L["Go to the home page"]</a>
     </section>
 </div>

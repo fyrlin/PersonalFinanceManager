@@ -7,7 +7,8 @@ document.querySelectorAll('[data-burger]').forEach(function (button) {
         var header = button.closest('.site-header');
         var open = header.classList.toggle('nav-open');
         button.setAttribute('aria-expanded', open ? 'true' : 'false');
-        button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        // The labels come from the page, in its language (D-91)
+        button.setAttribute('aria-label', open ? button.dataset.labelClose : button.dataset.labelOpen);
     });
 });
 

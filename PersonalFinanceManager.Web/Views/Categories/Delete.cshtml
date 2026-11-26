@@ -1,6 +1,6 @@
 @model CategoryListItemViewModel
 @{
-    ViewData["Title"] = "Delete category";
+    ViewData["Title"] = L["Delete category"];
     var canDelete = Model.TransactionCount == 0;
 }
 
@@ -12,16 +12,16 @@
 
         @if (canDelete)
         {
-            <h1 id="del-h">Are you sure?</h1>
-            <p id="del-d">This category will be removed. This can't be undone.</p>
+            <h1 id="del-h">@L["Are you sure?"]</h1>
+            <p id="del-d">@L["This category will be removed. This can't be undone."]</p>
         }
         else
         {
             @* Deleting is blocked while transactions use this category (D-37) *@
-            <h1 id="del-h">This category can't be deleted yet</h1>
+            <h1 id="del-h">@L["This category can't be deleted yet"]</h1>
             <p id="del-d">
-                @Model.TransactionCount @(Model.TransactionCount == 1 ? "transaction uses" : "transactions use") it.
-                Move them to another category or delete them first.
+                @L.Count(Model.TransactionCount, "{0} transaction uses it.", "{0} transactions use it.")
+                @L["Move them to another category or delete them first."]
             </p>
         }
 
@@ -29,7 +29,7 @@
             <img src="~/images/icons/@(Model.Icon).svg" width="44" height="44" alt="" />
             <div class="confirm-item-text">
                 <div class="confirm-item-title">@Model.Name</div>
-                <div class="confirm-item-meta">@Model.Type</div>
+                <div class="confirm-item-meta">@L.Enum(Model.Type)</div>
             </div>
         </div>
 
@@ -37,13 +37,13 @@
             @if (canDelete)
             {
                 <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-                    <button type="submit" class="btn btn-danger btn-lg">Delete category</button>
+                    <button type="submit" class="btn btn-danger btn-lg">@L["Delete category"]</button>
                 </form>
-                <a class="btn btn-ghost btn-lg" asp-action="Index">Keep it</a>
+                <a class="btn btn-ghost btn-lg" asp-action="Index">@L["Keep it"]</a>
             }
             else
             {
-                <a class="btn btn-primary btn-lg" asp-action="Index">Back to categories</a>
+                <a class="btn btn-primary btn-lg" asp-action="Index">@L["Back to categories"]</a>
             }
         </div>
     </section>

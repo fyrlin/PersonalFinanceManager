@@ -132,7 +132,7 @@ public class WalletsTests : IDisposable
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal($"/Wallets/Delete/{id}", response.Headers.Location!.OriginalString);
         Assert.True(_factory.WithDb(db => db.Wallets.Any(w => w.Id == id)));
-        Assert.Contains("can't be deleted yet", await client.GetStringAsync($"/Wallets/Delete/{id}"));
+        Assert.Contains("can&#x27;t be deleted yet", await client.GetStringAsync($"/Wallets/Delete/{id}"));
     }
 
     [Fact]
