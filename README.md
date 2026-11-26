@@ -138,7 +138,9 @@ PersonalFinanceManager/
 ├── dotnet-tools.json                   Local .NET tools (dotnet-ef, dotnet-aspnet-codegenerator)
 ├── README.md                           This file
 ├── docs/
-│   └── TECHNICAL_DECISIONS.md          Every technical decision and why it was made
+│   ├── TECHNICAL_DECISIONS.md          Every technical decision and why it was made
+│   └── Документация - Personal Finance Manager.docx
+│                                       Non-technical documentation in Bulgarian: what the app does and how it works
 ├── PersonalFinanceManager.Data/        Data layer (class library)
 │   ├── AppDbContext.cs                 Entry point to the database
 │   ├── Wallet.cs, Category.cs, ...     Entity classes (one per table)
