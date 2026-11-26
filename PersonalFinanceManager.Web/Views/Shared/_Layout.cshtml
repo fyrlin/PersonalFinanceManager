@@ -31,12 +31,15 @@
         @if (SignInManager.IsSignedIn(User))
         {
             var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+            // Only the home page itself counts as Dashboard, not the error pages that HomeController also shows
+            var isHomePage = controller == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index";
             <nav class="pfm-links" aria-label="Main">
-                <a class="pfm-link" href="/" aria-current="@(controller == "Home" ? "page" : null)">Dashboard</a>
+                <a class="pfm-link" href="/" aria-current="@(isHomePage ? "page" : null)">Dashboard</a>
                 <a class="pfm-link" href="/Transactions" aria-current="@(controller == "Transactions" ? "page" : null)">Transactions</a>
                 <a class="pfm-link" href="/Reports" aria-current="@(controller == "Reports" ? "page" : null)">Reports</a>
 
-                <details class="manage-menu">
+                @* Marked active on the pages it leads to, like the design's Nav (active="manage") *@
+                <details class="manage-menu @(controller is "Wallets" or "Categories" or "Profile" || (ViewContext.RouteData.Values["page"]?.ToString() ?? "").StartsWith("/Account/Manage") ? "is-active" : null)">
                     <summary class="pfm-link">
                         Manage
                         <svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 L6 8 L9.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
@@ -79,11 +82,16 @@
 </header>
 
 <main role="main">
+    @* Confirmation after a save, e.g. "Wallet created"; survives one redirect (D-53) *@
+    @if (TempData["Message"] is string message)
+    {
+        <p class="alert-success" role="status">@message</p>
+    }
     @RenderBody()
 </main>
 
 <footer class="site-footer">
-    Personal Finance Manager · EN | BG
+    Personal Finance Manager
 </footer>
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>

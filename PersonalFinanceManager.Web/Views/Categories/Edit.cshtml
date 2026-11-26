@@ -1,0 +1,27 @@
+@model CategoryFormViewModel
+@{
+    ViewData["Title"] = "Edit category";
+    var id = ViewContext.RouteData.Values["id"];
+}
+
+<div class="page-head">
+    <div>
+        <p class="eyebrow">Manage · Categories</p>
+        <h1>Edit category</h1>
+    </div>
+</div>
+
+<section class="card form-card">
+    <form asp-action="Edit" asp-route-id="@id" method="post" class="form-stack">
+        <partial name="_CategoryForm" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg">Save changes</button>
+            <a class="btn btn-ghost btn-lg" asp-action="Index">Cancel</a>
+            <a class="btn btn-danger-ghost btn-lg" asp-action="Delete" asp-route-id="@id">Delete category</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

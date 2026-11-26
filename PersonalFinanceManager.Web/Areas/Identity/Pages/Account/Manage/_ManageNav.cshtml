@@ -1,0 +1,12 @@
+@* Tabs between the account pages (D-90). "Profile" is our own page (D-89); two-factor login and
+   external logins aren't offered, so they aren't listed *@
+@{
+    var active = ViewData["ActivePage"] as string;
+    string? Current(string page) => active == page ? "true" : null;
+}
+<nav class="chips account-tabs" aria-label="Account pages">
+    <a class="chip" asp-area="" asp-controller="Profile" asp-action="Index">Profile</a>
+    <a class="chip" aria-current="@Current(ManageNavPages.ChangePassword)" asp-page="./ChangePassword">Password</a>
+    <a class="chip" aria-current="@Current(ManageNavPages.Email)" asp-page="./Email">Email</a>
+    <a class="chip" aria-current="@Current(ManageNavPages.PersonalData)" asp-page="./PersonalData">Personal data</a>
+</nav>

@@ -30,3 +30,20 @@ document.addEventListener('click', function (e) {
 document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeMenus(null);
 });
+
+// Filter forms (Transactions): apply a filter as soon as it changes, and leave empty
+// filters out of the address, so it reads /Transactions?Type=Expense instead of ?From=&To=&…&Type=Expense
+document.querySelectorAll('form[data-autosubmit]').forEach(function (form) {
+    form.addEventListener('change', function () {
+        form.querySelectorAll('input, select').forEach(function (field) {
+            if (field.value === '' && (field.type !== 'radio' || field.checked)) field.disabled = true;
+        });
+        form.submit();
+    });
+});
+// Coming back with the browser's Back button can restore the page with those fields still disabled
+window.addEventListener('pageshow', function () {
+    document.querySelectorAll('form[data-autosubmit] :disabled').forEach(function (field) {
+        field.disabled = false;
+    });
+});

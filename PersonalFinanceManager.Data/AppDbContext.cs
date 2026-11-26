@@ -49,20 +49,20 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             .HasIndex(c => new { c.UserId, c.Name, c.Type })
             .IsUnique();
 
-        // Built-in categories: UserId = null, fixed IDs required by HasData
+        // Built-in categories: UserId = null, fixed IDs required by HasData (D-33); icons from the design (D-82)
         builder.Entity<Category>().HasData(
-            new Category { Id = 1, Name = "Salary", Type = TransactionType.Income },
-            new Category { Id = 2, Name = "Freelance", Type = TransactionType.Income },
-            new Category { Id = 3, Name = "Gifts", Type = TransactionType.Income },
-            new Category { Id = 4, Name = "Other income", Type = TransactionType.Income },
-            new Category { Id = 5, Name = "Food", Type = TransactionType.Expense },
-            new Category { Id = 6, Name = "Rent", Type = TransactionType.Expense },
-            new Category { Id = 7, Name = "Utilities", Type = TransactionType.Expense },
-            new Category { Id = 8, Name = "Transport", Type = TransactionType.Expense },
-            new Category { Id = 9, Name = "Health", Type = TransactionType.Expense },
-            new Category { Id = 10, Name = "Entertainment", Type = TransactionType.Expense },
-            new Category { Id = 11, Name = "Shopping", Type = TransactionType.Expense },
-            new Category { Id = 12, Name = "Other", Type = TransactionType.Expense }
+            new Category { Id = 1, Name = "Salary", Type = TransactionType.Income, Icon = "briefcase" },
+            new Category { Id = 2, Name = "Freelance", Type = TransactionType.Income, Icon = "laptop" },
+            new Category { Id = 3, Name = "Gifts", Type = TransactionType.Income, Icon = "gift" },
+            new Category { Id = 4, Name = "Other income", Type = TransactionType.Income, Icon = "coins" },
+            new Category { Id = 5, Name = "Food", Type = TransactionType.Expense, Icon = "apple" },
+            new Category { Id = 6, Name = "Rent", Type = TransactionType.Expense, Icon = "house" },
+            new Category { Id = 7, Name = "Utilities", Type = TransactionType.Expense, Icon = "bolt" },
+            new Category { Id = 8, Name = "Transport", Type = TransactionType.Expense, Icon = "bus" },
+            new Category { Id = 9, Name = "Health", Type = TransactionType.Expense, Icon = "heart" },
+            new Category { Id = 10, Name = "Entertainment", Type = TransactionType.Expense, Icon = "ticket" },
+            new Category { Id = 11, Name = "Shopping", Type = TransactionType.Expense, Icon = "bag" },
+            new Category { Id = 12, Name = "Other", Type = TransactionType.Expense, Icon = "tag" }
         );
     }
 }

@@ -17,6 +17,7 @@
     <h1>Know where your money goes</h1>
     <p class="hero-lead">Record what comes in and goes out, sort it your own way, and see the whole picture in simple reports.</p>
     <div class="hero-actions">
+        @* Only visitors see this page; logged-in users get the Dashboard instead (D-87) *@
         <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Sign up</a>
         <a class="btn btn-ghost btn-lg" asp-area="Identity" asp-page="/Account/Login">Log in</a>
     </div>

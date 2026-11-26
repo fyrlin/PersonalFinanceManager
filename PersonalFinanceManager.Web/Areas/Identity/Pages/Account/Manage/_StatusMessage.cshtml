@@ -1,0 +1,9 @@
+@* Identity's success/error message after a change (e.g. "Your password has been changed."),
+   in the site's alert style instead of Bootstrap's (D-90) *@
+@model string?
+
+@if (!string.IsNullOrEmpty(Model))
+{
+    var isError = Model.StartsWith("Error");
+    <p class="@(isError ? "alert-error" : "alert-success")" role="@(isError ? "alert" : "status")">@Model</p>
+}

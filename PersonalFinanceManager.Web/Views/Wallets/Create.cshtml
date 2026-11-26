@@ -1,0 +1,25 @@
+@model WalletFormViewModel
+@{
+    ViewData["Title"] = "New wallet";
+}
+
+<div class="page-head">
+    <div>
+        <p class="eyebrow">Manage · Wallets</p>
+        <h1>New wallet</h1>
+    </div>
+</div>
+
+<section class="card form-card">
+    <form asp-action="Create" method="post" class="form-stack">
+        <partial name="_WalletForm" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg">Create wallet</button>
+            <a class="btn btn-ghost btn-lg" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

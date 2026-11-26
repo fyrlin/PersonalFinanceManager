@@ -1,0 +1,58 @@
+@using PersonalFinanceManager.Data
+@model List<CategoryListItemViewModel>
+@{
+    ViewData["Title"] = "Categories";
+
+    var groups = new[]
+    {
+        (Type: TransactionType.Income, Title: "Income", HeadingId: "inc-h"),
+        (Type: TransactionType.Expense, Title: "Expense", HeadingId: "exp-h")
+    };
+}
+
+<div class="page-head">
+    <div>
+        <p class="eyebrow">Manage</p>
+        <h1>Categories</h1>
+    </div>
+    <a class="btn btn-primary btn-lg" asp-action="Create">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5 V12.5 M1.5 7 H12.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
+        New category
+    </a>
+</div>
+
+@foreach (var group in groups)
+{
+    <section class="cat-section" aria-labelledby="@group.HeadingId">
+        <div class="cat-section-head">
+            <span class="cat-dot @(group.Type == TransactionType.Income ? "income" : "expense")" aria-hidden="true"></span>
+            <h2 id="@group.HeadingId">@group.Title</h2>
+        </div>
+        <div class="cat-grid">
+            @foreach (var category in Model.Where(c => c.Type == group.Type))
+            {
+                <div class="card lift cat-card">
+                    <img src="~/images/icons/@(category.Icon).svg" width="64" height="64" alt="" />
+                    <div class="cat-name">@category.Name</div>
+                    @if (category.IsBuiltIn)
+                    {
+                        <span class="badge">Built-in</span>
+                    }
+                    else
+                    {
+                        <div class="cat-actions">
+                            <a class="act act-edit" asp-action="Edit" asp-route-id="@category.Id" aria-label="Edit @category.Name">Edit</a>
+                            <a class="act act-del" asp-action="Delete" asp-route-id="@category.Id" aria-label="Delete @category.Name">Delete</a>
+                        </div>
+                    }
+                </div>
+            }
+            <a class="newtile cat-newtile" asp-action="Create" asp-route-type="@group.Type">
+                <span class="newtile-icon" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 26 26"><path d="M13 3 V23 M3 13 H23" stroke="#0B6E4F" stroke-width="2.8" stroke-linecap="round"></path></svg>
+                </span>
+                <span class="newtile-text">New category</span>
+            </a>
+        </div>
+    </section>
+}

@@ -1,0 +1,33 @@
+@page
+@model EmailModel
+@{
+    ViewData["Title"] = "Change email";
+    ViewData["ActivePage"] = ManageNavPages.Email;
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+<form id="email-form" method="post" class="card tx-form form-stack">
+    <div asp-validation-summary="ModelOnly" class="alert-error" role="alert"></div>
+    <div>
+        <label class="label" for="current-email">Current email</label>
+        <input class="input" id="current-email" type="email" value="@Model.Email" readonly />
+    </div>
+    <div>
+        <label class="label" asp-for="Input.NewEmail"></label>
+        <input class="input" asp-for="Input.NewEmail" autocomplete="email" aria-required="true" aria-describedby="new-email-help" />
+        <p class="help" id="new-email-help">This is also what you log in with.</p>
+        <span class="msg-err" asp-validation-for="Input.NewEmail"></span>
+    </div>
+    <div>
+        <label class="label" asp-for="Input.Password"></label>
+        <input class="input" asp-for="Input.Password" autocomplete="current-password" aria-required="true" />
+        <span class="msg-err" asp-validation-for="Input.Password"></span>
+    </div>
+    <div class="form-actions">
+        <button id="change-email-button" type="submit" class="btn btn-primary btn-lg">Change email</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 48 48" aria-hidden="true">
+<rect x="4" y="31" width="28" height="8" fill="#D9A12E"></rect>
+<ellipse cx="18" cy="39" rx="14" ry="5" fill="#D9A12E"></ellipse>
+<rect x="4" y="23" width="28" height="8" fill="#E8B53D"></rect>
+<ellipse cx="18" cy="31" rx="14" ry="5" fill="#E8B53D"></ellipse>
+<ellipse cx="18" cy="31" rx="14" ry="5" fill="none" stroke="#B8851A" stroke-width=".8" opacity=".5"></ellipse>
+<ellipse cx="18" cy="23" rx="14" ry="5" fill="#F8D885"></ellipse>
+<circle cx="33" cy="19" r="11" fill="#D9A12E"></circle>
+<circle cx="33" cy="17.5" r="11" fill="#F2C14E"></circle>
+<circle cx="33" cy="17.5" r="7.6" fill="none" stroke="#D9A12E" stroke-width="1.6"></circle>
+<text x="33" y="22" font-size="12" font-weight="800" text-anchor="middle" fill="#A87814" font-family="Inter,Arial,sans-serif">€</text>
+</svg>

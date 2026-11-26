@@ -1,0 +1,59 @@
+@model ProfileFormViewModel
+@{
+    ViewData["Title"] = "Profile";
+}
+
+@* The Profile board *@
+<div class="narrow-page">
+    <p class="eyebrow profile-eyebrow">Your account</p>
+    <h1 class="narrow-title profile-title">Profile</h1>
+
+    <form asp-action="Index" method="post" class="card tx-form form-stack">
+        <div class="profile-head">
+            <span class="profile-avatar" aria-hidden="true">@ProfileFormViewModel.Initials(Model.SavedName)</span>
+            <div>
+                <div class="profile-name">@Model.SavedName</div>
+                <div class="profile-email">@Model.Email</div>
+            </div>
+        </div>
+
+        <div asp-validation-summary="ModelOnly" class="alert-error" role="alert"></div>
+
+        <div>
+            <label class="label" asp-for="FullName"></label>
+            <input class="input" asp-for="FullName" autocomplete="name" aria-required="true" />
+            <span class="msg-err" asp-validation-for="FullName"></span>
+        </div>
+        <div>
+            <label class="label" for="p-email">Email</label>
+            <input class="input" id="p-email" type="email" value="@Model.Email" readonly aria-describedby="p-email-help" />
+            <p class="help" id="p-email-help">Your email is your login, so it can't be changed here. Use <a asp-area="Identity" asp-page="/Account/Manage/Email">Change email</a> below.</p>
+        </div>
+        <div>
+            <label class="label" asp-for="WorkPlace">Workplace <span class="label-note">(optional)</span></label>
+            <input class="input" asp-for="WorkPlace" autocomplete="organization" />
+            <span class="msg-err" asp-validation-for="WorkPlace"></span>
+        </div>
+        <div>
+            <label class="label" asp-for="PreferredBank">Preferred bank <span class="label-note">(optional)</span></label>
+            <input class="input" asp-for="PreferredBank" />
+            <span class="msg-err" asp-validation-for="PreferredBank"></span>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg">Save changes</button>
+            <a class="btn btn-ghost btn-lg" asp-controller="Home" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+
+    @* Not in the design: the way to Identity's pages for the login itself (D-89) *@
+    <section class="card profile-security" aria-labelledby="security-h">
+        <h2 id="security-h">Login and security</h2>
+        <a class="pfm-item" asp-area="Identity" asp-page="/Account/Manage/ChangePassword"><span>Change password</span><span aria-hidden="true">›</span></a>
+        <a class="pfm-item" asp-area="Identity" asp-page="/Account/Manage/Email"><span>Change email</span><span aria-hidden="true">›</span></a>
+        <a class="pfm-item" asp-area="Identity" asp-page="/Account/Manage/PersonalData"><span>Download or delete your data</span><span aria-hidden="true">›</span></a>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

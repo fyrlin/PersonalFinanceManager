@@ -1,0 +1,249 @@
+@using PersonalFinanceManager.Web.Services
+@model ReportViewModel
+@{
+    ViewData["Title"] = "Reports";
+    var report = Model.Report;
+    var period = Model.Period;
+
+    // "+2,970.00 €" / "−1,837.05 €" (a real minus sign) / "0.00 €"
+    string Signed(decimal amount) => (amount < 0 ? "−" : amount > 0 ? "+" : "") + Math.Abs(amount).ToString("N2") + " €";
+
+    var periods = new[]
+    {
+        (Key: ReportPeriod.ThisMonth, Text: "This month"),
+        (Key: ReportPeriod.LastMonth, Text: "Last month"),
+        (Key: ReportPeriod.ThisYear, Text: "This year"),
+        (Key: ReportPeriod.Custom, Text: "Custom")
+    };
+
+    // Everything the doughnut needs, handed to wwwroot/js/reports.js as JSON (D-81).
+    // Json.Serialize escapes <, > and &, so a category named "</script>" can't break out of the tag (D-63)
+    var chartData = new
+    {
+        labels = Model.Slices.Select(s => s.Name),
+        values = Model.Slices.Select(s => s.Amount),
+        colors = Model.Slices.Select((_, i) => Model.ColorOfSlice(i)),
+        tooltips = Model.Slices.Select(s => $"{s.Amount:N2} € · {s.Percent:0.0}%")
+    };
+    var chartLabel = "Doughnut chart of expenses: " +
+        string.Join(", ", Model.Slices.Select(s => $"{s.Name} {s.Percent:0.0}%"));
+
+    var hasMonthlyData = Model.Months.Count > 0;
+    var monthlyData = new
+    {
+        labels = Model.Months.Select(m => m.Month.ToString("MMM")),
+        titles = Model.Months.Select(m => m.Month.ToString("MMMM yyyy")),
+        income = Model.Months.Select(m => m.Income),
+        expenses = Model.Months.Select(m => m.Expenses),
+        incomeText = Model.Months.Select(m => Signed(m.Income)),
+        expensesText = Model.Months.Select(m => Signed(-m.Expenses)),
+        incomeColor = ReportViewModel.IncomeColor,
+        expenseColor = ReportViewModel.ExpenseColor,
+        expenseStripeColor = ReportViewModel.ExpenseStripeColor
+    };
+    var monthlyLabel = $"Grouped bar chart of income and expenses per month, {Model.MonthsLabel}: " +
+        string.Join("; ", Model.Months.Select(m => $"{m.Month:MMMM} income {m.Income:N2} €, expenses {m.Expenses:N2} €"));
+
+    var balanceData = new
+    {
+        labels = Model.Balances.Select(b => b.Month.ToString("MMM")),
+        titles = Model.Balances.Select(b => "End of " + b.Month.ToString("MMMM yyyy")),
+        values = Model.Balances.Select(b => b.Balance),
+        texts = Model.Balances.Select(b => b.Balance.ToString("N2") + " €")
+    };
+    var balanceLabel = Model.Balances.Count == 0 ? "" :
+        $"Line chart of the total balance at the end of each month, from {Model.Balances[0].Balance:N2} € " +
+        $"at the end of {Model.Balances[0].Month:MMMM} to {Model.Balances[^1].Balance:N2} € at the end of {Model.Balances[^1].Month:MMMM yyyy}.";
+}
+
+<p class="eyebrow report-eyebrow">@period.Label</p>
+<h1 class="report-title">Reports</h1>
+
+<div class="report-controls">
+    <div class="chips" role="group" aria-label="Period">
+        @foreach (var p in periods)
+        {
+            <a class="chip" aria-current="@(p.Key == period.Key ? "true" : null)"
+               asp-action="Index" asp-route-period="@p.Key" asp-route-walletId="@Model.WalletId">@p.Text</a>
+        }
+    </div>
+
+    @* GET form: changing a field reloads the report (site.js), and the address can be bookmarked *@
+    <form class="report-filters" method="get" asp-action="Index" data-autosubmit>
+        <input type="hidden" name="period" value="@period.Key" />
+        @if (period.Key == ReportPeriod.Custom)
+        {
+            <div>
+                <label class="label" for="r-from">From</label>
+                <input class="input" id="r-from" type="date" name="from" value="@period.From.ToString("yyyy-MM-dd")" />
+            </div>
+            <div>
+                <label class="label" for="r-to">To</label>
+                <input class="input" id="r-to" type="date" name="to" value="@period.To.ToString("yyyy-MM-dd")" />
+            </div>
+        }
+        <div>
+            <label class="label" for="r-wallet">Wallet</label>
+            <select class="input" id="r-wallet" name="walletId" asp-items="Model.Wallets">
+                <option value="">All wallets</option>
+            </select>
+        </div>
+        <noscript><button type="submit" class="btn btn-primary">Apply</button></noscript>
+    </form>
+</div>
+
+<section class="summary-grid" aria-label="Summary">
+    <div class="card summary-card">
+        <span class="eyebrow">Income</span>
+        <span class="num summary-amount pos">@Signed(report.Income)</span>
+    </div>
+    <div class="card summary-card">
+        <span class="eyebrow">Expenses</span>
+        <span class="num summary-amount neg">@Signed(-report.Expenses)</span>
+    </div>
+    <div class="card summary-card summary-net">
+        <span class="eyebrow">Net</span>
+        <span class="num summary-amount @(report.Net < 0 ? "neg" : "pos")">@Signed(report.Net)</span>
+    </div>
+</section>
+
+<section class="card report-section" aria-labelledby="h-cat">
+    <h2 id="h-cat">Expenses by category</h2>
+    @if (report.ExpensesByCategory.Count == 0)
+    {
+        <p class="report-empty">No expenses in this period.</p>
+    }
+    else
+    {
+        <div class="report-split">
+            <div class="chart-box">
+                <canvas id="expense-chart" width="240" height="240" role="img" aria-label="@chartLabel"></canvas>
+            </div>
+            <div class="table-box">
+                @* The same numbers as the chart, exact and readable by screen readers (D-81) *@
+                <table class="t">
+                    <caption class="visually-hidden">Expenses by category, @period.Label</caption>
+                    <thead>
+                        <tr><th scope="col">Category</th><th scope="col" class="r">Amount</th><th scope="col" class="r">Share</th></tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < report.ExpensesByCategory.Count; i++)
+                        {
+                            var row = report.ExpensesByCategory[i];
+                            <tr>
+                                <td><span class="sw" style="background:@Model.ColorOfRow(i)"></span>@row.Name</td>
+                                <td class="r neg">@Signed(-row.Amount)</td>
+                                <td class="r">@row.Percent.ToString("0.0")%</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr><td>Total</td><td class="r neg">@Signed(-report.Expenses)</td><td class="r">100%</td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        <script type="application/json" id="expense-chart-data">@Json.Serialize(chartData)</script>
+    }
+</section>
+
+<section class="card report-section" aria-labelledby="h-bar">
+    <div class="report-section-head">
+        <h2 id="h-bar">Income vs. expenses</h2>
+        <span class="eyebrow">@Model.MonthsLabel</span>
+    </div>
+    @if (!hasMonthlyData)
+    {
+        <p class="report-empty">No transactions in these months.</p>
+    }
+    else
+    {
+        <div class="report-split report-split-top">
+            <div class="wide-chart-box">
+                @* Legend: the design's swatches, the expense one striped like the bars *@
+                <div class="chart-legend" aria-hidden="true">
+                    <span><span class="sw sw-income"></span>Income</span>
+                    <span><span class="sw sw-expense"></span>Expenses</span>
+                </div>
+                <div class="chart-canvas">
+                    <canvas id="monthly-chart" role="img" aria-label="@monthlyLabel"></canvas>
+                </div>
+            </div>
+            <div class="table-box table-box-narrow">
+                <table class="t">
+                    <caption class="visually-hidden">Income, expenses and net per month</caption>
+                    <thead>
+                        <tr><th scope="col">Month</th><th scope="col" class="r">Income</th><th scope="col" class="r">Expenses</th><th scope="col" class="r">Net</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Model.Months)
+                        {
+                            <tr>
+                                <td>@m.Month.ToString("MMM")</td>
+                                <td class="r pos">@Signed(m.Income)</td>
+                                <td class="r neg">@Signed(-m.Expenses)</td>
+                                <td class="r @(m.Net < 0 ? "neg" : "pos")">@Signed(m.Net)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <script type="application/json" id="monthly-chart-data">@Json.Serialize(monthlyData)</script>
+    }
+</section>
+
+<section class="card report-section" aria-labelledby="h-line">
+    <div class="report-section-head">
+        <h2 id="h-line">Balance over time</h2>
+        <span class="eyebrow">End of month, @(Model.WalletId == null ? "all wallets" : "this wallet")</span>
+    </div>
+    @if (Model.Balances.Count == 0)
+    {
+        @* Months only appear from the first transaction on (D-86) *@
+        <p class="report-empty">No transactions yet, so there is no history to show. Each month appears here once it has transactions.</p>
+    }
+    else
+    {
+        <div class="report-split report-split-top">
+            <div class="wide-chart-box">
+                <div class="chart-canvas">
+                    <canvas id="balance-chart" role="img" aria-label="@balanceLabel"></canvas>
+                </div>
+            </div>
+            <div class="table-box table-box-narrow">
+                <table class="t">
+                    <caption class="visually-hidden">Total balance at the end of each month</caption>
+                    <thead>
+                        <tr><th scope="col">End of</th><th scope="col" class="r">Balance</th><th scope="col" class="r">Change</th></tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Balances.Count; i++)
+                        {
+                            var b = Model.Balances[i];
+                            var isLast = i == Model.Balances.Count - 1;
+                            <tr>
+                                <td>@b.Month.ToString("MMM")</td>
+                                <td class="r @(isLast ? "strong" : null)">@b.Balance.ToString("N2") €</td>
+                                @if (b.Change is decimal change)
+                                {
+                                    <td class="r @(change < 0 ? "neg" : "pos")">@Signed(change)</td>
+                                }
+                                else
+                                {
+                                    <td class="r">—</td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <script type="application/json" id="balance-chart-data">@Json.Serialize(balanceData)</script>
+    }
+</section>
+
+@section Scripts {
+    <script src="~/lib/chart.js/dist/chart.umd.min.js"></script>
+    <script src="~/js/reports.js" asp-append-version="true"></script>
+}

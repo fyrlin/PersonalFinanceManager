@@ -1,0 +1,26 @@
+@model TransactionFormViewModel
+@{
+    ViewData["Title"] = "Edit transaction";
+    var id = ViewContext.RouteData.Values["id"];
+}
+
+<div class="narrow-page">
+    <a class="back-link" asp-action="Index">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2.5 L4.5 7 L9 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        Transactions
+    </a>
+    <h1 class="narrow-title">Edit transaction</h1>
+
+    <form asp-action="Edit" asp-route-id="@id" method="post" class="card tx-form form-stack">
+        <partial name="_TransactionForm" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg">Save changes</button>
+            <a class="btn btn-ghost btn-lg" asp-action="Index">Cancel</a>
+            <a class="btn btn-danger-ghost btn-lg" asp-action="Delete" asp-route-id="@id">Delete</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

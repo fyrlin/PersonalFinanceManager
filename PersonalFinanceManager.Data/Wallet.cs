@@ -20,5 +20,9 @@ public class Wallet
     // Current balance is calculated from transactions, never stored (D-31)
     public decimal InitialBalance { get; set; }
 
+    // When the wallet was added to the app, UTC (D-39). The balance history only counts its
+    // starting balance from then on (D-88)
+    public DateTime CreatedAt { get; set; }
+
     public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
 }

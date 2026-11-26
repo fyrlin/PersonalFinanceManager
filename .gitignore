@@ -100,5 +100,5 @@ AGENTS.local.md
 *.ai.tmp
 *.ai.log
 
-# Personal notes (not committed)
+# Personal notes
 notes/
