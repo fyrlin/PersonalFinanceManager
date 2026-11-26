@@ -4,19 +4,6 @@
 @inject UserManager<ApplicationUser> UserManager
 
 <div class="pfm-auth">
-    @* Language switch (D-91): a form, so it also works without JavaScript; LanguageController
-       stores the choice in a cookie and comes back to this same page *@
-    @{
-        var language = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        var here = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
-    }
-    <form class="pfm-lang" role="group" aria-label="@L["Language"]" asp-area="" asp-controller="Language" asp-action="Set" method="post">
-        <input type="hidden" name="returnUrl" value="@here" />
-        <button type="submit" name="culture" value="en" class="@(language == "en" ? "on" : null)" aria-pressed="@(language == "en" ? "true" : "false")" lang="en" aria-label="English">EN</button>
-        <span aria-hidden="true">|</span>
-        <button type="submit" name="culture" value="bg" class="@(language == "bg" ? "on" : null)" aria-pressed="@(language == "bg" ? "true" : "false")" lang="bg" aria-label="Български">BG</button>
-    </form>
-
     @if (SignInManager.IsSignedIn(User))
     {
         var user = await UserManager.GetUserAsync(User);
@@ -32,16 +19,16 @@
                 <svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 L6 8 L9.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
             </summary>
             <div class="user-panel">
-                <a class="pfm-act" asp-area="" asp-controller="Profile" asp-action="Index">@L["Profile"]</a>
+                <a class="pfm-act" asp-area="" asp-controller="Profile" asp-action="Index">Profile</a>
                 <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
-                    <button type="submit" class="pfm-act danger">@L["Log out"]</button>
+                    <button type="submit" class="pfm-act danger">Log out</button>
                 </form>
             </div>
         </details>
     }
     else
     {
-        <a class="btn btn-ghost" asp-area="Identity" asp-page="/Account/Login">@L["Log in"]</a>
-        <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Register">@L["Sign up"]</a>
+        <a class="btn btn-ghost" asp-area="Identity" asp-page="/Account/Login">Log in</a>
+        <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Register">Sign up</a>
     }
 </div>

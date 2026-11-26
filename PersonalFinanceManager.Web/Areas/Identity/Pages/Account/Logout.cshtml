@@ -1,7 +1,7 @@
 @page
 @model LogoutModel
 @{
-    ViewData["Title"] = L["Log out"];
+    ViewData["Title"] = "Log out";
 }
 
 @* Shown when /Identity/Account/Logout is opened directly; the user menu's Log out button signs out
@@ -10,16 +10,16 @@
     <section class="card auth-card" aria-labelledby="logout-h">
         @if (User.Identity?.IsAuthenticated ?? false)
         {
-            <h1 id="logout-h">@L["Log out?"]</h1>
+            <h1 id="logout-h">Log out?</h1>
             <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
-                <button type="submit" class="btn btn-primary btn-block">@L["Log out"]</button>
+                <button type="submit" class="btn btn-primary btn-block">Log out</button>
             </form>
         }
         else
         {
-            <h1 id="logout-h">@L["You're logged out"]</h1>
-            <p class="auth-text">@L["See you next time."]</p>
-            <a class="btn btn-primary btn-block" asp-area="Identity" asp-page="/Account/Login">@L["Log in again"]</a>
+            <h1 id="logout-h">You're logged out</h1>
+            <p class="auth-text">See you next time.</p>
+            <a class="btn btn-primary btn-block" asp-area="Identity" asp-page="/Account/Login">Log in again</a>
         }
     </section>
 </div>

@@ -2,24 +2,24 @@
 @model LoginModel
 
 @{
-    ViewData["Title"] = L["Log in"];
+    ViewData["Title"] = "Log in";
 }
 
 <div class="auth-page">
     <section class="card auth-card" aria-labelledby="login-h">
-        <p class="eyebrow">@L["Welcome back"]</p>
-        <h1 id="login-h">@L["Log in"]</h1>
+        <p class="eyebrow">Welcome back</p>
+        <h1 id="login-h">Log in</h1>
 
         <div asp-validation-summary="ModelOnly" class="alert-error" role="alert"></div>
 
         <form id="account" method="post" class="form-stack">
             <div>
-                <label class="label" asp-for="Input.Email">@L["Email"]</label>
+                <label class="label" asp-for="Input.Email">Email</label>
                 <input class="input" asp-for="Input.Email" type="email" autocomplete="email" aria-required="true" />
                 <span class="msg-err" asp-validation-for="Input.Email"></span>
             </div>
             <div>
-                <label class="label" asp-for="Input.Password">@L["Password"]</label>
+                <label class="label" asp-for="Input.Password">Password</label>
                 <input class="input" asp-for="Input.Password" autocomplete="current-password" aria-required="true" />
                 <span class="msg-err" asp-validation-for="Input.Password"></span>
             </div>
@@ -27,10 +27,10 @@
                 <input asp-for="Input.RememberMe" />
                 @Html.DisplayNameFor(m => m.Input.RememberMe)
             </label>
-            <button id="login-submit" type="submit" class="btn btn-primary btn-block">@L["Log in"]</button>
+            <button id="login-submit" type="submit" class="btn btn-primary btn-block">Log in</button>
         </form>
 
-        <p class="auth-switch">@L["New here?"] <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">@L["Create an account"]</a></p>
+        <p class="auth-switch">New here? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Create an account</a></p>
     </section>
 </div>
 

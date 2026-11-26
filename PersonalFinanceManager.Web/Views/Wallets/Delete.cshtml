@@ -1,6 +1,6 @@
 @model WalletListItemViewModel
 @{
-    ViewData["Title"] = L["Delete wallet"];
+    ViewData["Title"] = "Delete wallet";
     var canDelete = Model.TransactionCount == 0;
 }
 
@@ -12,16 +12,16 @@
 
         @if (canDelete)
         {
-            <h1 id="del-h">@L["Are you sure?"]</h1>
-            <p id="del-d">@L["This wallet will be removed. This can't be undone."]</p>
+            <h1 id="del-h">Are you sure?</h1>
+            <p id="del-d">This wallet will be removed. This can't be undone.</p>
         }
         else
         {
             @* Deleting is blocked while transactions use this wallet (D-37) *@
-            <h1 id="del-h">@L["This wallet can't be deleted yet"]</h1>
+            <h1 id="del-h">This wallet can't be deleted yet</h1>
             <p id="del-d">
-                @L.Count(Model.TransactionCount, "It still has {0} transaction.", "It still has {0} transactions.")
-                @L["Delete them or move them to another wallet first."]
+                It still has @Model.TransactionCount @(Model.TransactionCount == 1 ? "transaction" : "transactions").
+                Delete them or move them to another wallet first.
             </p>
         }
 
@@ -29,7 +29,7 @@
             <img src="~/images/icons/@(WalletIcons.For(Model.Type)).svg" width="44" height="44" alt="" />
             <div class="confirm-item-text">
                 <div class="confirm-item-title">@Model.Name</div>
-                <div class="confirm-item-meta">@L.Enum(Model.Type)</div>
+                <div class="confirm-item-meta">@Model.Type</div>
             </div>
             <div class="num confirm-item-amount">@Model.Balance.ToString("N2") €</div>
         </div>
@@ -38,13 +38,13 @@
             @if (canDelete)
             {
                 <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-                    <button type="submit" class="btn btn-danger btn-lg">@L["Delete wallet"]</button>
+                    <button type="submit" class="btn btn-danger btn-lg">Delete wallet</button>
                 </form>
-                <a class="btn btn-ghost btn-lg" asp-action="Index">@L["Keep it"]</a>
+                <a class="btn btn-ghost btn-lg" asp-action="Index">Keep it</a>
             }
             else
             {
-                <a class="btn btn-primary btn-lg" asp-action="Index">@L["Back to wallets"]</a>
+                <a class="btn btn-primary btn-lg" asp-action="Index">Back to wallets</a>
             }
         </div>
     </section>

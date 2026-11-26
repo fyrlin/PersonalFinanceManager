@@ -7,16 +7,16 @@ namespace PersonalFinanceManager.Web.Models;
 // because it is the login (changed through Identity's Manage pages instead)
 public class ProfileFormViewModel
 {
-    [Required(ErrorMessage = "The {0} field is required.")]
-    [StringLength(100, ErrorMessage = "{0} can be at most {1} characters long.")]
+    [Required]
+    [StringLength(100)]
     [Display(Name = "Full name")]
     public string FullName { get; set; } = "";
 
-    [StringLength(100, ErrorMessage = "{0} can be at most {1} characters long.")]
+    [StringLength(100)]
     [Display(Name = "Workplace")]
     public string? WorkPlace { get; set; }
 
-    [StringLength(100, ErrorMessage = "{0} can be at most {1} characters long.")]
+    [StringLength(100)]
     [Display(Name = "Preferred bank")]
     public string? PreferredBank { get; set; }
 

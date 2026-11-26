@@ -1,21 +1,21 @@
 @page
 @model PersonalDataModel
 @{
-    ViewData["Title"] = L["Personal data"];
+    ViewData["Title"] = "Personal data";
     ViewData["ActivePage"] = ManageNavPages.PersonalData;
 }
 
 <section class="card tx-form form-stack">
     <div>
-        <h2 class="account-h2">@L["Download your data"]</h2>
-        <p class="account-text">@L["A file with your profile, wallets, categories and every transaction (JSON format, readable by other programs)."]</p>
+        <h2 class="account-h2">Download your data</h2>
+        <p class="account-text">A file with your profile, wallets, categories and every transaction (JSON format, readable by other programs).</p>
         <form id="download-data" asp-page="DownloadPersonalData" method="post">
-            <button class="btn btn-primary btn-lg" type="submit">@L["Download"]</button>
+            <button class="btn btn-primary btn-lg" type="submit">Download</button>
         </form>
     </div>
     <div class="account-danger">
-        <h2 class="account-h2">@L["Delete your account"]</h2>
-        <p class="account-text">@L["Removes your account and all your wallets, categories and transactions for good. This can't be undone."]</p>
-        <a id="delete" asp-page="DeletePersonalData" class="btn btn-danger-ghost btn-lg">@L["Delete account"]</a>
+        <h2 class="account-h2">Delete your account</h2>
+        <p class="account-text">Removes your account and all your wallets, categories and transactions for good. This can't be undone.</p>
+        <a id="delete" asp-page="DeletePersonalData" class="btn btn-danger-ghost btn-lg">Delete account</a>
     </div>
 </section>

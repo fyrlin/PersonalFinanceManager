@@ -1,12 +1,12 @@
 @model ProfileFormViewModel
 @{
-    ViewData["Title"] = L["Profile"];
+    ViewData["Title"] = "Profile";
 }
 
 @* The Profile board *@
 <div class="narrow-page">
-    <p class="eyebrow profile-eyebrow">@L["Your account"]</p>
-    <h1 class="narrow-title profile-title">@L["Profile"]</h1>
+    <p class="eyebrow profile-eyebrow">Your account</p>
+    <h1 class="narrow-title profile-title">Profile</h1>
 
     <form asp-action="Index" method="post" class="card tx-form form-stack">
         <div class="profile-head">
@@ -25,32 +25,32 @@
             <span class="msg-err" asp-validation-for="FullName"></span>
         </div>
         <div>
-            <label class="label" for="p-email">@L["Email"]</label>
+            <label class="label" for="p-email">Email</label>
             <input class="input" id="p-email" type="email" value="@Model.Email" readonly aria-describedby="p-email-help" />
-            <p class="help" id="p-email-help">@L["Your email is your login, so it can't be changed here."] <a asp-area="Identity" asp-page="/Account/Manage/Email">@L["Change email"]</a></p>
+            <p class="help" id="p-email-help">Your email is your login, so it can't be changed here. Use <a asp-area="Identity" asp-page="/Account/Manage/Email">Change email</a> below.</p>
         </div>
         <div>
-            <label class="label" asp-for="WorkPlace">@L["Workplace"] <span class="label-note">@L["(optional)"]</span></label>
+            <label class="label" asp-for="WorkPlace">Workplace <span class="label-note">(optional)</span></label>
             <input class="input" asp-for="WorkPlace" autocomplete="organization" />
             <span class="msg-err" asp-validation-for="WorkPlace"></span>
         </div>
         <div>
-            <label class="label" asp-for="PreferredBank">@L["Preferred bank"] <span class="label-note">@L["(optional)"]</span></label>
+            <label class="label" asp-for="PreferredBank">Preferred bank <span class="label-note">(optional)</span></label>
             <input class="input" asp-for="PreferredBank" />
             <span class="msg-err" asp-validation-for="PreferredBank"></span>
         </div>
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary btn-lg">@L["Save changes"]</button>
-            <a class="btn btn-ghost btn-lg" asp-controller="Home" asp-action="Index">@L["Cancel"]</a>
+            <button type="submit" class="btn btn-primary btn-lg">Save changes</button>
+            <a class="btn btn-ghost btn-lg" asp-controller="Home" asp-action="Index">Cancel</a>
         </div>
     </form>
 
     @* Not in the design: the way to Identity's pages for the login itself (D-89) *@
     <section class="card profile-security" aria-labelledby="security-h">
-        <h2 id="security-h">@L["Login and security"]</h2>
-        <a class="pfm-item" asp-area="Identity" asp-page="/Account/Manage/ChangePassword"><span>@L["Change password"]</span><span aria-hidden="true">›</span></a>
-        <a class="pfm-item" asp-area="Identity" asp-page="/Account/Manage/Email"><span>@L["Change email"]</span><span aria-hidden="true">›</span></a>
-        <a class="pfm-item" asp-area="Identity" asp-page="/Account/Manage/PersonalData"><span>@L["Download or delete your data"]</span><span aria-hidden="true">›</span></a>
+        <h2 id="security-h">Login and security</h2>
+        <a class="pfm-item" asp-area="Identity" asp-page="/Account/Manage/ChangePassword"><span>Change password</span><span aria-hidden="true">›</span></a>
+        <a class="pfm-item" asp-area="Identity" asp-page="/Account/Manage/Email"><span>Change email</span><span aria-hidden="true">›</span></a>
+        <a class="pfm-item" asp-area="Identity" asp-page="/Account/Manage/PersonalData"><span>Download or delete your data</span><span aria-hidden="true">›</span></a>
     </section>
 </div>
 

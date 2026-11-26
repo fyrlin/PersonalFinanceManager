@@ -1,25 +1,25 @@
 @model List<WalletListItemViewModel>
 @{
-    ViewData["Title"] = L["Wallets"];
+    ViewData["Title"] = "Wallets";
 }
 
 <div class="page-head">
     <div>
-        <p class="eyebrow">@L["Manage"]</p>
-        <h1>@L["Wallets"]</h1>
+        <p class="eyebrow">Manage</p>
+        <h1>Wallets</h1>
     </div>
     <a class="btn btn-primary btn-lg" asp-action="Create">
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5 V12.5 M1.5 7 H12.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
-        @L["New wallet"]
+        New wallet
     </a>
 </div>
 
-<section class="total-panel" aria-label="@L["Total across all wallets"]">
+<section class="total-panel" aria-label="Total across all wallets">
     <div>
-        <p class="eyebrow">@L["Total across all wallets"]</p>
+        <p class="eyebrow">Total across all wallets</p>
         <p class="num total-amount">@Model.Sum(w => w.Balance).ToString("N2") €</p>
     </div>
-    <span class="total-count">@L.Count(Model.Count, "{0} wallet", "{0} wallets")</span>
+    <span class="total-count">@Model.Count @(Model.Count == 1 ? "wallet" : "wallets")</span>
 </section>
 
 <div class="wallet-grid">
@@ -30,16 +30,17 @@
                 <img src="~/images/icons/@(WalletIcons.For(wallet.Type)).svg" width="56" height="56" alt="" />
                 <div>
                     <div class="wallet-name">@wallet.Name</div>
-                    <span class="badge">@L.Enum(wallet.Type)</span>
+                    <span class="badge">@wallet.Type</span>
                 </div>
             </div>
             <div class="wallet-balance">
-                <div class="eyebrow">@L["Current balance"]</div>
+                <div class="eyebrow">Current balance</div>
                 <div class="num">@wallet.Balance.ToString("N2") €</div>
             </div>
             <div class="wallet-actions">
-                <a class="act act-edit" asp-action="Edit" asp-route-id="@wallet.Id" aria-label="@L["Edit {0}", wallet.Name]">@L["Edit"]</a>
-                <a class="act act-edit" asp-controller="Transactions" asp-action="Index" asp-route-walletId="@wallet.Id" aria-label="@L["View {0} transactions", wallet.Name]">@L["Transactions"]</a>
+                <a class="act act-edit" asp-action="Edit" asp-route-id="@wallet.Id" aria-label="Edit @wallet.Name">Edit</a>
+                @* The Transactions page comes in phase 5 *@
+                <a class="act act-edit" asp-controller="Transactions" asp-action="Index" asp-route-walletId="@wallet.Id" aria-label="View @wallet.Name transactions">Transactions</a>
             </div>
         </div>
     }
@@ -47,6 +48,6 @@
         <span class="newtile-icon" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 26 26"><path d="M13 3 V23 M3 13 H23" stroke="#0B6E4F" stroke-width="2.8" stroke-linecap="round"></path></svg>
         </span>
-        <span class="newtile-text">@L["New wallet"]</span>
+        <span class="newtile-text">New wallet</span>
     </a>
 </div>

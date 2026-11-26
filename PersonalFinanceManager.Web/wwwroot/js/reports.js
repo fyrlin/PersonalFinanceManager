@@ -9,7 +9,7 @@
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var animation = reduceMotion ? false : { duration: 300 };
 
-    // Axis numbers in the page's language: 1,000 in English (1 000 in Bulgarian later)
+    // Axis numbers with thousands separators: 1,000
     var numberFormat = new Intl.NumberFormat(document.documentElement.lang || 'en', { maximumFractionDigits: 0 });
 
     var ink = '#10231C', muted = '#4A5B53', grid = '#E1EAE4';
@@ -87,8 +87,8 @@
             data: {
                 labels: data.labels,
                 datasets: [
-                    { label: data.incomeLabel, data: data.income, backgroundColor: data.incomeColor, texts: data.incomeText },
-                    { label: data.expensesLabel, data: data.expenses, backgroundColor: stripes(data.expenseColor, data.expenseStripeColor), texts: data.expensesText }
+                    { label: 'Income', data: data.income, backgroundColor: data.incomeColor, texts: data.incomeText },
+                    { label: 'Expenses', data: data.expenses, backgroundColor: stripes(data.expenseColor, data.expenseStripeColor), texts: data.expensesText }
                 ]
             },
             options: {

@@ -15,17 +15,17 @@
     {
         @* A disabled box isn't submitted, so the current type travels in a hidden field (D-35) *@
         <input type="hidden" asp-for="Type" />
-        <input class="input" id="Type-locked" value="@L.Enum(Model.Type)" disabled aria-describedby="type-help" />
-        <p class="help" id="type-help">@L["Transactions use this category, so its type can't change."]</p>
+        <input class="input" id="Type-locked" value="@Model.Type" disabled aria-describedby="type-help" />
+        <p class="help" id="type-help">Transactions use this category, so its type can't change.</p>
     }
     else
     {
-        <select class="input" asp-for="Type" asp-items="L.EnumOptions<TransactionType>()"></select>
+        <select class="input" asp-for="Type" asp-items="Html.GetEnumSelectList<TransactionType>()"></select>
     }
     <span class="msg-err" asp-validation-for="Type"></span>
 </div>
 <fieldset class="icon-picker">
-    <legend class="label">@L["Icon"]</legend>
+    <legend class="label">Icon</legend>
     <div class="icon-grid">
         @foreach (var icon in CategoryIcons.All)
         {

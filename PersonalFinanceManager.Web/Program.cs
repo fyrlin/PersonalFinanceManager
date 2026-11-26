@@ -3,38 +3,16 @@ using System.Text.Unicode;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.WebEncoders;
 using PersonalFinanceManager.Data;
-using PersonalFinanceManager.Web;
-using PersonalFinanceManager.Web.Controllers;
 using PersonalFinanceManager.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-// Translations: one file, Resources/SharedResource.bg.resx, for views, validation messages and code (D-91)
-builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
 builder.Services.AddControllersWithViews(o =>
-        o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()))
-    .AddViewLocalization()
-    .AddDataAnnotationsLocalization(o =>
-        o.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource)));
+    o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddRazorPages();
-
-// The messages MVC itself writes when a form value can't be read (e.g. letters in an amount), translated too
-builder.Services.AddOptions<MvcOptions>().Configure<IStringLocalizerFactory>((o, factory) =>
-{
-    var L = factory.Create(typeof(SharedResource));
-    var messages = o.ModelBindingMessageProvider;
-    messages.SetAttemptedValueIsInvalidAccessor((value, field) => L["The value '{0}' is not valid for {1}.", value, field]);
-    messages.SetValueIsInvalidAccessor(value => L["The value '{0}' is not valid.", value]);
-    messages.SetValueMustBeANumberAccessor(field => L["{0} must be a number.", field]);
-    messages.SetValueMustNotBeNullAccessor(field => L["The {0} field is required.", field]);
-    messages.SetMissingBindRequiredValueAccessor(field => L["The {0} field is required.", field]);
-    messages.SetNonPropertyAttemptedValueIsInvalidAccessor(value => L["The value '{0}' is not valid.", value]);
-    messages.SetNonPropertyValueMustBeANumberAccessor(() => L["The field must be a number."]);
-});
 
 // Razor writes letters of every alphabet as they are (€, −, Cyrillic) instead of as &#x…; codes.
 // <, >, & and quotes are still encoded, so XSS protection is unchanged (D-63)
@@ -53,8 +31,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(o =>
         // At least 8 characters; Identity's uppercase/lowercase/digit/symbol rules stay on (D-75)
         o.Password.RequiredLength = 8;
     })
-    .AddEntityFrameworkStores<AppDbContext>()
-    .AddErrorDescriber<LocalizedIdentityErrorDescriber>();   // Identity's messages in the chosen language (D-91)
+    .AddEntityFrameworkStores<AppDbContext>();
 
 builder.Services.AddAuthorization(o =>
     o.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
@@ -85,12 +62,11 @@ app.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}");
 
 app.UseHttpsRedirection();
 
-// The page's language: the EN | BG cookie (LanguageController), else the browser's language, else English (D-91).
-// It also decides how numbers and dates look and are read: 1,234.56 in English, 1 234,56 in Bulgarian
-app.UseRequestLocalization(new RequestLocalizationOptions()
-    .SetDefaultCulture(LanguageController.Supported[0])
-    .AddSupportedCultures(LanguageController.Supported)
-    .AddSupportedUICultures(LanguageController.Supported));
+// The app is English only (D-91): numbers, dates and amounts typed into forms always use English
+// formats (1,234.56, 21 Oct 2026), whatever language the server or the browser is set to
+var english = new RequestLocalizationOptions().SetDefaultCulture("en").AddSupportedCultures("en").AddSupportedUICultures("en");
+english.RequestCultureProviders.Clear();
+app.UseRequestLocalization(english);
 
 app.UseRouting();
 

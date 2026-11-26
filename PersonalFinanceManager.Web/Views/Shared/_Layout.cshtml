@@ -2,12 +2,7 @@
 @using PersonalFinanceManager.Data
 @inject SignInManager<ApplicationUser> SignInManager
 <!DOCTYPE html>
-@{
-    // Language and number format of this request (D-91): lang for screen readers and chart number formats,
-    // the decimal separator for the form checks in the browser (validation-culture.js)
-    var culture = System.Globalization.CultureInfo.CurrentCulture;
-}
-<html lang="@culture.TwoLetterISOLanguageName" data-decimal-separator="@culture.NumberFormat.NumberDecimalSeparator">
+<html lang="en">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -20,7 +15,7 @@
 <body>
 <header class="site-header">
     <div class="site-header-inner">
-        <a class="brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="@L["Personal Finance Manager, home"]">
+        <a class="brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="Personal Finance Manager, home">
             <svg width="38" height="38" viewBox="0 0 36 36" aria-hidden="true">
                 <rect width="36" height="36" rx="10" fill="#0B6E4F"></rect>
                 <rect x="8" y="19" width="5" height="9" rx="1.5" fill="#fff"></rect>
@@ -38,38 +33,38 @@
             var controller = ViewContext.RouteData.Values["controller"]?.ToString();
             // Only the home page itself counts as Dashboard, not the error pages that HomeController also shows
             var isHomePage = controller == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index";
-            <nav class="pfm-links" aria-label="@L["Main"]">
-                <a class="pfm-link" href="/" aria-current="@(isHomePage ? "page" : null)">@L["Dashboard"]</a>
-                <a class="pfm-link" href="/Transactions" aria-current="@(controller == "Transactions" ? "page" : null)">@L["Transactions"]</a>
-                <a class="pfm-link" href="/Reports" aria-current="@(controller == "Reports" ? "page" : null)">@L["Reports"]</a>
+            <nav class="pfm-links" aria-label="Main">
+                <a class="pfm-link" href="/" aria-current="@(isHomePage ? "page" : null)">Dashboard</a>
+                <a class="pfm-link" href="/Transactions" aria-current="@(controller == "Transactions" ? "page" : null)">Transactions</a>
+                <a class="pfm-link" href="/Reports" aria-current="@(controller == "Reports" ? "page" : null)">Reports</a>
 
                 @* Marked active on the pages it leads to, like the design's Nav (active="manage") *@
                 <details class="manage-menu @(controller is "Wallets" or "Categories" or "Profile" || (ViewContext.RouteData.Values["page"]?.ToString() ?? "").StartsWith("/Account/Manage") ? "is-active" : null)">
                     <summary class="pfm-link">
-                        @L["Manage"]
+                        Manage
                         <svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 L6 8 L9.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
                     </summary>
                     <div class="mega">
                         <div class="mega-inner">
                             <div class="mega-col">
-                                <p class="eyebrow">@L["Manage"]</p>
-                                <a class="pfm-item" href="/Wallets"><span>@L["Wallets"]</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2.5 L9.5 7 L5 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
-                                <a class="pfm-item" href="/Categories"><span>@L["Categories"]</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2.5 L9.5 7 L5 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
-                                <a class="pfm-item" href="/Profile"><span>@L["Profile"]</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2.5 L9.5 7 L5 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+                                <p class="eyebrow">Manage</p>
+                                <a class="pfm-item" href="/Wallets"><span>Wallets</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2.5 L9.5 7 L5 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+                                <a class="pfm-item" href="/Categories"><span>Categories</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2.5 L9.5 7 L5 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+                                <a class="pfm-item" href="/Profile"><span>Profile</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2.5 L9.5 7 L5 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
                             </div>
                             <div class="mega-col">
-                                <p class="eyebrow">@L["Quick actions"]</p>
-                                <a class="pfm-act" href="/Transactions/Create"><span class="act-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2 V12 M2 7 H12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></span>@L["Add transaction"]</a>
-                                <a class="pfm-act" href="/Wallets/Create"><span class="act-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2 V12 M2 7 H12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></span>@L["New wallet"]</a>
-                                <a class="pfm-act" href="/Categories/Create"><span class="act-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2 V12 M2 7 H12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></span>@L["New category"]</a>
+                                <p class="eyebrow">Quick actions</p>
+                                <a class="pfm-act" href="/Transactions/Create"><span class="act-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2 V12 M2 7 H12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></span>Add transaction</a>
+                                <a class="pfm-act" href="/Wallets/Create"><span class="act-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2 V12 M2 7 H12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></span>New wallet</a>
+                                <a class="pfm-act" href="/Categories/Create"><span class="act-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2 V12 M2 7 H12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></span>New category</a>
                             </div>
                             <div class="mega-tips">
-                                <p class="eyebrow">@L["Quick tips"]</p>
-                                <a class="pfm-tip" href="/Categories">@L["Create a category for bills that repeat every month"]</a>
-                                <a class="pfm-tip" href="/Wallets">@L["Keep cash and savings in separate wallets"]</a>
-                                <a class="pfm-tip" href="/Reports">@L["Check your Reports at the end of each month"]</a>
+                                <p class="eyebrow">Quick tips</p>
+                                <a class="pfm-tip" href="/Categories">Create a category for bills that repeat every month</a>
+                                <a class="pfm-tip" href="/Wallets">Keep cash and savings in separate wallets</a>
+                                <a class="pfm-tip" href="/Reports">Check your Reports at the end of each month</a>
                             </div>
-                            <button type="button" class="mega-close" aria-label="@L["Close menu"]" data-close-menu>
+                            <button type="button" class="mega-close" aria-label="Close menu" data-close-menu>
                                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
                             </button>
                         </div>
@@ -80,25 +75,23 @@
 
         <partial name="_LoginPartial" />
 
-        <button type="button" class="pfm-burger" aria-label="@L["Open menu"]" aria-expanded="false" data-burger
-                data-label-open="@L["Open menu"]" data-label-close="@L["Close menu"]">
+        <button type="button" class="pfm-burger" aria-label="Open menu" aria-expanded="false" data-burger>
             <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6 H19 M3 11 H19 M3 16 H19" stroke="#10231C" stroke-width="2" stroke-linecap="round"></path></svg>
         </button>
     </div>
 </header>
 
 <main role="main">
-    @* Confirmation after a save, e.g. "Wallet created"; survives one redirect (D-53).
-       Controllers store the English text, translated here (D-91) *@
+    @* Confirmation after a save, e.g. "Wallet created"; survives one redirect (D-53) *@
     @if (TempData["Message"] is string message)
     {
-        <p class="alert-success" role="status">@L[message]</p>
+        <p class="alert-success" role="status">@message</p>
     }
     @RenderBody()
 </main>
 
 <footer class="site-footer">
-    Personal Finance Manager · EN | BG
+    Personal Finance Manager
 </footer>
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>

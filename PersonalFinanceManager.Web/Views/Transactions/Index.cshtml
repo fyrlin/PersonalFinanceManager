@@ -1,7 +1,7 @@
 @using PersonalFinanceManager.Data
 @model TransactionIndexViewModel
 @{
-    ViewData["Title"] = L["Transactions"];
+    ViewData["Title"] = "Transactions";
 
     var first = (Model.Page - 1) * Model.PageSize + 1;
     var last = first + Model.Items.Count - 1;
@@ -20,48 +20,48 @@
 
 <div class="page-head">
     <div>
-        <p class="eyebrow">@L["All wallets"]</p>
-        <h1>@L["Transactions"]</h1>
+        <p class="eyebrow">All wallets</p>
+        <h1>Transactions</h1>
     </div>
     <a class="btn btn-primary btn-lg" asp-action="Create" asp-route-walletId="@Model.WalletId">
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5 V12.5 M1.5 7 H12.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
-        @L["Add transaction"]
+        Add transaction
     </a>
 </div>
 
 @* GET form: the filters end up in the address, so a filtered list can be bookmarked (D-56).
    site.js submits it as soon as a filter changes; without JavaScript, the Apply button does. *@
-<form class="card filters" method="get" asp-action="Index" aria-label="@L["Filter transactions"]" data-autosubmit>
+<form class="card filters" method="get" asp-action="Index" aria-label="Filter transactions" data-autosubmit>
     <div class="filter">
-        <label class="label" asp-for="From">@L["From"]</label>
+        <label class="label" asp-for="From">From</label>
         <input class="input" asp-for="From" />
     </div>
     <div class="filter">
-        <label class="label" asp-for="To">@L["To"]</label>
+        <label class="label" asp-for="To">To</label>
         <input class="input" asp-for="To" />
     </div>
     <div class="filter">
-        <label class="label" asp-for="WalletId">@L["Wallet"]</label>
+        <label class="label" asp-for="WalletId">Wallet</label>
         <select class="input" asp-for="WalletId" asp-items="Model.Wallets">
-            <option value="">@L["All wallets"]</option>
+            <option value="">All wallets</option>
         </select>
     </div>
     <div class="filter filter-wide">
-        <label class="label" asp-for="CategoryId">@L["Category"]</label>
+        <label class="label" asp-for="CategoryId">Category</label>
         <select class="input" asp-for="CategoryId" asp-items="Model.Categories">
-            <option value="">@L["All categories"]</option>
+            <option value="">All categories</option>
         </select>
     </div>
     <fieldset class="filter-type">
-        <legend class="label">@L["Type"]</legend>
+        <legend class="label">Type</legend>
         <div class="seg">
-            <label><input type="radio" name="Type" value="" checked="@(Model.Type == null)" /><span>@L["All"]</span></label>
-            <label><input type="radio" name="Type" value="Income" checked="@(Model.Type == TransactionType.Income)" /><span>@L["Income"]</span></label>
-            <label><input type="radio" name="Type" value="Expense" checked="@(Model.Type == TransactionType.Expense)" /><span>@L["Expense"]</span></label>
+            <label><input type="radio" name="Type" value="" checked="@(Model.Type == null)" /><span>All</span></label>
+            <label><input type="radio" name="Type" value="Income" checked="@(Model.Type == TransactionType.Income)" /><span>Income</span></label>
+            <label><input type="radio" name="Type" value="Expense" checked="@(Model.Type == TransactionType.Expense)" /><span>Expense</span></label>
         </div>
     </fieldset>
-    <noscript><button type="submit" class="btn btn-primary">@L["Apply"]</button></noscript>
-    <a class="btn btn-ghost" asp-action="Index">@L["Reset"]</a>
+    <noscript><button type="submit" class="btn btn-primary">Apply</button></noscript>
+    <a class="btn btn-ghost" asp-action="Index">Reset</a>
 </form>
 
 @if (!Model.HasAnyTransactions)
@@ -75,11 +75,11 @@
             <span class="empty-dot empty-dot-1"></span>
             <span class="empty-dot empty-dot-2"></span>
         </div>
-        <h2 id="empty-h">@L["No transactions yet"]</h2>
-        <p>@L["Add your first income or expense and it will show up here, ready to sort and filter."]</p>
+        <h2 id="empty-h">No transactions yet</h2>
+        <p>Add your first income or expense and it will show up here, ready to sort and filter.</p>
         <a class="btn btn-primary btn-lg" asp-action="Create">
             <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5 V12.5 M1.5 7 H12.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
-            @L["Add transaction"]
+            Add transaction
         </a>
     </section>
 }
@@ -87,39 +87,39 @@ else if (Model.Items.Count == 0)
 {
     @* Not in the design: the same empty card, worded for filters that match nothing *@
     <section class="card empty-state" aria-labelledby="empty-h">
-        <h2 id="empty-h">@L["No transactions match these filters"]</h2>
-        <p>@L["Try a longer period, or another wallet or category."]</p>
-        <a class="btn btn-ghost btn-lg" asp-action="Index">@L["Reset filters"]</a>
+        <h2 id="empty-h">No transactions match these filters</h2>
+        <p>Try a longer period, or another wallet or category.</p>
+        <a class="btn btn-ghost btn-lg" asp-action="Index">Reset filters</a>
     </section>
 }
 else
 {
-    <section class="card tx-list" aria-label="@L["Transaction list"]">
+    <section class="card tx-list" aria-label="Transaction list">
         <div class="tx-scroll">
-            <div role="table" aria-label="@L["Transactions"]" class="tx-table">
+            <div role="table" aria-label="Transactions" class="tx-table">
                 <div role="row" class="tgrid thead eyebrow">
-                    <span role="columnheader">@L["Date"]</span>
-                    <span role="columnheader">@L["Description"]</span>
-                    <span role="columnheader">@L["Category"]</span>
-                    <span role="columnheader">@L["Wallet"]</span>
-                    <span role="columnheader" class="right">@L["Amount"]</span>
-                    <span role="columnheader" class="right">@L["Actions"]</span>
+                    <span role="columnheader">Date</span>
+                    <span role="columnheader">Description</span>
+                    <span role="columnheader">Category</span>
+                    <span role="columnheader">Wallet</span>
+                    <span role="columnheader" class="right">Amount</span>
+                    <span role="columnheader" class="right">Actions</span>
                 </div>
                 <div role="rowgroup">
                     @foreach (var t in Model.Items)
                     {
                         <div role="row" class="tgrid trow">
                             <span role="cell" class="num tx-date">@t.Date.ToString("d MMM yyyy")</span>
-                            <span role="cell" class="tx-title">@t.Title(L)</span>
+                            <span role="cell" class="tx-title">@t.Title</span>
                             <span role="cell" class="tx-cat">
                                 <img src="~/images/icons/@(t.CategoryIcon).svg" width="32" height="32" alt="" />
-                                <span>@t.CategoryNameIn(L)</span>
+                                <span>@t.CategoryName</span>
                             </span>
                             <span role="cell" class="tx-wallet">@t.WalletName</span>
                             <span role="cell" class="amt @(t.Type == TransactionType.Income ? "amt-in" : "amt-out")">@t.SignedAmount</span>
                             <span role="cell" class="tx-actions">
-                                <a class="act act-edit" asp-action="Edit" asp-route-id="@t.Id" aria-label="@L["Edit {0}", t.Title(L)]">@L["Edit"]</a>
-                                <a class="act act-del" asp-action="Delete" asp-route-id="@t.Id" aria-label="@L["Delete {0}", t.Title(L)]">@L["Delete"]</a>
+                                <a class="act act-edit" asp-action="Edit" asp-route-id="@t.Id" aria-label="Edit @t.Title">Edit</a>
+                                <a class="act act-del" asp-action="Delete" asp-route-id="@t.Id" aria-label="Delete @t.Title">Delete</a>
                             </span>
                         </div>
                     }
@@ -127,23 +127,23 @@ else
             </div>
         </div>
         <div class="tx-foot">
-            <span>@L[Model.TotalCount == 1 ? "Showing {0}–{1} of {2} transaction" : "Showing {0}–{1} of {2} transactions", first, last, Model.TotalCount]</span>
+            <span>Showing @first–@last of @Model.TotalCount @(Model.TotalCount == 1 ? "transaction" : "transactions")</span>
             <span class="tx-pages">
                 @if (Model.Page > 1)
                 {
-                    <a class="btn btn-ghost" href="@PageUrl(Model.Page - 1)">@L["Previous"]</a>
+                    <a class="btn btn-ghost" href="@PageUrl(Model.Page - 1)">Previous</a>
                 }
                 else
                 {
-                    <span class="btn btn-ghost is-disabled" aria-disabled="true">@L["Previous"]</span>
+                    <span class="btn btn-ghost is-disabled" aria-disabled="true">Previous</span>
                 }
                 @if (Model.Page < Model.PageCount)
                 {
-                    <a class="btn btn-ghost" href="@PageUrl(Model.Page + 1)">@L["Next"]</a>
+                    <a class="btn btn-ghost" href="@PageUrl(Model.Page + 1)">Next</a>
                 }
                 else
                 {
-                    <span class="btn btn-ghost is-disabled" aria-disabled="true">@L["Next"]</span>
+                    <span class="btn btn-ghost is-disabled" aria-disabled="true">Next</span>
                 }
             </span>
         </div>

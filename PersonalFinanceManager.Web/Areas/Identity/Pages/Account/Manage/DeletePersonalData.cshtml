@@ -1,7 +1,7 @@
 @page
 @model DeletePersonalDataModel
 @{
-    ViewData["Title"] = L["Delete account"];
+    ViewData["Title"] = "Delete account";
     ViewData["ActivePage"] = ManageNavPages.PersonalData;
 }
 
@@ -10,8 +10,8 @@
     <div class="confirm-icon" aria-hidden="true">
         <svg width="26" height="26" viewBox="0 0 26 26"><path d="M4.5 7 H21.5 M10 7 V4.5 H16 V7 M6.5 7 L7.5 21 a1.5 1.5 0 0 0 1.5 1.4 H17 a1.5 1.5 0 0 0 1.5 -1.4 L19.5 7 M11 11.5 V18 M15 11.5 V18" fill="none" stroke="#B84A33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
     </div>
-    <h2 id="del-h" class="account-h2">@L["Are you sure?"]</h2>
-    <p id="del-d">@L["Your account, wallets, categories and transactions will be deleted for good. This can't be undone. You can download your data first."]</p>
+    <h2 id="del-h" class="account-h2">Are you sure?</h2>
+    <p id="del-d">Your account, wallets, categories and transactions will be deleted for good. This can't be undone. You can download your data first.</p>
     <div asp-validation-summary="ModelOnly" class="alert-error" role="alert"></div>
     <div class="form-stack">
         <div>
@@ -20,8 +20,8 @@
             <span class="msg-err" asp-validation-for="Input.Password"></span>
         </div>
         <div class="form-actions">
-            <button class="btn btn-danger btn-lg" type="submit">@L["Delete my account"]</button>
-            <a class="btn btn-ghost btn-lg" asp-page="./PersonalData">@L["Keep it"]</a>
+            <button class="btn btn-danger btn-lg" type="submit">Delete my account</button>
+            <a class="btn btn-ghost btn-lg" asp-page="./PersonalData">Keep it</a>
         </div>
     </div>
 </form>

@@ -2,7 +2,7 @@
 
 A web application for keeping track of your personal money: what comes in, what goes out, where it goes, and how that changes over time. Think of it as a notes app built specifically for finances — you record your transactions, sort them into categories, and the application turns them into reports and charts.
 
-> **Status:** early development. Everything planned works, in English and Bulgarian, with the final design: registration and login, the dashboard, wallets, categories, transactions, reports with charts, the profile and account pages, and demo data. Automated tests check it all. Each feature below is marked with its current status.
+> **Status:** early development. Everything planned works, with the final design: registration and login, the dashboard, wallets, categories, transactions, reports with charts, the profile and account pages, and demo data. Automated tests check it all. Each feature below is marked with its current status.
 > For the reasoning behind every technical choice, see [`docs/TECHNICAL_DECISIONS.md`](docs/TECHNICAL_DECISIONS.md).
 
 ---
@@ -36,7 +36,7 @@ Personal Finance Manager answers these by letting you:
 | **Reports** | Pick a period (this month, last month, this year, or any two dates) and a wallet, and see total income, total expenses, net result, a breakdown per category with percentages, a month-by-month summary, and the balance at the end of each month. | Done |
 | **Charts** | Expenses by category (doughnut), income vs. expenses per month (bars), and balance over time (line). Every chart has a table with the same numbers next to it, and the colours stay distinguishable for colour-blind users. | Done |
 | **Dashboard** | After logging in: total balance, this month's income, expenses and net, an expenses chart, and the 5 latest transactions. | Done |
-| **Languages** | English and Bulgarian: switch with **EN \| BG** in the top bar. Numbers, dates and amounts follow the language (1 234,56 € in Bulgarian). | Done |
+| **Language** | English. Amounts and dates always use English formats (1,234.56 €, 21 Oct 2026), whatever language the computer or browser is set to. A Bulgarian version was built and then dropped as not needed. | Done |
 
 ### Built-in categories
 
@@ -79,7 +79,6 @@ These are deliberately **not** part of the current scope, but the design leaves 
 | UI | Razor views with the project's own CSS (from the design), Inter font (self-hosted) |
 | Charts | Chart.js 4.6.1, served from the project itself (no internet needed) |
 | Tests | xUnit, with the app run in memory via `WebApplicationFactory` and an in-memory SQLite database |
-| Languages | English and Bulgarian, through ASP.NET Core localization (one translation file) |
 | Currency | Euro (EUR) |
 
 ---
@@ -146,7 +145,7 @@ PersonalFinanceManager/
 │   └── Migrations/                     Database schema history
 ├── PersonalFinanceManager.Web/         Web application (ASP.NET Core MVC)
 │   ├── Program.cs                      Application startup and configuration
-│   ├── Controllers/                    Handle requests, one per section of the site (+ LanguageController: EN | BG)
+│   ├── Controllers/                    Handle requests, one per section of the site
 │   ├── Views/                          Razor pages (HTML) for each controller
 │   │   ├── Home/                       Landing page (visitors) and Dashboard (logged-in users)
 │   │   ├── Profile/                    The Profile page
@@ -158,15 +157,12 @@ PersonalFinanceManager/
 │   ├── Areas/Identity/Pages/Account/   Our copies of Identity's pages: Log in, Sign up, Log out, Locked out,
 │   │                                   and Manage/ (password, email, personal data, delete account)
 │   ├── Models/                         View models used by the pages
-│   ├── Resources/                      Translations: SharedResource.bg.resx (Bulgarian)
-│   ├── SharedResource.cs               Names the translation file
 │   ├── Services/                       Logic that doesn't depend on a page (BalanceCalculator, ReportCalculator, ReportPeriod,
 │   │                                   UserDataService: delete or export a user's data, DemoDataSeeder)
 │   └── wwwroot/                        Static files, served as-is to the browser
 │       ├── css/site.css                The design's styles
 │       ├── js/site.js                  Navbar behaviour (menus, mobile burger), filters that apply on change
 │       ├── js/reports.js               Draws the charts (Reports page and Dashboard) with Chart.js
-│       ├── js/validation-culture.js    Lets form checks accept a decimal comma in Bulgarian
 │       ├── fonts/                      Inter font + its licence
 │       ├── images/icons/               The design's 23 icons (SVG): features, wallet types, categories
 │       └── lib/                        Third-party libraries (Chart.js, jQuery, validation, Bootstrap — unused)
@@ -178,7 +174,7 @@ PersonalFinanceManager/
     ├── ProfileTests.cs                 The Profile page: own details only, email can't be changed
     ├── AccountTests.cs                 Password, email, data download, account deletion
     ├── DemoDataTests.cs                The demo user and sample data
-    ├── TranslationTests.cs             Every text has a Bulgarian translation; Bulgarian pages work
+    ├── CultureTests.cs                 English formats even on a computer set to another language
     ├── ReportsTests.cs                 The Reports page: totals, filters, privacy, safe chart data
     ├── ReportCalculatorTests.cs        Report arithmetic: totals, percentages, chart slices
     ├── ReportPeriodTests.cs            Period buttons → dates (month ends, New Year, leap years)
@@ -219,7 +215,7 @@ PersonalFinanceManager/
 | 6 | First report and first chart: period totals, a per-category table, and the expenses doughnut | Done: also all four periods (incl. custom dates), the wallet filter and percentages, which were planned for phase 7; 23 automated tests |
 | 7 | Full reports: ~~all periods and filters, percentages~~ (done in phase 6), monthly summary | Done: income vs. expenses per month (bars + table) |
 | 8 | All charts and the dashboard | Done: balance over time (line + table) and the Dashboard |
-| 9 | Demo data, Bulgarian translation, custom design for the remaining account pages (Manage account etc.; Log in and Sign up are already done), removal of the development-only scaffolding packages, final polish | Mostly done: wallets remember when they were added (better balance history), Profile page, account pages redesigned (with working account deletion and data download), demo data, Bulgarian translation. Left: removing the development-only scaffolding package |
+| 9 | Demo data, ~~Bulgarian translation~~ (dropped: English only), custom design for the remaining account pages (Manage account etc.; Log in and Sign up are already done), removal of the development-only scaffolding packages, final polish | Mostly done: wallets remember when they were added (better balance history), Profile page, account pages redesigned (with working account deletion and data download), demo data. Left: removing the development-only scaffolding package |
 
 Every phase adds automated tests for what it builds, most importantly checks that no user can see or change another user's data.
 

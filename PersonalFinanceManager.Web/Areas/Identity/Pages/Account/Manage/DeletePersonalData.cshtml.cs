@@ -3,7 +3,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 using PersonalFinanceManager.Data;
-using Microsoft.Extensions.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using PersonalFinanceManager.Web.Services;
@@ -16,16 +15,14 @@ namespace PersonalFinanceManager.Web.Areas.Identity.Pages.Account.Manage
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
-        private readonly IStringLocalizer<SharedResource> _localizer;
         private readonly UserDataService _userData;
         private readonly ILogger<DeletePersonalDataModel> _logger;
 
         public DeletePersonalDataModel(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager,
-            UserDataService userData, IStringLocalizer<SharedResource> localizer, ILogger<DeletePersonalDataModel> logger)
+            UserDataService userData, ILogger<DeletePersonalDataModel> logger)
         {
             _userManager = userManager;
             _signInManager = signInManager;
-            _localizer = localizer;
             _userData = userData;
             _logger = logger;
         }
@@ -35,7 +32,7 @@ namespace PersonalFinanceManager.Web.Areas.Identity.Pages.Account.Manage
 
         public class InputModel
         {
-            [Required(ErrorMessage = "The {0} field is required.")]
+            [Required]
             [DataType(DataType.Password)]
             [Display(Name = "Your password")]
             public string Password { get; set; }
@@ -59,7 +56,7 @@ namespace PersonalFinanceManager.Web.Areas.Identity.Pages.Account.Manage
             // The password is asked again, so a moment at an unlocked computer isn't enough to delete everything
             if (!await _userManager.CheckPasswordAsync(user, Input.Password))
             {
-                ModelState.AddModelError("Input.Password", _localizer["That password isn't right."]);
+                ModelState.AddModelError("Input.Password", "That password isn't right.");
                 return Page();
             }
 
